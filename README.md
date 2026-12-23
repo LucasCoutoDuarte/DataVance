@@ -1,5 +1,7 @@
 # <img src="src/resources/logo.png" width="44" height="44" alt="DataVance Logo" align="center" /> DataVance — Statistical Analysis & Intelligence
 
+🌐 **Português (BR)** | [English](docs/README.en.md) | [Español](docs/README.es.md)
+
 [![Plataforma](https://img.shields.io/badge/Plataforma-Windows%2011%20%7C%20Windows%2010%20(64--bit)-1F3864?logo=windows&logoColor=white)](docs/instalacao.md)
 [![Linguagem](https://img.shields.io/badge/Linguagem-C%2B%2B%20Nativo%20(Win32%20%2F%20GDI%2B)-00599C?logo=c%2B%2B&logoColor=white)](docs/instalacao.md)
 [![Compilador](https://img.shields.io/badge/Compilador-MinGW--w64%20GCC%2014.1-333333)](docs/instalacao.md)
@@ -151,6 +153,8 @@ datavance/
 ├── bin/                           # (gerado pelo build.bat) DataVance.exe e test_runner.exe
 ├── build_tools/                   # (baixar à parte) w64devkit com MinGW-w64 GCC 14.1
 ├── docs/                          # Manual Oficial de Documentação Técnica
+│   ├── README.en.md               # Esta página em inglês
+│   ├── README.es.md               # Esta página em espanhol
 │   ├── index.md                   # Portal de navegação e índice do manual
 │   ├── instalacao.md              # Requisitos, compilação e instalação
 │   ├── primeiros-passos.md        # Tutorial prático de inicialização rápida
