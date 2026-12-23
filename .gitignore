@@ -1,0 +1,22 @@
+# Compilador portatil (320 MB, baixar a parte: ver docs/instalacao.md)
+build_tools/
+
+# Artefatos de compilacao
+*.o
+*.res
+bin/
+
+# Configuracoes locais de ferramentas de IA e do Reversa
+.claude/
+.agents/
+.codex/
+.gemini/
+.impeccable/
+.reversa/
+_reversa_*/
+
+# Materiais internos (nao publicados por escolha do autor)
+AUDITORIA_DATAVANCE.md
+BUGS_DATAVANCE.csv
+DESIGN.md
+PRODUCT.md
