@@ -1,7 +1,9 @@
 #include "main_window.h"
 #include "../data/demo_data.h"
 #include "../core/distributions.h"
+#include "../data/manual.h"
 #include <commctrl.h>
+#include <richedit.h>
 #include <sstream>
 #include <iomanip>
 #include <algorithm>
@@ -262,7 +264,7 @@ static const NavItemInfo g_nav_items[10] = {
     { L"Dados",                      L"[T]", L"Digite, cole (Ctrl+V) ou importe a tabela; a primeira linha pode ter os nomes das colunas" },
     { L"Gráficos Visuais",           L"[G]", L"Visualização e exportação direta em PNG (300 DPI), SVG, PDF e JPEG" },
     { L"Croqui e Sorteio",           L"[C]", L"Sorteio dos tratamentos nas parcelas, desenho da área e caderno de campo pronto para digitar" },
-    { L"Ajuda e formatos",           L"[?]", L"Como organizar os dados para cada análise e atalhos do teclado" }
+    { L"Manual e ajuda",           L"[?]", L"Quando usar cada análise, como montar a tabela e como ler o resultado. F1 abre o tópico da tela em que você está" }
 };
 
 RECT MainWindow::nav_item_rect(int index) const {
@@ -411,6 +413,15 @@ int MainWindow::run() {
     while (GetMessageW(&msg, NULL, 0, 0)) {
         if (msg.message == WM_KEYDOWN && msg.wParam == VK_F5) {
             run_current_tab();
+            continue;
+        }
+        if (msg.message == WM_KEYDOWN && msg.wParam == VK_F1) {
+            open_manual_for_screen();
+            continue;
+        }
+        if (msg.message == WM_KEYDOWN && msg.wParam == VK_ESCAPE && current_tab == 9) {   // clears the manual search
+            SetWindowTextW(edit_manual_search, L"");
+            SetFocus(edit_manual_search);
             continue;
         }
         // Ctrl+A selects all text in the focused edit box
@@ -735,57 +746,9 @@ void MainWindow::create_controls() {
     hint_labels.push_back(lbl_layout_hint = add_label(p8, L"", 16, 156, 960, 20, 3));
 
     // -------------------------------------------------------------
-    // Tab 9: Sobre o DataVance
+    // Tab 9: Manual (indice, busca, texto e exemplo)
     // -------------------------------------------------------------
-    HWND p9 = tab_panels[9];
-    about_logo = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_ICON,
-                                 S(24), S(18), S(128), S(128), p9, NULL, hInst, NULL);
-    if (hLogoLarge) {
-        SendMessageW(about_logo, STM_SETICON, (WPARAM)hLogoLarge, 0);
-    }
-
-    edit_help_text = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
-        WS_CHILD | WS_VISIBLE | ES_LEFT | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL,
-        S(175), S(18), S(800), S(110), p9, (HMENU)1801, hInst, NULL);
-    SendMessageW(edit_help_text, WM_SETFONT, (WPARAM)hFontMono, TRUE);
-
-    std::wstring help_content =
-        L"COMO ORGANIZAR OS DADOS (secao Dados)\r\n"
-        L"Cole direto do Excel/LibreOffice (Ctrl+C, Ctrl+V) ou digite separando por Tab, ponto e virgula ou espacos.\r\n"
-        L"A primeira linha pode ter os nomes das colunas. Virgula decimal (12,5) e aceita. Celula vazia ou NA = valor ausente.\r\n"
-        L"Linhas iniciadas por # sao comentarios.\r\n\r\n"
-        L"Formato longo (recomendado): uma coluna por fator e uma coluna com a resposta. Nomes reconhecidos:\r\n"
-        L"  Trat (tratamento)  Bloco  Rep (repeticao)  Linha  Coluna  A / B (fatores)  Parcela / Subparcela\r\n"
-        L"  DIC: Trat, Valor   |  DBC: Trat, Bloco, Valor   |  DQL: Linha, Coluna, Trat, Valor\r\n"
-        L"  Fatorial: A, B, Rep, Valor (ou A, B, Bloco, Valor)   |  Parcelas subdivididas: Parcela, Subparcela, Bloco, Valor\r\n"
-        L"  Fatorial triplo: A, B, C, Rep, Valor (ou A, B, C, Bloco, Valor); as colunas dos fatores podem ter nomes proprios\r\n"
-        L"  (ex.: Adubo, Dose, Cultivar), lidos da esquerda para a direita como A, B e C.\r\n"
-        L"  Analise conjunta: Local (ou Ano, Safra, Ambiente), Trat, Bloco (ou Rep), Valor. Sai a ANOVA de cada local,\r\n"
-        L"  a razao entre os QM Residuo (ate 7 = homogeneos) com o teste de Bartlett, o quadro conjunto e, com interacao,\r\n"
-        L"  os tratamentos dentro de cada local.\r\n"
-        L"  Parcelas no tempo: Trat, Tempo (ou Dias, Epoca, Avaliacao, DAS), Bloco (ou Rep), Valor. A mesma parcela\r\n"
-        L"  medida varias vezes: o tempo e a subparcela, e o relatorio testa a esfericidade (Mauchly) e corrige os\r\n"
-        L"  p-valores do tempo e da interacao por Greenhouse-Geisser e Huynh-Feldt. Tempos numericos ganham regressao.\r\n"
-        L"  Fatorial + adicional: A, B, Bloco (ou Rep), Valor; nas linhas da testemunha escreva 'Testemunha' na coluna A\r\n"
-        L"  (ou Adicional, Controle, ou deixe vazio). O valor da coluna B nessas linhas e ignorado.\r\n"
-        L"  Covariancia (ANCOVA): Trat, Bloco (so no DBC), covariavel (ex.: Estande), Valor.\r\n"
-        L"Formato largo: uma coluna por tratamento (DIC, Kruskal-Wallis) ou tratamentos nas colunas e blocos nas linhas (DBC, Friedman).\r\n"
-        L"Regressao/correlacao: coluna X e coluna Y.  PCA, matriz de correlacao e descritiva: uma variavel por coluna.\r\n\r\n"
-        L"CROQUI E SORTEIO: escolha o delineamento, escreva os niveis (Cultivar: BRS 1; BRS 2; Local, ou so o numero)\r\n"
-        L"e as repeticoes/blocos e clique em Sortear. Sai o desenho da area, o caderno de campo e o comando do R que\r\n"
-        L"reproduz o sorteio (mesma semente = mesmo croqui). 'Enviar caderno para Dados' deixa a planilha pronta para\r\n"
-        L"digitar os valores colhidos, ja com o delineamento escolhido na ANOVA.\r\n\r\n"
-        L"PARCELAS PERDIDAS: em DBC, DQL e fatoriais escreva NA (ou deixe vazio) no valor da parcela perdida.\r\n"
-        L"O DataVance estima o valor por minimos quadrados, tira 1 GL do residuo por parcela e testa cada efeito\r\n"
-        L"com SQ ajustada (tipo II). No fatorial em DIC, repeticoes desiguais sao aceitas da mesma forma.\r\n\r\n"
-        L"REGRESSAO NOS TRATAMENTOS (doses, epocas): na ANOVA, escreva os niveis como numeros na coluna Trat ou Dose\r\n"
-        L"(ex.: Dose 0, 50, 100, 150). O relatorio desdobra a SQ de tratamentos em efeitos linear, quadratico e cubico\r\n"
-        L"e desvios da regressao, todos testados com o QM do residuo, e indica o modelo. Desligue em 'Regressao: Nao fazer'.\r\n\r\n"
-        L"Use 'Carregar exemplo deste delineamento' (secao ANOVA) para ver cada formato pronto.\r\n\r\n"
-        L"ATALHOS: F5 executa a analise da secao aberta.  Ctrl+A no editor seleciona a tabela inteira.\r\n\r\n"
-        L"VALIDACAO: distribuicoes F, t, q de Tukey e Dunnett, Shapiro-Wilk, Lilliefors, Scott-Knott, regressao e testes\r\n"
-        L"nao-parametricos foram conferidos contra o R 4.6 (pacotes stats, nortest, agricolae e mvtnorm).\r\n";
-    SetWindowTextW(edit_help_text, help_content.c_str());
+    create_manual(tab_panels[9]);
 
     // -------------------------------------------------------------
     // Report Viewer Controls (Toolbar + Rich Monospace Edit)
@@ -814,7 +777,7 @@ void MainWindow::create_controls() {
         "3. Clique em Executar (ou tecle F5). O relatorio mostra a leitura dos dados, a ANOVA com p-valores,\n"
         "   os pressupostos (normalidade dos residuos e homogeneidade) e a comparacao de medias.\n"
         "4. Copie o relatorio para o Word ou salve o grafico em PNG 300 DPI / SVG / PDF.\n\n"
-        "Duvidas sobre o formato dos dados: veja a secao Ajuda e formatos.\n", true);
+        "Duvidas sobre o formato dos dados: tecle F1 ou abra a secao Manual e ajuda.\n", true);
     update_design_labels();
     update_layout_labels();
     update_data_summary();
@@ -943,6 +906,232 @@ void MainWindow::update_design_labels() {
     if (lbl_anova_hint) SetWindowTextW(lbl_anova_hint, hint);
 }
 
+// =============================================================
+// Manual e ajuda
+// =============================================================
+
+void MainWindow::create_manual(HWND panel) {
+    edit_manual_search = add_edit(panel, 1802, L"", 14, 12, 260);
+    SendMessageW(edit_manual_search, EM_SETCUEBANNER, TRUE, (LPARAM)L"Buscar no manual (ex.: Tukey)");
+
+    list_manual = CreateWindowExW(WS_EX_CLIENTEDGE, L"LISTBOX", L"",
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | LBS_NOTIFY | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT,
+        S(14), S(46), S(260), S(200), panel, (HMENU)1803, hInst, NULL);
+    SendMessageW(list_manual, WM_SETFONT, (WPARAM)hFontUI, TRUE);
+    SendMessageW(list_manual, LB_SETITEMHEIGHT, 0, S(26));
+
+    btn_manual_example = add_button(panel, L"Abrir este exemplo", 1804, 290, 10, 180, 30, true, L'E');
+    lbl_manual_action = add_label(panel, L"", 482, 16, 400, 20, 3);
+
+    // The rich edit gives headings, bold and aligned tables; without it the text is shown plain
+    manual_rich = LoadLibraryW(L"Msftedit.dll") != NULL;
+    edit_help_text = CreateWindowExW(WS_EX_CLIENTEDGE, manual_rich ? L"RICHEDIT50W" : L"EDIT", L"",
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_LEFT | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL,
+        S(290), S(46), S(600), S(200), panel, (HMENU)1801, hInst, NULL);
+    if (manual_rich) {
+        SendMessageW(edit_help_text, EM_SETBKGNDCOLOR, 0, th.field);
+        SendMessageW(edit_help_text, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(S(16), S(12)));
+    } else {
+        SendMessageW(edit_help_text, WM_SETFONT, (WPARAM)hFontUI, TRUE);
+    }
+    fill_manual_list(L"");
+    show_manual_topic(0);
+}
+
+// Topics that match the search, under their group headings (item data -1)
+void MainWindow::fill_manual_list(const std::wstring& query) {
+    int best = -1;
+    std::vector<int> found = manual::search(query, &best);
+    const auto& T = manual::topics();
+    SendMessageW(list_manual, WM_SETREDRAW, FALSE, 0);
+    SendMessageW(list_manual, LB_RESETCONTENT, 0, 0);
+    std::string group;
+    auto add = [&](const std::string& text, int data) {
+        int pos = (int)SendMessageW(list_manual, LB_ADDSTRING, 0, (LPARAM)manual::widen(text).c_str());
+        SendMessageW(list_manual, LB_SETITEMDATA, pos, data);
+    };
+    for (int i : found) {
+        if (group != T[i].group) { group = T[i].group; add(group, -1); }
+        add(T[i].title, i);
+    }
+    if (found.empty()) add("Nenhum t\xC3\xB3pico encontrado", -1);
+    SendMessageW(list_manual, WM_SETREDRAW, TRUE, 0);
+    InvalidateRect(list_manual, NULL, TRUE);
+    manual_query = query;
+    if (!manual::search_words(query).empty() && best >= 0) show_manual_topic(best);
+    else if (!found.empty() && manual_topic >= 0) show_manual_topic(manual_topic);
+}
+
+void MainWindow::show_manual_topic(int index) {
+    const auto& T = manual::topics();
+    if (index < 0 || index >= (int)T.size()) return;
+    const manual::Topic& t = T[index];
+    manual_topic = index;
+
+    int n = (int)SendMessageW(list_manual, LB_GETCOUNT, 0, 0);
+    for (int i = 0; i < n; ++i) {
+        if ((int)SendMessageW(list_manual, LB_GETITEMDATA, i, 0) == index) {
+            SendMessageW(list_manual, LB_SETCURSEL, i, 0);
+            manual_list_pos = i;
+            break;
+        }
+    }
+
+    if (manual_rich) {
+        auto set = [](int* v, COLORREF c) { v[0] = GetRValue(c); v[1] = GetGValue(c); v[2] = GetBValue(c); };
+        manual::RtfColors c;
+        set(c.text, th.text); set(c.muted, th.text2); set(c.accent, th.accent);
+        std::string rtf = manual::to_rtf(t, c);
+        SendMessageW(edit_help_text, WM_SETREDRAW, FALSE, 0);
+        SETTEXTEX st = { ST_DEFAULT, CP_ACP };
+        SendMessageW(edit_help_text, EM_SETTEXTEX, (WPARAM)&st, (LPARAM)rtf.c_str());
+        CHARRANGE top = { 0, 0 };
+        SendMessageW(edit_help_text, EM_EXSETSEL, 0, (LPARAM)&top);
+        POINT origin = { 0, 0 };
+        SendMessageW(edit_help_text, EM_SETSCROLLPOS, 0, (LPARAM)&origin);
+        highlight_manual_words();
+        SendMessageW(edit_help_text, WM_SETREDRAW, TRUE, 0);
+        InvalidateRect(edit_help_text, NULL, TRUE);
+    } else {
+        std::wstring body = manual::widen(std::string(t.title) + "\n\n" + t.body), crlf;
+        for (wchar_t ch : body) { if (ch == L'\n') crlf += L'\r'; crlf += ch; }
+        SetWindowTextW(edit_help_text, crlf.c_str());
+    }
+
+    const wchar_t* label = L"";
+    const wchar_t* hint = L"";
+    switch (t.action) {
+        case manual::Action::Design: label = L"Abrir este exemplo"; hint = L"Carrega a tabela em Dados e abre a ANOVA já configurada."; break;
+        case manual::Action::Data: label = L"Abrir este exemplo"; hint = L"Carrega a tabela em Dados e abre a análise já configurada."; break;
+        case manual::Action::AfterAnova: label = L"Abrir este exemplo"; hint = L"Carrega um DBC, roda a ANOVA e abre a seção deste tópico."; break;
+        case manual::Action::Go: label = L"Ir para esta seção"; hint = L"Abre a seção do programa, sem mudar os dados."; break;
+        case manual::Action::None: hint = L"Tópico de consulta, sem exemplo."; break;
+    }
+    if (t.action != manual::Action::None) SetWindowTextW(btn_manual_example, label);
+    ShowWindow(btn_manual_example, t.action == manual::Action::None ? SW_HIDE : SW_SHOW);
+    SetWindowTextW(lbl_manual_action, hint);
+    InvalidateRect(btn_manual_example, NULL, TRUE);
+    InvalidateRect(lbl_manual_action, NULL, TRUE);
+}
+
+// Marks the searched words in the open topic and scrolls to the first one
+void MainWindow::highlight_manual_words() {
+    auto words = manual::search_words(manual_query);
+    if (words.empty()) return;
+    GETTEXTLENGTHEX gl = { GTL_DEFAULT | GTL_NUMCHARS, 1200 };
+    int len = (int)SendMessageW(edit_help_text, EM_GETTEXTLENGTHEX, (WPARAM)&gl, 0);
+    if (len <= 0) return;
+    std::wstring text(len + 1, L'\0');
+    GETTEXTEX gt = {};
+    gt.cb = (DWORD)(text.size() * sizeof(wchar_t));
+    gt.flags = GT_DEFAULT;
+    gt.codepage = 1200;
+    len = (int)SendMessageW(edit_help_text, EM_GETTEXTEX, (WPARAM)&gt, (LPARAM)&text[0]);
+    text.resize(len);
+    text = manual::fold(text);
+
+    CHARFORMAT2W cf = {};
+    cf.cbSize = sizeof(cf);
+    cf.dwMask = CFM_BACKCOLOR;
+    cf.crBackColor = th.dark ? RGB(110, 90, 20) : RGB(255, 232, 140);
+    size_t first = std::wstring::npos;
+    for (const auto& w : words) {
+        if (w.size() < 2) continue;
+        for (size_t p = text.find(w); p != std::wstring::npos; p = text.find(w, p + w.size())) {
+            CHARRANGE r = { (LONG)p, (LONG)(p + w.size()) };
+            SendMessageW(edit_help_text, EM_EXSETSEL, 0, (LPARAM)&r);
+            SendMessageW(edit_help_text, EM_SETCHARFORMAT, SCF_SELECTION, (LPARAM)&cf);
+            first = std::min(first, p);
+        }
+    }
+    CHARRANGE top = { 0, 0 };
+    SendMessageW(edit_help_text, EM_EXSETSEL, 0, (LPARAM)&top);
+    if (first == std::wstring::npos) return;
+    int line = (int)SendMessageW(edit_help_text, EM_EXLINEFROMCHAR, 0, (LPARAM)first);
+    int now = (int)SendMessageW(edit_help_text, EM_GETFIRSTVISIBLELINE, 0, 0);
+    int target = line > 8 ? line - 3 : 0;                      // near the top: keep the title in view
+    SendMessageW(edit_help_text, EM_LINESCROLL, 0, target - now);
+}
+
+void MainWindow::on_manual_select() {
+    int pos = (int)SendMessageW(list_manual, LB_GETCURSEL, 0, 0);
+    int n = (int)SendMessageW(list_manual, LB_GETCOUNT, 0, 0);
+    if (pos < 0) return;
+    // Headings are skipped, in the direction the user was moving
+    int step = pos < manual_list_pos && pos > 0 ? -1 : 1;
+    while (pos >= 0 && pos < n && (int)SendMessageW(list_manual, LB_GETITEMDATA, pos, 0) < 0) pos += step;
+    if (pos < 0 || pos >= n) return;
+    show_manual_topic((int)SendMessageW(list_manual, LB_GETITEMDATA, pos, 0));
+}
+
+// F1: topic of the open screen
+void MainWindow::open_manual_for_screen() {
+    if (current_tab == 9) return;
+    HWND f = GetFocus();
+    int option = -1, topic = -1;
+    if (current_tab == 0) option = (int)SendMessageW(cb_design_type, CB_GETCURSEL, 0, 0);
+    if (current_tab == 1 && f == edit_contrasts) topic = manual::find_topic("contrastes");
+    if (current_tab == 1 && (f == edit_plan_delta || f == cb_plan_power)) topic = manual::find_topic("planejar");
+    if (current_tab == 2) option = (int)SendMessageW(cb_reg_degree, CB_GETCURSEL, 0, 0);
+    if (current_tab == 5 && (f == cb_corr_method || f == cb_corr_adjust || f == btn_run_corr_matrix)) topic = manual::find_topic("correlacao");
+    if (current_tab == 6 && (f == cb_transform_type || f == btn_apply_transform)) topic = manual::find_topic("transformar");
+    if (topic < 0) topic = manual::topic_for_screen(current_tab, option);
+    if (GetWindowTextLengthW(edit_manual_search) > 0) SetWindowTextW(edit_manual_search, L"");   // back to the full index
+    switch_tab(9);
+    show_manual_topic(topic);
+    SetFocus(list_manual);
+}
+
+void MainWindow::on_manual_example() {
+    const auto& T = manual::topics();
+    if (manual_topic < 0 || manual_topic >= (int)T.size()) return;
+    const manual::Topic& t = T[manual_topic];
+    if (t.action == manual::Action::None) return;
+    if (t.action == manual::Action::Go) { switch_tab(t.tab); return; }
+
+    // The example replaces the table in the editor: ask first when it is the user's own data
+    wchar_t head[16] = {};
+    GetWindowTextW(edit_data_input, head, 16);
+    bool ours = wcsncmp(head, L"# DEMO", 6) == 0 || wcsncmp(head, L"# EXEMPLO", 9) == 0;
+    bool edited = SendMessageW(edit_data_input, EM_GETMODIFY, 0, 0) != 0;
+    if (head[0] && (!ours || edited) &&
+        MessageBoxW(hwndMain, L"O exemplo vai substituir a tabela que está na seção Dados.\n\n"
+                              L"Se ela ainda não foi salva, clique em Não e use Salvar / Exportar antes.\n\nAbrir o exemplo?",
+                    L"DataVance - Manual", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) != IDYES) return;
+
+    if (t.action == manual::Action::Data) {
+        std::wstring text;
+        for (wchar_t ch : manual::widen(t.example)) { if (ch == L'\n') text += L'\r'; text += ch; }
+        SetWindowTextW(edit_data_input, text.c_str());
+        active_rio_dataset = data::rio::RioDataset();
+        active_dataset = data::DataMatrix();
+        update_rio_status_ui();
+        update_data_summary();
+    } else {
+        on_load_demo(demo_index_for_design(t.action == manual::Action::AfterAnova ? 1 : t.option));
+    }
+
+    int design = t.action == manual::Action::AfterAnova ? 1 : (t.action == manual::Action::Design || t.tab == 0) ? t.option : -1;
+    if (design >= 0) {
+        SendMessageW(cb_design_type, CB_SETCURSEL, design, 0);
+        update_design_labels();
+    }
+    int tab = t.action == manual::Action::Design ? 0 : t.tab;
+    if (t.action == manual::Action::AfterAnova) on_run_anova();
+    if (t.option >= 0) {
+        if (tab == 1) SendMessageW(cb_mean_test_type, CB_SETCURSEL, t.option, 0);
+        if (tab == 2) SendMessageW(cb_reg_degree, CB_SETCURSEL, t.option, 0);
+        if (tab == 3) SendMessageW(cb_nonparam_type, CB_SETCURSEL, t.option, 0);
+        if (tab == 5) SendMessageW(cb_pca_type, CB_SETCURSEL, t.option, 0);
+    }
+    if (std::string(t.id) == "correlacao") SendMessageW(cb_corr_adjust, CB_SETCURSEL, 1, 0);
+    switch_tab(tab);
+    std::wstring title = manual::widen(t.title);
+    if (t.action == manual::Action::AfterAnova) set_status(L"Exemplo do manual: " + title + L". ANOVA do DBC já executada.");
+    else if (std::string(t.id) == "correlacao") set_status(L"Exemplo do manual: " + title + L". Clique em 'Matriz de correlação'.");
+    else set_status(L"Exemplo do manual: " + title + L". Pressione F5 para executar.");
+}
+
 void MainWindow::resize_controls(int width, int height) {
     if (!hwndReportEdit || width <= 0 || height <= 0) return;
 
@@ -980,7 +1169,11 @@ void MainWindow::resize_controls(int width, int height) {
         SetWindowPos(lbl_rio_status, NULL, S(596), S(48), content_w - S(616), S(20), SWP_NOZORDER);
     }
     if (edit_help_text) {
-        SetWindowPos(edit_help_text, NULL, S(165), S(14), content_w - S(200), card1_h - S(36), SWP_NOZORDER);
+        int panel_w = content_w - S(20), panel_h = card1_h - S(16);
+        int text_x = S(290), body_h = panel_h - S(46) - S(10);
+        SetWindowPos(list_manual, NULL, S(14), S(46), S(260), body_h, SWP_NOZORDER);
+        SetWindowPos(edit_help_text, NULL, text_x, S(46), panel_w - text_x - S(14), body_h, SWP_NOZORDER);
+        SetWindowPos(lbl_manual_action, NULL, S(482), S(16), panel_w - S(482) - S(14), S(20), SWP_NOZORDER);
     }
 
     // Lower Section: Report Header + Toolbar + Report/Chart Card
@@ -1333,8 +1526,32 @@ LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM l
             return (LRESULT)brField;
         }
 
+        case WM_CTLCOLORLISTBOX:
+            if ((HWND)lParam == list_manual) return (LRESULT)brField;
+            break;
+
         case WM_DRAWITEM: {
             LPDRAWITEMSTRUCT pDIS = (LPDRAWITEMSTRUCT)lParam;
+            if (pDIS->CtlType == ODT_LISTBOX && pDIS->CtlID == 1803) {   // Manual index: headings and topics
+                if (pDIS->itemID == (UINT)-1) return TRUE;
+                bool heading = (int)pDIS->itemData < 0;
+                bool selected = (pDIS->itemState & ODS_SELECTED) && !heading;
+                RECT rc = pDIS->rcItem;
+                HBRUSH br = CreateSolidBrush(selected ? th.accent_fill : th.field);
+                FillRect(pDIS->hDC, &rc, br);
+                DeleteObject(br);
+                wchar_t text[128] = {};
+                if (SendMessageW(pDIS->hwndItem, LB_GETTEXTLEN, pDIS->itemID, 0) < 128)
+                    SendMessageW(pDIS->hwndItem, LB_GETTEXT, pDIS->itemID, (LPARAM)text);
+                rc.left += heading ? S(8) : S(18);
+                rc.right -= S(4);
+                HGDIOBJ old = SelectObject(pDIS->hDC, heading ? hFontUIStrong : hFontUI);
+                SetBkMode(pDIS->hDC, TRANSPARENT);
+                SetTextColor(pDIS->hDC, selected ? th.on_accent : heading ? th.accent : th.text);
+                DrawTextW(pDIS->hDC, text, -1, &rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+                SelectObject(pDIS->hDC, old);
+                return TRUE;
+            }
             if (pDIS->CtlType == ODT_BUTTON) {
                 HDC hdc = pDIS->hDC;
                 RECT rc = pDIS->rcItem;
@@ -1344,7 +1561,7 @@ LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM l
                 // Primary action buttons: ANOVA (1007), Médias (1104), Regressão (1202), Não-Paramétrico (1302), Descritiva (1401), Shapiro (1402), PCA (1502), Adicionar Banco de Dados (1601), Paste (1603), Salvar Gráfico (1703)
                 int id = (int)pDIS->CtlID;
                 if (id == 1007 || id == 1104 || id == 1202 || id == 1302 ||
-                    id == 1401 || id == 1502 || id == 1601 || id == 1703 || id == 1908) {
+                    id == 1401 || id == 1502 || id == 1601 || id == 1703 || id == 1804 || id == 1908) {
                     is_primary = true;
                 }
 
@@ -1398,6 +1615,18 @@ LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM l
             if ((wmEvent == CBN_SELCHANGE && wmId >= 1711 && wmId <= 1714) ||
                 (wmEvent == EN_CHANGE && (wmId == 1715 || wmId == 1716))) {   // Bar chart options: redraw
                 if (hwndChartPanel) InvalidateRect(hwndChartPanel, NULL, TRUE);
+                return 0;
+            }
+            if (wmId == 1802) {                             // Manual: search box
+                if (wmEvent == EN_CHANGE && list_manual) {
+                    wchar_t q[128] = {};
+                    GetWindowTextW(edit_manual_search, q, 128);
+                    fill_manual_list(q);
+                }
+                return 0;
+            }
+            if (wmId == 1803) {                             // Manual: index
+                if (wmEvent == LBN_SELCHANGE) on_manual_select();
                 return 0;
             }
             if (wmEvent != BN_CLICKED && wmEvent != CBN_SELCHANGE) return 0;
@@ -1467,6 +1696,7 @@ LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM l
 
                 // Report actions
                 case 2001: on_copy_report(); break;
+                case 1804: on_manual_example(); break;
                 case 2002: on_save_report_txt(); break;
                 case 2003: on_export_report_html(); break;
                 case 2005: on_export_report_docx(); break;

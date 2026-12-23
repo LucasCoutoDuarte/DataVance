@@ -2,7 +2,7 @@
 
 Quando a Análise de Variância (ANOVA) acusa significância estatística para a fonte de variação Tratamentos ($F_{\text{calc}} \ge F_{\text{tab}}$, com $p < 0{,}05$), conclui-se que **existe pelo menos uma diferença significativa entre as médias dos tratamentos**. No entanto, o teste $F$ global não identifica quais tratamentos diferem entre si nem quais são estatisticamente equivalentes.
 
-Para discriminar essas diferenças mantendo o controle apropriado do erro experimental, o **DataVance** implementa seis procedimentos consolidados na literatura científica internacional: **Tukey (HSD)**, **Scott-Knott**, **Duncan**, **Dunnett**, **Student-Newman-Keuls (SNK)** e **Teste t de Student (DMS de Fisher)**.
+Para discriminar essas diferenças mantendo o controle apropriado do erro experimental, o **DataVance** implementa dez procedimentos. Seis são detalhados nesta página: **Tukey (HSD)**, **Scott-Knott**, **Duncan**, **Dunnett**, **Student-Newman-Keuls (SNK)** e **Teste t de Student (DMS de Fisher)**.
 
 ---
 
@@ -16,6 +16,10 @@ Para discriminar essas diferenças mantendo o controle apropriado do erro experi
 | **Dunnett** | Comparações exclusivas contra testemunha | Distribuição t multivariada de Dunnett | Não aplicável (apenas contra o controle) | Ensaios de defensivos, doses vs. testemunha, tratamentos novos vs. padrão comercial. |
 | **SNK** | Procedimento *step-down* por amplitudes | Amplitude Estudentizada ($q$) | Sim | Alternativa intermediária entre a parcimônia de Tukey e a sensibilidade de Duncan. |
 | **Teste t (LSD)** | Por comparação individual ($\alpha_{\text{comp}}$) | $t$ de Student clássico | Sim | Apenas quando o teste F foi altamente significativo e há interesse em comparações pré-planejadas. |
+| **Bonferroni** | Rigoroso por experimento | $t$ com $\alpha / m$ ($m$ pares) | Sim | Poucas comparações planejadas. |
+| **Scheffé** | Protege qualquer contraste | $F$ | Sim | Contrastes sugeridos pelos dados; é o mais conservador. |
+| **Games-Howell** | Por experimento, com variâncias próprias | Amplitude Estudentizada com GL de Welch | Sim | DIC com variâncias desiguais. |
+| **Waller-Duncan** | Bayesiano (razão $K$ = 100 ou 500) | $t$ de Waller | Sim | Alternativa que considera o F de tratamentos. |
 
 ---
 

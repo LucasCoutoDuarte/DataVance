@@ -52,7 +52,7 @@ O projeto acompanha scripts em lote (*batch scripts*) no diretório `installer/`
 
 ### Instalação Automatizada (`install.bat`)
 
-O arquivo [installer/install.bat](file:///c:/Users/Lucas%20Couto%20Duarte/Downloads/assistat/installer/install.bat) realiza as seguintes operações:
+O arquivo [installer/install.bat](../installer/install.bat) realiza as seguintes operações:
 1. Cria o diretório de destino `C:\DataVance`.
 2. Copia o binário `DataVance.exe` para `C:\DataVance\DataVance.exe`.
 3. Cria automaticamente um atalho no **Menu Iniciar** do usuário atual (`Programas\DataVance\DataVance.lnk`).
@@ -68,7 +68,7 @@ Para instalar:
 
 ### Desinstalação (`uninstall.bat`)
 
-O arquivo [installer/uninstall.bat](file:///c:/Users/Lucas%20Couto%20Duarte/Downloads/assistat/installer/uninstall.bat) remove os atalhos criados na Área de Trabalho e no Menu Iniciar sem corromper arquivos pessoais:
+O arquivo [installer/uninstall.bat](../installer/uninstall.bat) remove os atalhos criados na Área de Trabalho e no Menu Iniciar sem corromper arquivos pessoais:
 
 ```cmd
 installer\uninstall.bat

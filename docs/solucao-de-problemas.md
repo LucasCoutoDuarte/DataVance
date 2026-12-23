@@ -54,7 +54,7 @@ Este guia fornece orientações práticas e diagnósticos objetivos para solucio
   - A leitura de formatos proprietários de softwares comerciais depende da presença do ambiente R (`Rscript.exe`) e dos pacotes correspondentes (`readxl`, `haven`, `rio`).
 - **Solução**:
   - **Opção A (Sem instalar nada)**: No software de origem (Excel, SPSS, Stata), salve ou exporte o arquivo como **CSV (delimitado por vírgula ou ponto e vírgula)** ou **TSV**. O DataVance lê arquivos CSV e TSV nativamente com altíssima velocidade.
-  - **Opção B (Via Área de Transferência)**: Abra o arquivo no Excel, selecione as células, pressione `Ctrl + C` e clique no botão `[Colar Clipboard]` no DataVance.
+  - **Opção B (Via Área de Transferência)**: Abra o arquivo no Excel, selecione as células, pressione `Ctrl + C` e clique no botão `[Colar da planilha]` no DataVance.
   - **Opção C (Instalar R)**: Caso queira utilizar a leitura direta de `.xlsx`, certifique-se de ter o R instalado no computador em seu diretório padrão (`C:\Program Files\R\R-4.x.x`).
 
 ---
@@ -65,19 +65,19 @@ Este guia fornece orientações práticas e diagnósticos objetivos para solucio
   - O separador utilizado na cópia não é uma tabulação padrão ou há células com quebras de linha internas.
 - **Solução**:
   - No Excel, certifique-se de copiar uma matriz retangular limpa (apenas números e cabeçalhos).
-  - Ou clique no botão `[Sincronizar Análises]` na aba Banco de Dados para forçar a reinterpretação da tabela.
+  - Ou clique no botão `[Verificar dados]` na seção Dados para forçar a reinterpretação da tabela.
 
 ---
 
 ## 3. Problemas na Execução de Análises e Gráficos
 
 ### Problema 3.1: Mensagem "Não há dados para analisar" ao rodar a ANOVA
-- **Sintoma**: Ao clicar em `[Executar ANOVA Completa]`, o programa exibe aviso de falta de dados.
+- **Sintoma**: Ao clicar em `[Executar ANOVA (F5)]`, o programa exibe aviso de falta de dados.
 - **Causa**:
-  - A caixa de edição de dados na aba **Banco de Dados (Rio)** está vazia ou os valores não foram sincronizados.
+  - A caixa de edição de dados na aba **Dados** está vazia ou os valores não foram sincronizados.
 - **Solução**:
-  - Acesse a aba **Delineamentos e ANOVA** e clique em `[Carregar Exemplo (DIC)]` para testar o funcionamento básico.
-  - Se for utilizar dados próprios, acesse a aba **Banco de Dados (Rio)**, cole ou importe a planilha e clique no botão `[Sincronizar Análises]`.
+  - Acesse a aba **Delineamentos e ANOVA** e clique em `[Carregar exemplo deste delineamento]` para testar o funcionamento básico.
+  - Se for utilizar dados próprios, acesse a aba **Dados**, cole ou importe a planilha e clique no botão `[Verificar dados]`.
 
 ---
 
@@ -86,7 +86,7 @@ Este guia fornece orientações práticas e diagnósticos objetivos para solucio
 - **Causa**:
   - O gráfico de médias depende dos cálculos prévios de Quadrado Médio e Médias dos tratamentos gerados pela ANOVA.
 - **Solução**:
-  - Vá até a aba **Delineamentos e ANOVA**, configure os parâmetros e clique em `[Executar ANOVA Completa]`.
+  - Vá até a aba **Delineamentos e ANOVA**, configure os parâmetros e clique em `[Executar ANOVA (F5)]`.
   - Retorne à aba **Gráficos Visuais**; o gráfico de barras com as letras estatísticas estará renderizado.
 
 ---

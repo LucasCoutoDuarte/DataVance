@@ -36,7 +36,7 @@ O motor Rio detecta automaticamente a estrutura interna, o delimitador e a codif
 
 ## 3. Fluxo de Importação pelo Botão "Adicionar banco de dados"
 
-O botão destacado em azul `[Adicionar banco de dados]` (localizado na aba **Banco de Dados (Rio)**) é a porta de entrada principal para carregar dados locais.
+O botão destacado em azul `[Adicionar banco de dados]` (localizado na aba **Dados**) é a porta de entrada principal para carregar dados locais.
 
 ### Procedimento Passo a Passo:
 1. Clique no botão `[Adicionar banco de dados]`.
@@ -59,8 +59,8 @@ Antes de transferir os dados para o ambiente de cálculo, o DataVance realiza ve
 Ideal para transferir dados copiados de planilhas abertas no Excel, Calc ou de tabelas na internet:
 
 1. No Excel ou em seu navegador, selecione as células com os dados e pressione `Ctrl + C`.
-2. No DataVance, acesse a aba **Banco de Dados (Rio)**.
-3. Clique no botão `[Colar Clipboard]`.
+2. No DataVance, acesse a aba **Dados**.
+3. Clique no botão `[Colar da planilha]`.
 4. O software interpreta instantaneamente as quebras de tabulação (`\t`) e de linha (`\r\n`), preenchendo a tabela de dados e sincronizando as dimensões para a análise.
 
 ---
@@ -133,7 +133,7 @@ Muitos procedimentos estatísticos (como a ANOVA e testes paramétricos) exigem 
 
 ## 10. Sincronização Automática com os Módulos Analíticos
 
-Ao carregar ou colar um conjunto de dados na aba **Banco de Dados (Rio)**, o DataVance realiza a parametrização inteligente do ambiente:
+Ao carregar ou colar um conjunto de dados na aba **Dados**, o DataVance realiza a parametrização inteligente do ambiente:
 1. **Delineamentos e ANOVA**: O software detecta a quantidade de colunas e linhas, sugerindo automaticamente o número de tratamentos e repetições correspondentes.
 2. **Regressão**: Se houver duas colunas numéricas, a coluna 1 é vinculada ao eixo $X$ (variável independente) e a coluna 2 ao eixo $Y$ (variável dependente). Caso haja apenas uma coluna de dados, os índices ordinais ($1, 2, 3, \dots, N$) são atribuídos a $X$.
 3. **Análise Multivariada (PCA)**: Todas as colunas numéricas identificadas são disponibilizadas para composição da matriz de dados multivariada.

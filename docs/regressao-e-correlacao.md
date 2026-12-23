@@ -21,7 +21,7 @@ Na aba **Regressão e Curvas**, o usuário pode escolher o grau do polinômio no
 
 ## 2. Estrutura do Relatório de Regressão
 
-Ao clicar em `[Ajustar Regressão Polinomial]`, o DataVance gera o relatório estruturado:
+Ao clicar em `[Ajustar regressão (F5)]`, o DataVance gera o relatório estruturado:
 
 ### 2.1. Equação e Coeficientes com Teste t
 Para cada parâmetro do modelo, o software estima:

@@ -24,17 +24,18 @@ Em consonância com as regras de integridade e veracidade técnica deste manual,
 
 ## 3. Métodos Estatísticos e Delineamentos
 
-- **Experimentos Fatoriais**: A interface gráfica atual suporta a configuração direta de experimentos fatoriais com dois fatores ($A \times B$), tanto em DIC quanto em Blocos ao Acaso. Arranjos com três ou mais fatores ($A \times B \times C$) não estão disponíveis nos controles de entrada da interface atual.
-- **Diagnóstico Residual Automatizado**: O programa não inclui rotinas de diagnóstico avançado de pontos de alavanca (*leverage*), distância de Cook ou envelopes simulados para resíduos studentizados. A verificação dos pressupostos deve ser realizada através dos testes formais de normalidade (Shapiro-Wilk) e homogeneidade de variâncias (Bartlett) disponíveis no sistema.
+- **Experimentos Fatoriais**: Há fatoriais com dois e três fatores. Arranjos com quatro ou mais fatores não estão disponíveis, e o fatorial triplo exige dados completos.
+- **Parcelas perdidas**: São estimadas em DBC, DQL e fatorial $A \times B$. Fatorial triplo, fatorial + adicional, parcelas subdivididas (também no tempo) e análise conjunta exigem dados completos.
+- **ANCOVA**: Disponível em DIC e DBC com um fator e uma covariável, não em fatoriais ou parcelas subdivididas.
+- **Outros métodos ausentes**: látice e blocos aumentados, parâmetros genéticos, divergência, análise de trilha, AMMI/GGE, regressão múltipla, modelos lineares generalizados (Poisson, binomial) e agrupamento hierárquico.
+- **AHP**: Calcula apenas o exemplo embutido; a interface não recebe uma matriz própria.
+- **Diagnóstico dos resíduos**: O relatório traz Shapiro-Wilk, Bartlett, Levene e a lista de possíveis valores discrepantes, e há gráficos de resíduos x ajustados e QQ-plot. Não há pontos de alavanca (*leverage*), distância de Cook nem envelopes simulados.
 - **Modelos Mistos Complexos (REML/BLUP)**: O DataVance utiliza o método dos mínimos quadrados ordinários (ANOVA clássica de Fisher) para a partição de variância e efeitos fixos. Não realiza estimação por máxima verossimilhança restrita (REML) para componentes de variância aleatória desbalanceados complexos.
 
 ---
 
 ## 4. Renderização e Exportação Gráfica
 
-- **Tipos de Gráficos Disponíveis**: O módulo de renderização gráfica foca nas três visualizações experimentais mais demandadas em publicações:
-  1. Gráficos de barras de médias com erro padrão e letras estatísticas.
-  2. Gráficos de dispersão com curva polinomial ajustada e $R^2$.
-  3. Gráficos de sedimentação (*Scree Plot*) da Análise de Componentes Principais.
+- **Tipos de Gráficos**: São sete: barras de médias, curva de regressão, *scree plot*, resíduos x ajustados, QQ-plot, perfis no tempo e mapa de calor. Não há boxplot nem histograma.
 - **Ausência de Biplot Bidimensional**: A Análise de Componentes Principais (ACP) gera o *Scree Plot* no visualizador gráfico e calcula os escores e cargas de todas as variáveis no relatório de texto, mas não desenha o gráfico de dispersão bidimensional tipo *biplot* (CP1 vs. CP2) na interface nesta versão.
-- **Superfícies de Resposta em 3D**: O software ajusta equações de regressão polinomial univariadas ($Y = f(X)$) de 1º a 4º grau, não renderizando superfícies tridimensionais de resposta para múltiplos fatores independentes simultâneos ($Y = f(X_1, X_2)$).
+- **Superfícies de Resposta em 3D**: O software ajusta modelos com uma variável independente ($Y = f(X)$), polinomiais e não lineares, não renderizando superfícies tridimensionais de resposta para múltiplos fatores independentes simultâneos ($Y = f(X_1, X_2)$).

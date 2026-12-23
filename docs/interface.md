@@ -21,12 +21,12 @@ A janela principal do DataVance é dividida em três regiões funcionais:
 |  [M] Testes Médias|  | [Seletores, Campos Numéricos, Botão de Ação Primária]   |  |
 |  [R] Regressão    |  +---------------------------------------------------------+  |
 |  [N] Não-Paramétr.|                                                               |
-|  [D] Descritiva   |  Relatório da Análise       [Copiar] [Salvar] [HTML] [Limpar] |
+|  [D] Descritiva   |  Relatório       [Copiar] [TXT] [Word] [HTML] [Limpar]        |
 |  [P] Multivariada |  +---------------------------------------------------------+  |
-|  [T] Banco Dados  |  | ÁREA DE SAÍDA (Inferior)                                |  |
+|  [T] Dados        |  | ÁREA DE SAÍDA (Inferior)                                |  |
 |  [G] Gráficos     |  | Visualizador de Relatório (Consolas)                    |  |
-|  [S] Sobre        |  | OU Painel de Renderização Gráfica (GDI+)                |  |
-|                   |  +---------------------------------------------------------+  |
+|  [C] Croqui       |  | OU Painel de Renderização Gráfica (GDI+)                |  |
+|  [?] Manual       |  +---------------------------------------------------------+  |
 +-------------------+---------------------------------------------------------------+
 | Pronto | Modo de Alta Precisão 64-bit | Base: DEMODIC (4T x 5R)                   |
 +-----------------------------------------------------------------------------------+
@@ -44,84 +44,75 @@ A janela principal do DataVance é dividida em três regiões funcionais:
 Localizada à esquerda da janela com largura fixa escalável de 240 pixels. Contém:
 1. **Cabeçalho**: Logotipo circular oficial com o símbolo grego Alfa ($\alpha$), o título **DataVance** e o subtítulo institucional.
 2. **Indicador de Seleção Ativa**: Pílula vertical azul-marinho de 3px adjacente ao item em uso.
-3. **9 Módulos Principais**:
+3. **10 Seções**:
 
 | Ícone | Nome da Seção | Finalidade Principal |
 | :---: | :--- | :--- |
-| `[A]` | **Delineamentos e ANOVA** | Análise de variância para DIC, DBC, DQL, Fatoriais e Parcelas Subdivididas. |
-| `[M]` | **Testes de Médias** | Comparações múltiplas pós-ANOVA (Tukey, Scott-Knott, Duncan, Dunnett, SNK, t). |
-| `[R]` | **Regressão e Curvas** | Modelos polinomiais de 1º a 4º grau, ANOVA da regressão, ponto crítico e correlação de Pearson. |
+| `[A]` | **Delineamentos e ANOVA** | DIC, DBC, DQL, fatoriais duplos e triplos, fatorial + adicional, parcelas subdivididas (também no tempo), análise conjunta e ANCOVA. |
+| `[M]` | **Testes de Médias** | Dez testes de comparação, contrastes e planejamento do número de repetições. |
+| `[R]` | **Regressão e Curvas** | Polinômios de 1º a 4º grau, modelos não lineares, platôs e correlação de Pearson. |
 | `[N]` | **Não-Paramétricos** | Kruskal-Wallis, Mann-Whitney, Friedman, Bartlett e Cochran Q. |
-| `[D]` | **Descritiva e Normalidade** | Medidas resumo, assimetria, curtose, Shapiro-Wilk (AS 181) e Kolmogorov-Smirnov. |
-| `[P]` | **Análise Multivariada** | Componentes Principais (ACP/PCA via autovalores de Jacobi) e Método AHP de Saaty. |
-| `[T]` | **Banco de Dados (Rio)** | Importação automática de mais de 20 formatos, links da web, conversão e transformações. |
-| `[G]` | **Gráficos Visuais** | Visualização e exportação gráfica em PNG (300 DPI), SVG, PDF e JPEG. |
-| `[S]` | **Sobre o DataVance** | Informações de arquitetura, identidade visual, atalhos e documentação. |
+| `[D]` | **Descritiva e Normalidade** | Medidas resumo, Shapiro-Wilk e Lilliefors (Kolmogorov-Smirnov). |
+| `[P]` | **Análise Multivariada** | PCA, matriz de correlação (Pearson ou Spearman) e exemplo de AHP. |
+| `[T]` | **Dados** | Digitar, colar, importar, transformar, converter e salvar a tabela. |
+| `[G]` | **Gráficos Visuais** | Sete tipos de gráfico, com exportação em PNG (300 DPI), JPEG, SVG e PDF. |
+| `[C]` | **Croqui e Sorteio** | Sorteio dos tratamentos, desenho da área e caderno de campo. |
+| `[?]` | **Manual e ajuda** | Manual completo, com índice, busca e exemplos. A tecla **F1** abre o tópico da tela atual. |
 
 ---
 
 ## 3. Cartões de Parâmetros (Área Superior)
 
-Cada aba selecionada exibe seu cartão específico com controles nativos de entrada:
+A tecla **F5** executa a análise da seção aberta. O uso de cada análise está no [Manual do DataVance](manual.md); aqui ficam só os controles.
 
-### Aba 0: Delineamentos e ANOVA
-- **Delineamento (Combo)**: Seleciona o arranjo experimental:
-  - `DIC - Inteiramente Casualizado`
-  - `DBC - Blocos ao Acaso`
-  - `DQL - Quadrado Latino`
-  - `Fatorial A x B (DIC)`
-  - `Fatorial A x B (Blocos)`
-  - `Parcelas Subdivididas (Split-Plot)`
-- **Comparação de Médias (Combo)**: Define o teste pós-hoc a ser calculado imediatamente após a ANOVA.
-- **Tratamentos (Edit)**: Quantidade de níveis do fator principal ou de tratamentos.
-- **Repetições (Edit)**: Número de repetições por tratamento (ou repetições no fatorial).
-- **Blocos (Edit)**: Quantidade de blocos (utilizado em DBC, DQL, Fatorial em Blocos e Parcelas).
-- **Significância (Combo)**: Nível $\alpha$ do teste F e do teste de médias ($5\%$ ou $1\%$).
-- **`[Executar ANOVA Completa]` (Botão Primário)**: Dispara o cálculo em memória e atualiza o relatório e o gráfico.
-- **`[Carregar Exemplo (DIC)]` (Botão Secundário)**: Carrega os 20 valores do conjunto demonstrativo oficial.
+### Delineamentos e ANOVA
+- **Delineamento**: 16 opções (DIC, DBC, DQL e, em DIC ou em blocos, fatorial A x B, fatorial A x B x C, fatorial + adicional, parcelas no tempo, análise conjunta e ANCOVA; parcelas subdivididas em blocos).
+- **Comparação de Médias**: teste calculado junto com a ANOVA.
+- **Tratamentos, Repetições e Blocos**: usados apenas quando os dados estão em uma coluna única. Com colunas nomeadas, o programa lê os níveis da própria tabela.
+- **Significância**: 5% ou 1%.
+- **Regressão**: automática para níveis numéricos, ou desligada.
+- **`[Executar ANOVA (F5)]`** e **`[Carregar exemplo deste delineamento]`**.
 
-### Aba 1: Testes de Médias
-- **Método de Comparação (Combo)**: Permite recalcular ou alternar entre Tukey HSD, Scott-Knott, Duncan, Dunnett, SNK ou Teste t sem reexecutar a ANOVA.
-- **Nível Alpha (Combo)**: Alterna entre $\alpha = 0{,}05$ ($5\%$) e $\alpha = 0{,}01$ ($1\%$).
-- **Índice do Controle (Dunnett) (Edit)**: Define o tratamento de referência (padrão: `1`).
-- **`[Executar Teste de Médias]` (Botão Primário)**: Recalcula as amplitudes críticas e as letras estatísticas.
+### Testes de Médias
+- **Método de Comparação**: Tukey, Scott-Knott, Duncan, Dunnett, SNK, t, Bonferroni, Scheffé, Games-Howell ou Waller-Duncan.
+- **Nível Alpha** e **Controle** (número da testemunha, só para o Dunnett).
+- **Contrastes (um por linha)** e **`[Testar contrastes]`**.
+- **Planejamento** (diferença a detectar e poder) e **`[Planejar repetições]`**.
+- Tudo nesta seção usa a última ANOVA executada.
 
-### Aba 2: Regressão e Curvas
-- **Grau do Modelo Polinomial (Combo)**: Alterna entre Linear (1º), Quadrático (2º), Cúbico (3º) e Quártico (4º).
-- **`[Ajustar Regressão Polinomial]` (Botão Primário)**: Estima coeficientes, teste t, ANOVA da regressão e vértice.
-- **`[Correlação de Pearson (r)]` (Botão Secundário)**: Calcula o coeficiente $r$, estatística $t$ e valores críticos a 5% e 1%.
+### Regressão e Curvas
+- **Modelo de regressão**: 1º a 4º grau, Mitscherlich, Logístico, Gompertz, Linear-platô, Quadrático-platô ou comparação de todos pelo AIC.
+- **`[Ajustar regressão (F5)]`** e **`[Correlação de Pearson (r)]`**.
 
-### Aba 3: Não-Paramétricos
-- **Teste Estatístico (Combo)**: Seleciona Kruskal-Wallis, Mann-Whitney U, Friedman, Bartlett ou Cochran Q.
-- **`[Executar Teste Não-Paramétrico]` (Botão Primário)**: Processa as amostras e exibe estatística e p-valor.
+### Não-Paramétricos
+- **Teste Estatístico**, **Nº de grupos** (só para coluna única) e **`[Executar teste (F5)]`**.
 
-### Aba 4: Descritiva e Normalidade
-- **`[Estatística Descritiva Completa]` (Botão Primário)**: Computa $N$, média, mediana, moda, variância, desvio padrão, erro padrão, CV%, assimetria e curtose.
-- **`[Shapiro-Wilk (Normalidade W)]` (Botão Primário)**: Executa o algoritmo Royston AS 181.
-- **`[Kolmogorov-Smirnov (D)]` (Botão Secundário)**: Testa a aderência à distribuição Normal padrão.
+### Descritiva e Normalidade
+- **`[Estatística descritiva (F5)]`**, **`[Shapiro-Wilk (normalidade)]`** e **`[Lilliefors (Kolmogorov-Smirnov)]`**.
 
-### Aba 5: Análise Multivariada
-- **Matriz Base (PCA) (Combo)**: Alterna entre Matriz de Correlação (padronizada) ou Matriz de Covariância.
-- **`[Executar PCA (Componentes)]` (Botão Primário)**: Decomposição espectral via algoritmo de Jacobi.
-- **`[Executar Exemplo AHP (Saaty)]` (Botão Secundário)**: Processa matriz de critérios $4 \times 4$ e calcula a Razão de Consistência ($CR$).
+### Análise Multivariada
+- **Matriz Base (PCA)** e **`[Executar PCA (F5)]`**.
+- **Correlação**, **Ajuste dos p-valores** e **`[Matriz de correlação]`**.
+- **`[Exemplo de AHP (Saaty)]`**: calcula uma matriz pronta de 4 critérios.
 
-### Aba 6: Banco de Dados (Rio)
-- **`[Adicionar banco de dados]` (Botão Primário)**: Abre a caixa de diálogo para seleção de arquivos individuais ou múltiplos.
-- **`[Importar URL...]`**: Baixa dados de endereços web HTTP/HTTPS ou planilhas publicadas no Google Sheets.
-- **`[Colar Clipboard]`**: Importa tabelas copiadas do Excel ou de páginas web.
-- **`[Salvar / Exportar...]`**: Salva a base ativa em CSV, TSV, JSON, HTML, XML, ARFF, YAML ou TXT.
-- **`[Converter (Rio)...]`**: Converte arquivos entre formatos sem alterar o banco ativo.
-- **`[Info do Arquivo]`**: Diagnóstico completo de metadados via `rio::get_info`.
-- **`[Transformação]` e `[Aplicar]`**: Aplica funções matemáticas ($\sqrt{x}$, $\log_{10}$, arcsen, etc.) nas variáveis.
-- **`[Sincronizar Análises]`**: Transfere as colunas numéricas para o dashboard de análise.
-- **Área de Edição Tabular**: Permite visualizar, digitar ou editar valores numéricos manualmente.
+### Dados
+- **`[Adicionar banco de dados]`**, **`[Importar URL...]`** e **`[Colar da planilha]`**: trazem a tabela para o editor.
+- **`[Salvar / Exportar...]`**, **`[Converter (Rio)...]`** e **`[Info do Arquivo]`**.
+- **Transformação** e **`[Aplicar]`**: transformam as colunas de resposta.
+- **`[Verificar dados]`**: relê o editor e mostra o resumo das colunas.
 
-### Aba 7: Gráficos Visuais
-- **Tipo de Gráfico (Combo)**:
-  - `Barras de Médias com Letras Estatísticas`
-  - `Curva de Regressão e Dispersão`
-  - `Scree Plot de Autovalores (PCA)`
-- **Controles de Exportação**: Botões dedicados para salvar em formatos científicos (`Salvar Como...`, `PNG 300 DPI`, `JPEG 95%`, `SVG`, `PDF`, `Copiar Imagem`).
+### Gráficos Visuais
+- **Tipo de Gráfico**: barras de médias, curva de regressão, scree plot, resíduos x ajustados, QQ-plot, perfis no tempo e mapa de calor.
+- **Opções do gráfico de barras**: barra de erro, ordem, cores, rótulos, eixo Y e título.
+- **Exportação**: `Salvar Como...`, `PNG 300 DPI`, `JPEG 95%`, `SVG (Vetor)`, `PDF` e `Copiar Imagem`.
+
+### Croqui e Sorteio
+- **Delineamento**, **Tratamentos** (ou fatores A e B), **Repetições/Blocos**, **Semente** e **Colunas do croqui**.
+- **`[Sortear croqui (F5)]`**, **`[Novo sorteio]`** e **`[Enviar caderno para Dados]`**.
+
+### Manual e ajuda
+- **Busca**: filtra os tópicos, sem diferenciar acentos ou maiúsculas, e marca as palavras no texto. **Esc** limpa.
+- **`[Abrir este exemplo]`**: carrega os dados do tópico e abre a análise já configurada. Se o editor tiver dados seus, o programa pergunta antes.
 
 ---
 
@@ -138,6 +129,7 @@ Localizado na área inferior da tela nas abas analíticas:
 | :--- | :--- |
 | `[Copiar Relatório]` | Copia o texto integral exibido para a Área de Transferência do Windows em formato Unicode (`CF_UNICODETEXT`). Pronto para colar no Word (`Ctrl + V`). |
 | `[Salvar TXT...]` | Abre o diálogo para salvar o relatório completo em arquivo de texto plano (`.txt`) codificado em UTF-8. |
+| `[Exportar Word...]` | Gera um documento `.docx` com os quadros em tabelas do Word e, se você quiser, o gráfico escolhido. |
 | `[Exportar HTML...]` | Gera uma página web formatada (`.html`) com folha de estilos limpa, cabeçalho e tipografia adequada para visualização em qualquer navegador. |
 | `[Limpar]` | Esvazia o conteúdo do visualizador para novas análises. |
 

@@ -22,7 +22,7 @@ Ao abrir o executável `bin\DataVance.exe`, a aplicação inicializa com o conju
 
 Por padrão, o DataVance inicializa na aba **"Delineamentos e ANOVA"**. Caso deseje recarregar o conjunto de teste a qualquer momento:
 1. Certifique-se de estar na aba **Delineamentos e ANOVA** (primeiro item da barra lateral).
-2. Clique no botão `[Carregar Exemplo (DIC)]`.
+2. Clique no botão `[Carregar exemplo deste delineamento]`.
 3. Observe que o campo **Tratamentos** é preenchido com `4` e o campo **Repetições** com `5` (totalizando 20 observações).
 4. A barra de status confirmará: `Exemplo carregado: DEMO DIC (Inteiramente Casualizado) (20 valores)`.
 
@@ -37,7 +37,7 @@ No cartão superior de parâmetros:
 
 ### Etapa 3: Executar a Análise de Variância
 
-Clique no botão destacado em azul-marinho: `[Executar ANOVA Completa]`.
+Clique no botão destacado em azul-marinho: `[Executar ANOVA (F5)]`.
 
 Em milissegundos, o motor matemático calcula a análise e imprime o relatório completo no visualizador inferior:
 

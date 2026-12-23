@@ -19,7 +19,7 @@ O **DataVance** disponibiliza dois testes formais de hipótese para avaliar a ad
 
 ### Regra de Decisão pelo p-valor (com $\alpha = 0{,}05$):
 - **Se $p \ge 0{,}05$**: **Não se rejeita $H_0$**. Conclui-se que os desvios observados em relação à curva gaussiana são atribuíveis ao acaso amostral. A normalidade é assumida para procedimentos paramétricos.
-- **Se $p < 0{,}05$**: **Rejeita-se $H_0$**. Conclui-se, com 95% de confiança, que há desvio estatisticamente significativo da normalidade. Recomenda-se aplicar transformações de variáveis (aba Banco de Dados) ou utilizar testes não paramétricos.
+- **Se $p < 0{,}05$**: **Rejeita-se $H_0$**. Conclui-se, com 95% de confiança, que há desvio estatisticamente significativo da normalidade. Recomenda-se aplicar transformações de variáveis (seção Dados) ou utilizar testes não paramétricos.
 
 > [!WARNING]
 > Um teste de hipótese **nunca "prova" definitivamente a normalidade** de uma população. Ele apenas atesta que não foram detectadas evidências estatísticas suficientes para rejeitar a hipótese gaussiana sob o tamanho amostral disponível.

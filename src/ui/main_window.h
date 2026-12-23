@@ -106,6 +106,13 @@ private:
     void on_sync_to_dashboard();
     void on_apply_transform();
     void on_load_demo(int demo_index);
+    void create_manual(HWND panel);
+    void fill_manual_list(const std::wstring& query);
+    void show_manual_topic(int index);
+    void highlight_manual_words();
+    void on_manual_select();
+    void open_manual_for_screen();
+    void on_manual_example();
     // Croqui e sorteio (randomized field layout)
     void on_generate_layout(bool new_seed);
     void on_run_contrasts();
@@ -238,9 +245,12 @@ private:
     std::wstring bar_auto_ylabel = L"Média";
     ChartType active_chart_type = ChartType::None;
 
-    // Controls for Tab 8: About
+    // Controls for Tab 9: Manual
     HWND edit_help_text = NULL;
-    HWND about_logo = NULL;
+    HWND edit_manual_search = NULL, list_manual = NULL, btn_manual_example = NULL, lbl_manual_action = NULL;
+    bool manual_rich = false;
+    int manual_topic = 0, manual_list_pos = 0;
+    std::wstring manual_query;
     HICON hLogoLarge = NULL;
     HICON hLogoNav = NULL;
 

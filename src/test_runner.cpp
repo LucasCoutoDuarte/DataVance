@@ -5,6 +5,7 @@
 #include "core/ancova.h"
 #include "core/repeated.h"
 #include "core/correlation.h"
+#include "data/manual.h"
 #include <iostream>
 #include <algorithm>
 #include <limits>
@@ -27,7 +28,12 @@
 
 using namespace datavance;
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc == 3 && std::string(argv[1]) == "--manual") {      // gera docs/manual.md
+        std::ofstream f(argv[2], std::ios::binary);
+        f << manual::to_markdown();
+        return f.good() ? 0 : 1;
+    }
     std::cout << "========================================================\n";
     std::cout << "     TESTE DE VALIDACAO DOS ALGORITMOS DO DATAVANCE     \n";
     std::cout << "========================================================\n\n";
@@ -1571,6 +1577,60 @@ int main() {
         for (size_t pos = 0; (pos = svg.find("<rect fill=\"rgb(", pos)) != std::string::npos; ++pos) ++cells;
         assert(cells == 25 && svg.find(">0,64**</text>") != std::string::npos && svg.find(">Produtividade</text>") != std::string::npos);
         std::cout << "  [30.3] Mapa de calor 5 x 5 com valores e asteriscos exportado em SVG, PNG e PDF: OK\n";
+    }
+
+    // 31. Manual (secao Ajuda e docs/manual.md)
+    std::cout << "\n[31] Validando o Manual...\n";
+    {
+        const auto& T = manual::topics();
+        std::vector<std::string> ids;
+        for (const auto& t : T) {
+            std::string body = t.body;
+            assert(*t.id && *t.group && *t.title && body.size() > 150);
+            assert(std::find(ids.begin(), ids.end(), t.id) == ids.end());
+            ids.push_back(t.id);
+            assert(body.find('\t') == std::string::npos);
+            if (t.action == manual::Action::Design) assert(t.option >= 0 && t.option < 16);
+            if (t.action == manual::Action::Data || t.action == manual::Action::AfterAnova || t.action == manual::Action::Go) assert(t.tab >= 0 && t.tab < 9);
+            std::string rtf = manual::to_rtf(t, { {0,0,0}, {0,0,0}, {0,0,0} });
+            int depth = 0;
+            for (size_t i = 0; i < rtf.size(); ++i) {
+                if (rtf[i] == '\\') { ++i; continue; }
+                if (rtf[i] == '{') ++depth;
+                if (rtf[i] == '}') --depth;
+                assert(depth >= 0 && (unsigned char)rtf[i] < 0x80);
+            }
+            assert(depth == 0 && (rtf.find("**") == std::string::npos || std::string(t.id) == "leranova"));
+        }
+        for (int tab = 0; tab < 9; ++tab) assert(manual::topic_for_screen(tab, -1) >= 0);
+        for (int d = 0; d < 16; ++d) assert(manual::topic_for_screen(0, d) >= 0);
+        assert(std::string(T[manual::topic_for_screen(0, 15)].id) == "ancova" && std::string(T[manual::topic_for_screen(2, 7)].id) == "naolinear");
+        std::cout << "  [31.1] " << T.size() << " topicos com texto, RTF valido e um topico para cada tela e delineamento (F1): OK\n";
+
+        auto best = [&](const wchar_t* q) { int b = -1; manual::search(q, &b); return b < 0 ? std::string() : std::string(T[b].id); };
+        assert(best(L"Tukey") == "medias" && best(L"parcela perdida") == "perdidas" && best(L"parcelas perdidas") == "perdidas");
+        assert(best(L"covariancia") == "ancova" && best(L"COVARI\u00C2NCIA") == "ancova" && best(L"glossario") == "glossario");
+        assert(best(L"mauchly") == "tempo" && best(L"box-cox") == "transformar" && best(L"word") == "exportar");
+        assert(best(L"xyzabc").empty() && manual::search(L"").size() == T.size());
+        std::cout << "  [31.2] Busca sem acento e sem maiuscula acha o topico certo; sem resultado devolve vazio: OK\n";
+
+        int n_ex = 0;
+        for (const auto& t : T) {
+            if (t.action != manual::Action::Data) continue;
+            auto m = data::FileIO::parse_table_text(t.example);
+            assert(m.rows >= 10 && m.cols >= 1 && !std::isnan(m.values[0][m.cols - 1]) && !std::isnan(m.values[m.rows - 1][m.cols - 1]));
+            assert(std::string(t.example).rfind("# EXEMPLO", 0) == 0);
+            ++n_ex;
+        }
+        assert(n_ex == 7);
+        // O manual do GitHub e gerado da mesma fonte e tem de estar em dia
+        std::ifstream f("docs/manual.md", std::ios::binary);
+        if (f) {
+            std::string md((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>()), lf;
+            for (char ch : md) if (ch != '\r') lf += ch;
+            assert(lf == manual::to_markdown() && "docs/manual.md desatualizado: rode test_runner --manual docs/manual.md");
+        }
+        std::cout << "  [31.3] " << n_ex << " tabelas de exemplo lidas; docs/manual.md igual ao manual do programa: OK\n";
     }
 
     std::cout << "\n========================================================\n";

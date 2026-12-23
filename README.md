@@ -20,9 +20,10 @@ A documentação completa, didática e categorizada está disponível no diretó
 
 | Categoria | Documento | Conteúdo Principal |
 | :--- | :--- | :--- |
+| **Manual** | [**Manual do DataVance**](docs/manual.md) | Quando usar cada análise, como montar a tabela, como ler o resultado e erros comuns. É o mesmo texto do programa (tecla F1). |
 | **Começando** | [**Instalação e Compilação**](docs/instalacao.md) | Requisitos, instalação via script, compilação via `build.bat` e testes. |
 | **Começando** | [**Guia de Primeiros Passos**](docs/primeiros-passos.md) | Tutorial rápido passo a passo para executar sua primeira ANOVA e gerar gráficos. |
-| **Interface** | [**Manual da Interface Gráfica**](docs/interface.md) | Detalhamento da navegação lateral, 9 módulos, relatórios, atalhos e Fluent Design. |
+| **Interface** | [**Manual da Interface Gráfica**](docs/interface.md) | Detalhamento da navegação lateral, 10 seções, relatórios, atalhos e Fluent Design. |
 | **Dados** | [**Banco de Dados e Motor Rio**](docs/dados-e-importacao.md) | Importação de mais de 20 formatos, planilhas da web, conversão e transformações. |
 | **Experimentação** | [**Delineamentos Experimentais**](docs/delineamentos-experimentais.md) | Fundamentos de repetibilidade, casualização, blocos e planejamento de ensaios. |
 | **Experimentação** | [**Análise de Variância (ANOVA)**](docs/anova.md) | Equações, tabelas de ANOVA e exemplos para DIC, DBC, DQL, Fatoriais e Parcelas. |
@@ -53,12 +54,22 @@ Todos os métodos listados abaixo foram inspecionados diretamente no código-fon
 | **ANOVA** | Delineamento em Quadrado Latino (DQL) | Matriz balanceada $t \times t$ | Efeitos de tratamentos, linhas, colunas e resíduo | **Implementada e verificada** |
 | **ANOVA** | Experimento Fatorial $A \times B$ | Níveis de A, níveis de B, repetições | Efeitos principais (A, B), interação $A \times B$, blocos | **Implementada e verificada** |
 | **ANOVA** | Parcelas Subdivididas (*Split-Plot*) | Níveis de A, níveis de B, blocos | Efeito de A (Erro A), B e $A \times B$ (Erro B), CV(A)% e CV(B)% | **Implementada e verificada** |
+| **ANOVA** | Fatorial $A \times B \times C$ e fatorial + adicional | Fatores, repetições ou blocos | Interações duplas e tripla com desdobramento; fatorial vs. adicional e Dunnett | **Implementada e verificada** |
+| **ANOVA** | Parcelas subdivididas no tempo (medidas repetidas) | Tratamento, tempo, bloco | Mauchly, Greenhouse-Geisser, Huynh-Feldt, testes multivariados, perfis no tempo | **Implementada e verificada** |
+| **ANOVA** | Análise conjunta de locais ou anos | Local, tratamento, bloco | Análises individuais, homogeneidade dos resíduos, quadro conjunto | **Implementada e verificada** |
+| **ANOVA** | Covariância (ANCOVA) em DIC e DBC | Tratamento, covariável, resposta | Paralelismo das retas, médias ajustadas com Tukey | **Implementada e verificada** |
+| **ANOVA** | Parcelas perdidas em DBC, DQL e fatorial | Valor NA na tabela | Estimativa por mínimos quadrados, SQ tipo II | **Implementada e verificada** |
+| **ANOVA** | Regressão nos tratamentos quantitativos | Níveis numéricos | Efeitos linear, quadrático, cúbico e desvios | **Implementada e verificada** |
+| **ANOVA** | Diagnóstico, Box-Cox, tamanho de efeito e poder | Resíduos da ANOVA | Shapiro-Wilk, Bartlett, Levene, lambda com IC, eta², ômega², f de Cohen | **Implementada e verificada** |
 | **Médias** | Teste de Tukey (HSD) | Nível $\alpha$ (5% ou 1%), resíduo ANOVA | DMS de Tukey, valor crítico $q$, agrupamento com letras (`a`, `b`) | **Implementada e verificada** |
 | **Médias** | Teste de Scott-Knott | Nível $\alpha$, médias dos tratamentos | Partição ótima de máxima verossimilhança ($\lambda_0$), grupos disjuntos | **Implementada e verificada** |
 | **Médias** | Teste de Duncan | Nível $\alpha$, amplitudes escalonadas | DMS por amplitude $p$, agrupamento com letras | **Implementada e verificada** |
 | **Médias** | Teste de Dunnett | Nível $\alpha$, índice do tratamento controle | Valor crítico de Dunnett, contraste de tratamentos vs. controle | **Implementada e verificada** |
 | **Médias** | Teste SNK (Student-Newman-Keuls) | Nível $\alpha$, resíduo ANOVA | Amplitudes críticas escalonadas, agrupamento com letras | **Implementada e verificada** |
 | **Médias** | Teste t de Student (DMS de Fisher) | Nível $\alpha$, resíduo ANOVA | DMS calculada via quantil $t$, contrastes individuais | **Implementada e verificada** |
+| **Médias** | Bonferroni, Scheffé, Games-Howell e Waller-Duncan | Resíduo da ANOVA ou variância de cada tratamento | Agrupamento com letras | **Implementada e verificada** |
+| **Médias** | Contrastes e planejamento de repetições | Grupos ou coeficientes; diferença e poder | F, p, p de Scheffé, ortogonalidade; repetições necessárias | **Implementada e verificada** |
+| **Regressão** | Mitscherlich, Logístico, Gompertz, Linear-platô e Quadrático-platô | Pares ordenados $(X, Y)$ | Parâmetros com erro padrão, $R^2$, AIC, BIC e comparação de modelos | **Implementada e verificada** |
 | **Regressão** | Polinômios de 1º a 4º grau | Pares ordenados $(X, Y)$ | Equação ajustada, coeficientes com erro e teste t, ANOVA da regressão | **Implementada e verificada** |
 | **Regressão** | Coeficientes de Determinação | Dados e valores ajustados | $R^2$ e $R^2$ ajustado ($R^2_{\text{adj}}$) | **Implementada e verificada** |
 | **Regressão** | Ponto Crítico da Parábola | Modelo quadrático ajustado ($b_2 \ne 0$) | Coordenadas $(X_{\text{crítico}}, Y_{\text{crítico}})$, classificação em Máximo ou Mínimo | **Implementada e verificada** |
@@ -73,13 +84,15 @@ Todos os métodos listados abaixo foram inspecionados diretamente no código-fon
 | **Não-Param.**| Teste de Cochran ($Q$) | Matriz binária ($0$ e $1$) em blocos | Estatística $Q$ para proporções pareadas e p-valor | **Implementada e verificada** |
 | **Não-Param.**| Teste de Bartlett | $k$ amostras independentes | Estatística de homogeneidade de variâncias (homocedasticidade) | **Implementada e verificada** |
 | **Multivariada**| Componentes Principais (ACP / PCA) | Matriz de dados multivariada | Matriz de correlação/covariância, autovalores, autovetores, escores, Scree Plot | **Implementada e verificada** |
-| **Multivariada**| Método AHP de Thomas Saaty | Matriz de comparação par a par | Vetor de prioridades normalizado, $\lambda_{\max}$, $CI$, $RI$ e Razão de Consistência ($CR$) | **Implementada e verificada** |
+| **Multivariada**| Matriz de correlação (Pearson ou Spearman) | Uma variável por coluna | $r$, p ajustado (Holm, Bonferroni, FDR) e mapa de calor | **Implementada e verificada** |
+| **Planejamento**| Croqui e sorteio | Tratamentos, repetições, semente | Desenho da área, caderno de campo e comando do R equivalente | **Implementada e verificada** |
+| **Multivariada**| Método AHP de Thomas Saaty | Exemplo embutido ($4 \times 4$) | Vetor de prioridades normalizado, $\lambda_{\max}$, $CI$, $RI$ e Razão de Consistência ($CR$) | **Implementada e verificada** |
 | **Dados** | Motor Rio (Leitura Multiformato) | Arquivos locais (.csv, .xlsx, .dbf, etc.) | Inspeção dinâmica de formato, importação em lote e sincronização | **Implementada e verificada** |
 | **Dados** | Importação Web e Google Sheets | Endereço URL público ou planilha | Download via Windows WinINet e extração tabular | **Implementada e verificada** |
 | **Dados** | Área de Transferência (Clipboard) | Células copiadas do Excel ou Calc | Interpretação de tabulações e carga instantânea | **Implementada e verificada** |
 | **Gráficos** | Renderização Científica (GDI+) | Resultados de ANOVA, Regressão, PCA | Gráficos com barras de erro ($\pm SE$), letras de Tukey e linhas de grade | **Implementada e verificada** |
 | **Exportação**| Exportação de Imagens Científicas | Painel gráfico ativo | **PNG em 300 DPI**, JPEG a 95%, **SVG vetorial**, **PDF 1.4 vetorial** | **Implementada e verificada** |
-| **Exportação**| Exportação de Relatórios | Visualizador de texto ativo | Cópia para Word (`CF_UNICODETEXT`), arquivos TXT (UTF-8) e páginas HTML | **Implementada e verificada** |
+| **Exportação**| Exportação de Relatórios | Visualizador de texto ativo | Documento do Word (`.docx`) com tabelas, cópia do texto, arquivos TXT (UTF-8) e páginas HTML | **Implementada e verificada** |
 
 ---
 

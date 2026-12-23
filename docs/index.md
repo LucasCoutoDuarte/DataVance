@@ -6,6 +6,12 @@ O **DataVance** é uma plataforma avançada de análise estatística, nativa em 
 
 ---
 
+## Comece por aqui
+
+[**Manual do DataVance**](manual.md): quando usar cada análise, como montar a tabela, como rodar, como ler o resultado e os erros mais comuns. É o mesmo texto da seção **Manual e ajuda** do programa (tecla F1). As páginas abaixo aprofundam a teoria e os cálculos.
+
+---
+
 ## Estrutura do Manual
 
 A documentação está organizada de forma modular, didática e progressiva. Utilize os links abaixo para acessar cada seção:
@@ -13,16 +19,16 @@ A documentação está organizada de forma modular, didática e progressiva. Uti
 ### 1. Fundamentos e Primeiros Passos
 - [**Instalação e Compilação**](instalacao.md): Requisitos do sistema, execução direta de binários, scripts de instalação (`install.bat`), compilação pelo código-fonte (`build.bat`) e testes de validação matemática (`test_runner.exe`).
 - [**Guia de Primeiros Passos**](primeiros-passos.md): Tutorial passo a passo para o primeiro uso, carregamento de conjuntos de teste embutidos, execução de ANOVA e exportação do primeiro gráfico.
-- [**Manual da Interface Gráfica**](interface.md): Navegação pelas 9 seções do Fluent Design, barra lateral, cartões de parâmetros, visualizador de relatórios, atalhos e tema escuro/claro.
+- [**Manual da Interface Gráfica**](interface.md): Navegação pelas 10 seções, barra lateral, cartões de parâmetros, visualizador de relatórios, atalhos e tema escuro/claro.
 
 ### 2. Dados e Preparação
 - [**Banco de Dados e Importação (Motor Rio)**](dados-e-importacao.md): Leitura de mais de 20 formatos de dados (`.csv`, `.xlsx`, `.dbf`, `.sav`, `.dta`, `.json`, `.arff`, `.html`, etc.), importação da Área de Transferência, download de URLs / Google Sheets, conversão de formatos e transformações matemáticas de variáveis.
 
 ### 3. Métodos Estatísticos Univariados e Experimentação
 - [**Delineamentos Experimentais**](delineamentos-experimentais.md): Fundamentos, princípios da experimentação (casualização, repetição, controle local) e modelos matemáticos.
-- [**Análise de Variância (ANOVA)**](anova.md): Delineamento Inteiramente Casualizado (DIC), Blocos ao Acaso (DBC), Quadrado Latino (DQL), Fatoriais $A \times B$ e Parcelas Subdivididas (*Split-Plot*).
-- [**Testes de Comparação de Médias**](testes-de-medias.md): Teste de Tukey (HSD), Scott-Knott, Duncan, Dunnett (com testemunha), SNK e Teste t (DMS de Fisher), com agrupamento por letras estatísticas (`a`, `b`, `ab`).
-- [**Regressão e Correlação**](regressao-e-correlacao.md): Modelos polinomiais de 1º a 4º grau, ANOVA da regressão, cálculo de pontos críticos (máximo e mínimo) e coeficiente de correlação de Pearson ($r$).
+- [**Análise de Variância (ANOVA)**](anova.md): Delineamento Inteiramente Casualizado (DIC), Blocos ao Acaso (DBC), Quadrado Latino (DQL), Fatoriais $A \times B$ e Parcelas Subdivididas (*Split-Plot*). Fatorial triplo, adicional, parcelas no tempo, análise conjunta e ANCOVA estão no [manual](manual.md).
+- [**Testes de Comparação de Médias**](testes-de-medias.md): Tukey (HSD), Scott-Knott, Duncan, Dunnett (com testemunha), SNK e Teste t em detalhe, com agrupamento por letras (`a`, `b`, `ab`). O programa traz também Bonferroni, Scheffé, Games-Howell e Waller-Duncan.
+- [**Regressão e Correlação**](regressao-e-correlacao.md): Modelos polinomiais de 1º a 4º grau, ANOVA da regressão, pontos críticos e correlação de Pearson ($r$). Modelos não lineares, platôs e mapa de calor estão no [manual](manual.md).
 - [**Estatística Descritiva**](estatistica-descritiva.md): Medidas de posição, dispersão, separatrizes, coeficiente de variação ($CV\%$), assimetria ($C_s$) e curtose ($K_k$).
 - [**Testes de Normalidade**](testes-de-normalidade.md): Avaliação de aderência à distribuição Normal pelos testes de Shapiro-Wilk (Algoritmo Royston AS 181) e Kolmogorov-Smirnov.
 - [**Testes Não-Paramétricos**](testes-nao-parametricos.md): Kruskal-Wallis (com pós-teste de Dunn), Mann-Whitney (Teste U), Friedman para blocos, Cochran Q para variáveis binárias e Bartlett para homogeneidade de variâncias.

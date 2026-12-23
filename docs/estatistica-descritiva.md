@@ -85,5 +85,5 @@ $$K_k = \left[ \frac{n(n + 1)}{(n - 1)(n - 2)(n - 3)} \sum_{i=1}^n \left( \frac{
 ## 5. Como Executar no DataVance
 
 1. Na aba **Descritiva e Normalidade**, verifique se os dados estão digitados ou importados.
-2. Clique no botão `[Estatística Descritiva Completa]`.
+2. Clique no botão `[Estatística descritiva (F5)]`.
 3. O relatório estruturado é impresso no painel inferior, pronto para ser copiado ou exportado.
