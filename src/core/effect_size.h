@@ -140,7 +140,7 @@ inline std::string num(double v, int dec = 4) {
     i18n::Out o;
     o << std::fixed << std::setprecision(dec) << v;
     std::string s = o.str();
-    for (auto& c : s) if (c == '.') c = ',';
+    if (i18n::decimal_comma()) for (auto& c : s) if (c == '.') c = ',';
     return s;
 }
 

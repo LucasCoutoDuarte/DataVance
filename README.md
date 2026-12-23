@@ -12,6 +12,8 @@ O **DataVance — Statistical Analysis & Intelligence** é uma plataforma de com
 
 O programa opera como um aplicativo autônomo (*standalone*), livre de travas de expiração temporal, executando análises em memória em milissegundos e gerando quadros de ANOVA, agrupamentos por letras estatísticas e gráficos científicos prontos para publicação em periódicos internacionais.
 
+A interface, os relatórios, os gráficos e o manual estão em **português (BR)**, **inglês** e **espanhol**. O idioma muda no seletor do canto superior direito, sem reiniciar o programa, e a escolha fica guardada para a próxima vez.
+
 ---
 
 ## 📑 Manual Oficial de Documentação Técnica

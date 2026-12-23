@@ -654,7 +654,7 @@ void MainWindow::create_controls() {
     btn_rio_info        = add_button(p6, "ui.info_do_arquivo",          1612, 801, 8, 125, 32, false, L'F');
 
     add_label(p6, "ui.transformacao", 16, 48, 100, 20);
-    cb_transform_type = add_combo(p6, 1604, 120, 44, 210, {
+    cb_transform_type = add_combo(p6, 1604, 120, 44, 222, {
         "ui.raiz_quadrada_sqrt_x",
         "ui.raiz_c_constante_sqrt_x_0_5",
         "ui.logaritmo_log10_x",
@@ -665,8 +665,8 @@ void MainWindow::create_controls() {
         "ui.inversa_da_raiz_1_sqrt_x"
     }, 0);
 
-    btn_apply_transform = add_button(p6, "ui.aplicar", 1605, 338, 44, 80, 28, false, L'A');
-    btn_sync_dashboard  = add_button(p6, "ui.verificar_dados", 1613, 426, 44, 160, 28, false, L'D');
+    btn_apply_transform = add_button(p6, "ui.aplicar", 1605, 348, 44, 80, 28, false, L'A');
+    btn_sync_dashboard  = add_button(p6, "ui.verificar_dados", 1613, 434, 44, 156, 28, false, L'D');
     lbl_rio_status      = add_label(p6, "", 596, 48, 385, 20, 3);
 
     lbl_data_summary = add_label(p6, "", 16, 80, 960, 20, 3);
@@ -685,7 +685,7 @@ void MainWindow::create_controls() {
     // -------------------------------------------------------------
     HWND p7 = tab_panels[7];
     add_label(p7, "ui.tipo_de_grafico", 16, 18, 120, 20);
-    cb_chart_type = add_combo(p7, 1701, 140, 14, 300, {
+    cb_chart_type = add_combo(p7, 1701, 140, 14, 306, {
         "ui.barras_de_medias_com_letras_estatisticas",
         "ui.curva_de_regressao_e_dispersao",
         "ui.scree_plot_de_autovalores_pca",
@@ -901,23 +901,23 @@ void MainWindow::update_design_labels() {
 // =============================================================
 
 void MainWindow::create_manual(HWND panel) {
-    edit_manual_search = add_edit(panel, 1802, L"", 14, 12, 260);
+    edit_manual_search = add_edit(panel, 1802, L"", 14, 12, 306);
     SendMessageW(edit_manual_search, EM_SETCUEBANNER, TRUE, (LPARAM)trw("ui.manual_search_cue").c_str());
 
     list_manual = CreateWindowExW(WS_EX_CLIENTEDGE, L"LISTBOX", L"",
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | LBS_NOTIFY | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT,
-        S(14), S(46), S(260), S(200), panel, (HMENU)1803, hInst, NULL);
+        S(14), S(46), S(306), S(200), panel, (HMENU)1803, hInst, NULL);
     SendMessageW(list_manual, WM_SETFONT, (WPARAM)hFontUI, TRUE);
     SendMessageW(list_manual, LB_SETITEMHEIGHT, 0, S(26));
 
-    btn_manual_example = add_button(panel, "ui.abrir_este_exemplo", 1804, 290, 10, 180, 30, true, L'E');
-    lbl_manual_action = add_label(panel, "", 482, 16, 400, 20, 3);
+    btn_manual_example = add_button(panel, "ui.abrir_este_exemplo", 1804, 336, 10, 180, 30, true, L'E');
+    lbl_manual_action = add_label(panel, "", 528, 16, 400, 20, 3);
 
     // The rich edit gives headings, bold and aligned tables; without it the text is shown plain
     manual_rich = LoadLibraryW(L"Msftedit.dll") != NULL;
     edit_help_text = CreateWindowExW(WS_EX_CLIENTEDGE, manual_rich ? L"RICHEDIT50W" : L"EDIT", L"",
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_LEFT | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL,
-        S(290), S(46), S(600), S(200), panel, (HMENU)1801, hInst, NULL);
+        S(336), S(46), S(600), S(200), panel, (HMENU)1801, hInst, NULL);
     if (manual_rich) {
         SendMessageW(edit_help_text, EM_SETBKGNDCOLOR, 0, th.field);
         SendMessageW(edit_help_text, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(S(16), S(12)));
@@ -1151,10 +1151,10 @@ void MainWindow::resize_controls(int width, int height) {
     }
     if (edit_help_text) {
         int panel_w = content_w - S(20), panel_h = card1_h - S(16);
-        int text_x = S(290), body_h = panel_h - S(46) - S(10);
-        SetWindowPos(list_manual, NULL, S(14), S(46), S(260), body_h, SWP_NOZORDER);
+        int text_x = S(336), body_h = panel_h - S(46) - S(10);
+        SetWindowPos(list_manual, NULL, S(14), S(46), S(306), body_h, SWP_NOZORDER);
         SetWindowPos(edit_help_text, NULL, text_x, S(46), panel_w - text_x - S(14), body_h, SWP_NOZORDER);
-        SetWindowPos(lbl_manual_action, NULL, S(482), S(16), panel_w - S(482) - S(14), S(20), SWP_NOZORDER);
+        SetWindowPos(lbl_manual_action, NULL, S(528), S(16), panel_w - S(528) - S(14), S(20), SWP_NOZORDER);
     }
 
     // Language selector, at the right end of the page title
@@ -1473,6 +1473,7 @@ MainWindow::InputState MainWindow::capture_state() const {
     InputState s;
     for (HWND h : edits) if (h != edit_manual_search) s.edits[h] = window_text(h);
     s.edits[edit_data_input] = window_text(edit_data_input);
+    s.auto_ylabel = window_text(edit_bar_ylabel) == bar_auto_ylabel;
     for (HWND h : combos) if (h != cb_language) s.combos[h] = (int)SendMessageW(h, CB_GETCURSEL, 0, 0);
     if (sample_is_untouched()) { s.sample = sample_kind; s.sample_index = sample_index; }
     return s;
@@ -1482,6 +1483,7 @@ void MainWindow::restore_state(const InputState& s) {
     for (const auto& kv : s.combos) SendMessageW(kv.first, CB_SETCURSEL, kv.second, 0);
     for (const auto& kv : s.edits) {
         if (kv.first == edit_data_input && s.sample != SampleKind::None) load_sample(s.sample, s.sample_index);
+        else if (kv.first == edit_bar_ylabel && s.auto_ylabel) SetWindowTextW(edit_bar_ylabel, bar_auto_ylabel.c_str());
         else if (window_text(kv.first) != kv.second) SetWindowTextW(kv.first, kv.second.c_str());
     }
 }
@@ -1505,8 +1507,6 @@ void MainWindow::replay_steps() {
     InputState now = capture_state();
     const int tab = current_tab;
     const ChartType chart = active_chart_type;
-    const std::wstring ylabel = window_text(edit_bar_ylabel);
-    const bool ylabel_auto = ylabel == bar_auto_ylabel;
     const std::wstring loaded = sample_loaded;
     const SampleKind loaded_kind = sample_kind;
     const int loaded_index = sample_index;
@@ -1531,7 +1531,6 @@ void MainWindow::replay_steps() {
 
     restore_state(now);
     if (now.sample == SampleKind::None) { sample_loaded = loaded; sample_kind = loaded_kind; sample_index = loaded_index; }
-    if (ylabel_auto) SetWindowTextW(edit_bar_ylabel, bar_auto_ylabel.c_str());
     active_rio_dataset = ds;
     active_dataset = dm;
     active_chart_type = chart;

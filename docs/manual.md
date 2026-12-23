@@ -2,7 +2,7 @@
 
 Este é o mesmo texto da seção **Manual e ajuda** do programa (tecla F1), que tem também busca e exemplos prontos para abrir.
 
-<!-- Gerado de src/data/manual.h por: bin\test_runner.exe --manual docs\manual.md. Não edite aqui. -->
+<!-- Gerado de src/core/i18n_manual_pt.cpp por: bin\test_runner.exe --manual docs\manual.md. Não edite aqui. -->
 
 ## Índice
 
@@ -93,6 +93,8 @@ O DataVance analisa experimentos em três passos: **dados**, **análise** e **re
 O relatório começa com "LEITURA DOS DADOS". Veja ali quais colunas foram usadas como tratamento, bloco e resposta, e quantos níveis cada fator tem. Se algo estiver diferente do seu ensaio, corrija a tabela antes de usar o resultado.
 
 > A tecla F1 abre o tópico do manual que trata da tela em que você está.
+
+> O idioma do programa (português, inglês ou espanhol) muda no seletor do canto superior direito, sem reiniciar.
 
 <a id="dados"></a>
 
@@ -1005,7 +1007,7 @@ O gráfico usa a última análise feita. Rode a análise e abra **Gráficos Visu
 
 Os botões ficam acima do relatório.
 
-- **Exportar Word:** cria um .docx com os quadros já em tabelas do Word, vírgula decimal e margens da ABNT. O programa pergunta se você quer incluir o gráfico escolhido em Gráficos Visuais.
+- **Exportar Word:** cria um .docx com os quadros já em tabelas do Word, vírgula decimal (ponto, em inglês) e margens da ABNT. O programa pergunta se você quer incluir o gráfico escolhido em Gráficos Visuais.
 - **Copiar Relatório:** copia o texto. Ao colar no Word, use a fonte **Consolas**; em outra fonte as colunas desalinham.
 - **Salvar TXT** e **Exportar HTML:** para guardar ou abrir no navegador.
 - **Limpar:** apaga o relatório da tela.
@@ -1158,7 +1160,7 @@ O DataVance roda em Windows 10 e 11 de 64 bits. Ele funciona sem internet, excet
 
 ### Sobre o DataVance
 
-**DataVance** é um programa de estatística experimental para Windows, com interface e relatórios em português.
+**DataVance** é um programa de estatística experimental para Windows, com interface, relatórios e manual em português, inglês e espanhol.
 
 - **Autor:** Lucas Couto Duarte
 - **Licença:** MIT. O uso é livre, inclusive comercial, desde que o aviso de autoria seja mantido.

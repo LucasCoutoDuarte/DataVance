@@ -1214,29 +1214,29 @@ std::string draw_croqui(const FieldLayout& L) {
         }
     }
     size_t w = 6;
-    for (const auto& row : cell) for (const auto& c : row) for (const auto& t : c) w = std::max(w, t.size());
+    for (const auto& row : cell) for (const auto& c : row) for (const auto& t : c) w = std::max(w, i18n::text_width(t));
     w += 2;
+    if (L.design == Design::DQL) w = std::max(w, i18n::text_width(tr("ui.coluna_2") + std::to_string(L.cols)) - 1);
+    auto fit = [](std::string s, size_t n) { return s + std::string(n - std::min(n, i18n::text_width(s)), ' '); };
     bool row_labels = L.design != Design::DIC && L.design != Design::FactorialDIC;
     std::string side = L.design == Design::DQL ? tr("ui.linha_2") : tr("ui.bloco_2");
-    size_t lab_w = row_labels ? side.size() + 4 : 2;
+    size_t lab_w = row_labels ? i18n::text_width(side) + 4 : 2;
     std::string sep = std::string(lab_w, ' ') + "+";
     for (int j = 0; j < L.cols; ++j) sep += std::string(w, '-') + "+";
     std::ostringstream o;
     if (L.design == Design::DQL) {
         o << std::string(lab_w, ' ');
-        for (int j = 0; j < L.cols; ++j) { std::string h = tr("ui.coluna_2") + std::to_string(j + 1); h.resize(w + 1, ' '); o << h; }
+        for (int j = 0; j < L.cols; ++j) o << fit(tr("ui.coluna_2") + std::to_string(j + 1), w + 1);
         o << "\n";
     }
     o << sep << "\n";
     for (int i = 0; i < L.rows; ++i) {
         for (int k = 0; k < lines; ++k) {
             std::string lab = (row_labels && k == 0) ? side + std::to_string(i + 1) : "";
-            lab.resize(lab_w, ' ');
-            o << lab << "|";
+            o << fit(lab, lab_w) << "|";
             for (int j = 0; j < L.cols; ++j) {
                 std::string t = k < (int)cell[i][j].size() ? " " + cell[i][j][k] : "";
-                t.resize(w, ' ');
-                o << t << "|";
+                o << fit(t, w) << "|";
             }
             o << "\n";
         }

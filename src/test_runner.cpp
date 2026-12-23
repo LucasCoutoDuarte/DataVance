@@ -1688,6 +1688,108 @@ int main(int argc, char** argv) {
         assert(o.str() == "A\xC3\xB1o   |     \xC3\xA9|  1.50" && i18n::text_width("m\xC3\xA9" "dia") == 5);
         assert(i18n::narrow(i18n::widen("\xC2\xBF" "A\xC3\xB1o?")) == "\xC2\xBF" "A\xC3\xB1o?");
         std::cout << "  [32.4] Colunas alinhadas por caractere; UTF-8 e UTF-16 ida e volta: OK\n";
+
+        // Manual: same topics in the three languages, examples with the same numbers
+        i18n::set_language(Language::PT_BR);
+        const auto& P = manual::topics();
+        for (auto lang : { Language::EN, Language::ES }) {
+            i18n::set_language(lang);
+            const auto& M = manual::topics();
+            assert(&M != &P && M.size() == P.size());
+            for (size_t i = 0; i < P.size(); ++i) {
+                assert(std::string(M[i].id) == P[i].id && M[i].action == P[i].action && M[i].tab == P[i].tab && M[i].option == P[i].option);
+                assert(*M[i].group && *M[i].title && *M[i].keywords && std::strlen(M[i].body) > 100 && std::string(M[i].body) != P[i].body);
+                std::string rtf = manual::to_rtf(M[i], { {0,0,0}, {0,0,0}, {0,0,0} });
+                int depth = 0;
+                for (size_t k = 0; k < rtf.size(); ++k) {
+                    assert((unsigned char)rtf[k] < 0x80);
+                    if (rtf[k] == '\\') { ++k; continue; }
+                    depth += rtf[k] == '{' ? 1 : rtf[k] == '}' ? -1 : 0;
+                }
+                assert(depth == 0);
+                assert((*M[i].example != 0) == (*P[i].example != 0));
+                if (*P[i].example) {
+                    auto a = data::FileIO::parse_table_text(P[i].example), b = data::FileIO::parse_table_text(M[i].example);
+                    assert(a.rows == b.rows && a.cols == b.cols);
+                    for (int r = 0; r < a.rows; ++r) assert(a.values[r][a.cols - 1] == b.values[r][b.cols - 1]);
+                }
+            }
+            int best = -1;
+            manual::search(lang == Language::EN ? L"split-plot" : L"parcelas divididas", &best);
+            assert(best >= 0 && std::string(M[best].id) == "subdividida");
+            assert(std::string(M[manual::topic_for_screen(0, 0)].id) == "dic");
+        }
+        std::cout << "  [32.5] Manual completo em ingles e espanhol, com os mesmos topicos e exemplos: OK\n";
+
+        // Switching at run time changes the words, never the numbers
+        std::vector<std::vector<double>> dic = {{35,19,31,15,30},{40,35,46,41,33},{26,22,30,20,32},{22,21,24,25,18}};
+        auto report = [&](Language lang) {
+            i18n::set_language(lang);
+            auto a = core::AnovaEngine::run_crd(dic);
+            std::string s = core::AnovaEngine::format_datavance_report(a);
+            for (auto type : { core::MeanTestType::Tukey, core::MeanTestType::ScottKnott, core::MeanTestType::Duncan, core::MeanTestType::Dunnett, core::MeanTestType::SNK })
+                s += core::MeanTestEngine::run_test(type, a, 0.05, 0).formatted_output;
+            return s;
+        };
+        auto numbers = [](const std::string& s) {
+            std::multiset<std::string> v;
+            for (size_t i = 0; i < s.size();) {
+                if (!std::isdigit((unsigned char)s[i])) { ++i; continue; }
+                size_t j = i;
+                while (j < s.size() && (std::isdigit((unsigned char)s[j]) || (s[j] == '.' && j + 1 < s.size() && std::isdigit((unsigned char)s[j + 1])))) ++j;
+                v.insert(s.substr(i, j - i));
+                i = j;
+            }
+            return v;
+        };
+        const std::string r_pt = report(Language::PT_BR), r_en = report(Language::EN), r_es = report(Language::ES);
+        assert(report(Language::PT_BR) == r_pt && r_pt != r_en && r_en != r_es);
+        assert(numbers(r_pt) == numbers(r_en) && numbers(r_pt) == numbers(r_es));
+        assert(r_pt.find("Fonte de Variacao") != std::string::npos && r_en.find("Source of Variation") != std::string::npos && r_es.find("Fuente de Variaci\xC3\xB3n") != std::string::npos);
+        assert(r_en.find("(CRD)") != std::string::npos && r_es.find("(DCA)") != std::string::npos && r_en.find("HSD") != std::string::npos && r_es.find("DHS") != std::string::npos);
+        std::cout << "  [32.6] Troca PT -> EN -> ES -> PT: mesmos numeros, relatorio final igual ao inicial: OK\n";
+
+        // Exports: accents and markup characters, in each language
+        const std::string sample = "\xC2\xBF" "A\xC3\xA7\xC3\xA3o & <\xC3\xB1> \xC2\xA1\xC3\x89\xC3\xBC!";          // ¿Ação & <ñ> ¡Éü!
+        const std::string escaped = "\xC2\xBF" "A\xC3\xA7\xC3\xA3o &amp; &lt;\xC3\xB1&gt; \xC2\xA1\xC3\x89\xC3\xBC!";
+        auto slurp = [](const std::string& p) { std::ifstream f(p, std::ios::binary); return std::string((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>()); };
+        const ui::BarChartOptions keep = ui::ChartRenderer::bar_options();
+        for (auto lang : langs) {
+            i18n::set_language(lang);
+            const std::string code = i18n::language_code(lang), base = "bin/test_i18n_" + code;
+            assert(data::FileIO::export_html_report(base + ".html", sample, report(lang) + sample));
+            std::string html = slurp(base + ".html");
+            assert(html.find("lang=\"" + code + "\"") != std::string::npos && html.find("charset=\"UTF-8\"") != std::string::npos && html.find(escaped) != std::string::npos && html.find(sample) == std::string::npos);
+
+            data::docx::Options opt;
+            opt.figure_caption = sample;
+            opt.png = "x";
+            std::string doc = data::docx::build_docx(report(lang) + "\n" + sample + "\n", opt);
+            assert(doc.find(escaped) != std::string::npos && doc.find(sample) == std::string::npos);
+            assert((doc.find("823,7500") != std::string::npos) == (lang != Language::EN) && (doc.find("823.7500") != std::string::npos) == (lang == Language::EN));
+            auto blocks = data::docx::parse_report(report(lang));
+            const data::docx::Block* anova = nullptr;
+            for (const auto& b : blocks) if (!anova && b.kind == data::docx::BlockKind::Table) anova = &b;
+            assert(anova && anova->header.size() == 7 && anova->header[0] == tr("rep.fonte_de_variacao") && anova->rows[0][2] == "823.7500" && anova->rows[0][6] == "**");
+
+            ui::BarChartOptions o = keep;
+            o.title = sample;
+            o.y_label = tr("cht.media");
+            ui::ChartRenderer::set_bar_options(o);
+            auto a = core::AnovaEngine::run_crd(dic);
+            core::RegressionResult rr;
+            core::PcaResult pr;
+            a.treatment_means[0].label = "Ca\xC3\xB1" "a";
+            assert(ui::ChartRenderer::export_svg(base + ".svg", ui::ChartType::MeansBarChart, a.treatment_means, {}, {}, rr, pr, 900, 600));
+            assert(ui::ChartRenderer::export_pdf(base + ".pdf", ui::ChartType::MeansBarChart, a.treatment_means, {}, {}, rr, pr, 900, 600));
+            std::string svg = slurp(base + ".svg"), pdf = slurp(base + ".pdf");
+            assert(svg.find("encoding=\"UTF-8\"") != std::string::npos && svg.find(escaped) != std::string::npos && svg.find("Ca\xC3\xB1" "a") != std::string::npos);
+            assert(pdf.rfind("%PDF-1.4", 0) == 0 && pdf.find("/WinAnsiEncoding") != std::string::npos);
+            assert(pdf.find("\\277A\\347\\343o & <\\361> \\241\\311\\374!") != std::string::npos && pdf.find("Ca\\361a") != std::string::npos);
+            for (const char* ext : { ".html", ".svg", ".pdf" }) std::remove((base + ext).c_str());
+        }
+        ui::ChartRenderer::set_bar_options(keep);
+        std::cout << "  [32.7] HTML, Word, SVG e PDF com acentos e caracteres especiais nos tres idiomas; virgula ou ponto certos no Word: OK\n";
         i18n::set_language(Language::PT_BR);
     }
 

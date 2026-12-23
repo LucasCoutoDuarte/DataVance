@@ -124,7 +124,7 @@ static const Entry items[] = {
       "Error al procesar el archivo con el paquete de R 'rio'. El archivo puede estar dañado o requerir un paquete adicional." },
     { "dat.estatistica_descritiva_execute_na_aba_4",
       "* Estatistica Descritiva: Execute na aba '4. Descritiva e Normalidade' para testes completos.\n",
-      "* Descriptive Statistics: Run it in the 'Descriptive and Normality' section for the complete tests.\n",
+      "* Descriptive Statistics: Run it in the 'Descriptive Statistics' section for the complete tests.\n",
       "* Estadística Descriptiva: Ejecute en la sección 'Descriptiva y normalidad' para pruebas completas.\n" },
     { "dat.estrutura_das_variaveis_rio_str_summary",
       "[ESTRUTURA DAS VARIAVEIS (rio::str & summary)]\n",

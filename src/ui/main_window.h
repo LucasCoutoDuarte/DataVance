@@ -152,6 +152,7 @@ private:
     // kind, which feeds the charts) are kept, so that a language change can redo them without the user's help.
     enum class SampleKind { None, Demo, Manual };
     struct InputState {
+        bool auto_ylabel = false;     // the Y label is the one the program filled in
         std::map<HWND, std::wstring> edits;
         std::map<HWND, int> combos;
         SampleKind sample = SampleKind::None;    // data = untouched example (reloaded in the new language)
