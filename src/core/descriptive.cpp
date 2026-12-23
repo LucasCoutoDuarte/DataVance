@@ -1,4 +1,4 @@
-﻿#include "descriptive.h"
+#include "descriptive.h"
 #include <algorithm>
 #include <cmath>
 #include <iomanip>

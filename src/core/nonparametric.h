@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <string>
 #include <vector>
@@ -16,6 +16,7 @@ struct PairwiseComparison {
 };
 
 struct NonParametricResult {
+    bool ok = true;           // false: the data do not allow this test
     std::string test_name;
     double statistic = 0.0;
     std::string statistic_name;

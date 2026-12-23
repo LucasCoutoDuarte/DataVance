@@ -2,6 +2,7 @@
 #include "../data/demo_data.h"
 #include "../core/distributions.h"
 #include "../data/manual.h"
+#include "../core/i18n.h"
 #include <commctrl.h>
 #include <richedit.h>
 #include <sstream>
@@ -39,14 +40,14 @@ static LRESULT CALLBACK ChartWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM
         POINT pt;
         GetCursorPos(&pt);
         HMENU hMenu = CreatePopupMenu();
-        AppendMenuW(hMenu, MF_STRING, 1703, L"Salvar Gráfico Como... (PNG, JPEG, SVG, PDF)");
+        AppendMenuW(hMenu, MF_STRING, 1703, trw("ui.salvar_grafico_como_png_jpeg_svg_pdf").c_str());
         AppendMenuW(hMenu, MF_SEPARATOR, 0, NULL);
-        AppendMenuW(hMenu, MF_STRING, 1704, L"Exportar como PNG (300 DPI)...");
-        AppendMenuW(hMenu, MF_STRING, 1705, L"Exportar como JPEG (95%)...");
-        AppendMenuW(hMenu, MF_STRING, 1706, L"Exportar como SVG (Vetorial)...");
-        AppendMenuW(hMenu, MF_STRING, 1707, L"Exportar como PDF (Documento)...");
+        AppendMenuW(hMenu, MF_STRING, 1704, trw("ui.exportar_como_png_300_dpi").c_str());
+        AppendMenuW(hMenu, MF_STRING, 1705, trw("ui.exportar_como_jpeg_95").c_str());
+        AppendMenuW(hMenu, MF_STRING, 1706, trw("ui.exportar_como_svg_vetorial").c_str());
+        AppendMenuW(hMenu, MF_STRING, 1707, trw("ui.exportar_como_pdf_documento").c_str());
         AppendMenuW(hMenu, MF_SEPARATOR, 0, NULL);
-        AppendMenuW(hMenu, MF_STRING, 1708, L"Copiar Gráfico para Área de Transferência (Word/PowerPoint)");
+        AppendMenuW(hMenu, MF_STRING, 1708, trw("ui.copiar_grafico_para_area_de_transferencia").c_str());
         int cmd = TrackPopupMenu(hMenu, TPM_RIGHTBUTTON | TPM_RETURNCMD, pt.x, pt.y, 0, hwnd, NULL);
         DestroyMenu(hMenu);
         if (cmd > 0) {
@@ -105,7 +106,7 @@ MainWindow& MainWindow::instance() {
 
 MainWindow::MainWindow() {
     ChartRenderer::init();
-    status_text = L"Pronto | Modo de Alta Precisão 64-bit | DataVance";
+    status_text = trw("ui.ready");
 }
 
 MainWindow::~MainWindow() {
@@ -249,22 +250,22 @@ void MainWindow::apply_theme() {
 
 // Navigation structure
 struct NavItemInfo {
-    const wchar_t* title;
+    const char* title;      // translation keys
     const wchar_t* icon;
-    const wchar_t* desc;
+    const char* desc;
 };
 
 static const NavItemInfo g_nav_items[10] = {
-    { L"Delineamentos e ANOVA",      L"[A]", L"Análise de variância para DIC, DBC, DQL, Fatoriais e Parcelas" },
-    { L"Testes de Médias",           L"[M]", L"Tukey, Scott-Knott, Duncan, Dunnett, SNK e t com letras estatísticas" },
-    { L"Regressão e Curvas",         L"[R]", L"Modelos de 1º a 4º grau, ANOVA da regressão, ponto crítico e correlação" },
-    { L"Não-Paramétricos",           L"[N]", L"Kruskal-Wallis, Mann-Whitney, Friedman, Bartlett e Cochran Q" },
-    { L"Descritiva e Normalidade",   L"[D]", L"Medidas resumo por coluna, Shapiro-Wilk e Kolmogorov-Smirnov (Lilliefors)" },
-    { L"Análise Multivariada",       L"[P]", L"Componentes Principais (PCA), matriz de correlação com mapa de calor e AHP (Saaty)" },
-    { L"Dados",                      L"[T]", L"Digite, cole (Ctrl+V) ou importe a tabela; a primeira linha pode ter os nomes das colunas" },
-    { L"Gráficos Visuais",           L"[G]", L"Visualização e exportação direta em PNG (300 DPI), SVG, PDF e JPEG" },
-    { L"Croqui e Sorteio",           L"[C]", L"Sorteio dos tratamentos nas parcelas, desenho da área e caderno de campo pronto para digitar" },
-    { L"Manual e ajuda",           L"[?]", L"Quando usar cada análise, como montar a tabela e como ler o resultado. F1 abre o tópico da tela em que você está" }
+    { "ui.delineamentos_e_anova",      L"[A]", "ui.analise_de_variancia_para_dic_dbc_dql" },
+    { "ui.testes_de_medias",           L"[M]", "ui.tukey_scott_knott_duncan_dunnett_snk_e_t" },
+    { "ui.regressao_e_curvas",         L"[R]", "ui.modelos_de_1_a_4_grau_anova_da_regressao" },
+    { "ui.nao_parametricos",           L"[N]", "ui.kruskal_wallis_mann_whitney_friedman" },
+    { "ui.descritiva_e_normalidade",   L"[D]", "ui.medidas_resumo_por_coluna_shapiro_wilk_e" },
+    { "ui.analise_multivariada",       L"[P]", "ui.componentes_principais_pca_matriz_de" },
+    { "ui.dados",                      L"[T]", "ui.digite_cole_ctrl_v_ou_importe_a_tabela_a" },
+    { "ui.graficos_visuais",           L"[G]", "ui.visualizacao_e_exportacao_direta_em_png" },
+    { "ui.croqui_e_sorteio",           L"[C]", "ui.sorteio_dos_tratamentos_nas_parcelas" },
+    { "ui.manual_e_ajuda",           L"[?]", "ui.quando_usar_cada_analise_como_montar_a" }
 };
 
 RECT MainWindow::nav_item_rect(int index) const {
@@ -292,29 +293,32 @@ int MainWindow::nav_hit_test(int x, int y) const {
     return -1;
 }
 
-HWND MainWindow::add_label(HWND parent, const wchar_t* text, int x, int y, int w, int h, int role) {
-    HWND lbl = CreateWindowExW(0, L"STATIC", text, WS_CHILD | WS_VISIBLE | SS_LEFT,
+HWND MainWindow::add_label(HWND parent, const char* key, int x, int y, int w, int h, int role) {
+    HWND lbl = CreateWindowExW(0, L"STATIC", i18n::widen(tr(key)).c_str(), WS_CHILD | WS_VISIBLE | SS_LEFT,
                                S(x), S(y), S(w), S(h), parent, NULL, hInst, NULL);
     SendMessageW(lbl, WM_SETFONT, (WPARAM)font_for_role(role), TRUE);
     layout_items.push_back({ lbl, x, y, w, h, role });
+    if (*key) text_bindings.push_back({ lbl, key });
     return lbl;
 }
 
-HWND MainWindow::add_button(HWND parent, const wchar_t* text, int id, int x, int y, int w, int h, bool primary, wchar_t icon) {
-    HWND btn = CreateWindowExW(0, L"BUTTON", text, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW,
+HWND MainWindow::add_button(HWND parent, const char* key, int id, int x, int y, int w, int h, bool primary, wchar_t icon) {
+    HWND btn = CreateWindowExW(0, L"BUTTON", i18n::widen(tr(key)).c_str(), WS_CHILD | WS_VISIBLE | BS_OWNERDRAW,
                                S(x), S(y), S(w), S(h), parent, (HMENU)(INT_PTR)id, hInst, NULL);
     SendMessageW(btn, WM_SETFONT, (WPARAM)(primary ? hFontUIStrong : hFontUI), TRUE);
     layout_items.push_back({ btn, x, y, w, h, primary ? 1 : 0 });
+    text_bindings.push_back({ btn, key });
     return btn;
 }
 
-HWND MainWindow::add_combo(HWND parent, int id, int x, int y, int w, std::initializer_list<const wchar_t*> items, int sel) {
+HWND MainWindow::add_combo(HWND parent, int id, int x, int y, int w, std::initializer_list<const char*> items, int sel) {
     HWND cb = CreateWindowExW(0, L"COMBOBOX", L"", WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_VSCROLL,
                               S(x), S(y), S(w), S(200), parent, (HMENU)(INT_PTR)id, hInst, NULL);
     SendMessageW(cb, WM_SETFONT, (WPARAM)hFontUI, TRUE);
-    for (auto it : items) {
-        SendMessageW(cb, CB_ADDSTRING, 0, (LPARAM)it);
+    for (const char* it : items) {
+        SendMessageW(cb, CB_ADDSTRING, 0, (LPARAM)i18n::widen(tr(it)).c_str());     // plain values ("80%") are their own key
     }
+    combo_bindings.push_back({ cb, items });
     SendMessageW(cb, CB_SETCURSEL, sel, 0);
     layout_items.push_back({ cb, x, y, w, 28, 0 });
     combos.push_back(cb);
@@ -332,6 +336,7 @@ HWND MainWindow::add_edit(HWND parent, int id, const wchar_t* text, int x, int y
 
 bool MainWindow::create(HINSTANCE hInstance, int nCmdShow) {
     hInst = hInstance;
+    ui_language = i18n::get_language();
 
     // Detect DPI for Per-Monitor V2 High-DPI support
     typedef UINT (WINAPI* GetDpiForSystemProc)();
@@ -384,7 +389,7 @@ bool MainWindow::create(HINSTANCE hInstance, int nCmdShow) {
     // Create main window (Initial size: 1260 x 820 scaled)
     hwndMain = CreateWindowExW(
         0, L"DataVanceWin11Class",
-        L"DataVance - Estatística Experimental",
+        trw("ui.window_title").c_str(),
         WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
         CW_USEDEFAULT, CW_USEDEFAULT, S(1260), S(820),
         NULL, NULL, hInstance, NULL
@@ -456,219 +461,215 @@ void MainWindow::create_controls() {
     // Tab 0: Delineamentos e ANOVA
     // -------------------------------------------------------------
     HWND p0 = tab_panels[0];
-    add_label(p0, L"Delineamento:", 16, 14, 110, 20);
+    add_label(p0, "ui.delineamento", 16, 14, 110, 20);
     cb_design_type = add_combo(p0, 1001, 130, 10, 310, {
-        L"DIC - Inteiramente Casualizado",
-        L"DBC - Blocos ao Acaso",
-        L"DQL - Quadrado Latino",
-        L"Fatorial A x B (DIC)",
-        L"Fatorial A x B (Blocos)",
-        L"Parcelas Subdivididas (Split-Plot)",
-        L"Fatorial A x B x C (DIC)",
-        L"Fatorial A x B x C (Blocos)",
-        L"Fatorial A x B + Adicional (DIC)",
-        L"Fatorial A x B + Adicional (Blocos)",
-        L"Parcelas Subdivididas no Tempo (DIC)",
-        L"Parcelas Subdivididas no Tempo (Blocos)",
-        L"Análise Conjunta de Locais/Anos (DIC)",
-        L"Análise Conjunta de Locais/Anos (Blocos)",
-        L"ANCOVA - Covariância (DIC)",
-        L"ANCOVA - Covariância (Blocos)"
+        "ui.dic_inteiramente_casualizado",
+        "ui.dbc_blocos_ao_acaso",
+        "ui.dql_quadrado_latino",
+        "ui.fatorial_a_x_b_dic",
+        "ui.fatorial_a_x_b_blocos",
+        "ui.parcelas_subdivididas_split_plot",
+        "ui.fatorial_a_x_b_x_c_dic",
+        "ui.fatorial_a_x_b_x_c_blocos",
+        "ui.fatorial_a_x_b_adicional_dic",
+        "ui.fatorial_a_x_b_adicional_blocos",
+        "ui.parcelas_subdivididas_no_tempo_dic",
+        "ui.parcelas_subdivididas_no_tempo_blocos",
+        "ui.analise_conjunta_de_locais_anos_dic",
+        "ui.analise_conjunta_de_locais_anos_blocos",
+        "ui.ancova_covariancia_dic",
+        "ui.ancova_covariancia_blocos"
     }, 0);
 
-    add_label(p0, L"Comparação de Médias:", 460, 14, 160, 20);
+    add_label(p0, "ui.comparacao_de_medias", 460, 14, 160, 20);
     cb_anova_mean_test = add_combo(p0, 1005, 625, 10, 260, {
-        L"Teste de Tukey (HSD)",
-        L"Teste de Scott-Knott",
-        L"Teste de Duncan",
-        L"Teste de Dunnett (c/ Controle)",
-        L"Teste SNK (Student-Newman-Keuls)",
-        L"Teste t de Student (LSD Fisher)",
-        L"Teste de Bonferroni",
-        L"Teste de Scheffé",
-        L"Games-Howell (variâncias desiguais)",
-        L"Waller-Duncan (bayesiano)"
+        "ui.teste_de_tukey_hsd",
+        "ui.teste_de_scott_knott",
+        "ui.teste_de_duncan",
+        "ui.teste_de_dunnett_c_controle",
+        "ui.teste_snk_student_newman_keuls",
+        "ui.teste_t_de_student_lsd_fisher",
+        "ui.teste_de_bonferroni",
+        "ui.teste_de_scheffe",
+        "ui.games_howell_variancias_desiguais",
+        "ui.waller_duncan_bayesiano"
     }, 0);
 
-    lbl_anova_f1 = add_label(p0, L"Tratamentos:", 16, 50, 112, 20);
+    lbl_anova_f1 = add_label(p0, "ui.tratamentos", 16, 50, 112, 20);
     edit_anova_trats = add_edit(p0, 1002, L"4", 130, 48, 48);
 
-    lbl_anova_f2 = add_label(p0, L"Repetições:", 192, 50, 100, 20);
+    lbl_anova_f2 = add_label(p0, "ui.repeticoes", 192, 50, 100, 20);
     edit_anova_reps = add_edit(p0, 1003, L"5", 294, 48, 48);
 
-    lbl_anova_f3 = add_label(p0, L"Blocos:", 356, 50, 116, 20);
+    lbl_anova_f3 = add_label(p0, "ui.blocos", 356, 50, 116, 20);
     edit_anova_blocks = add_edit(p0, 1004, L"0", 474, 48, 48);
 
-    add_label(p0, L"Significância:", 538, 50, 85, 20);
+    add_label(p0, "ui.significancia", 538, 50, 85, 20);
     cb_anova_alpha = add_combo(p0, 1006, 625, 46, 260, {
-        L"5% de probabilidade (alpha = 0.05)",
-        L"1% de probabilidade (alpha = 0.01)"
+        "ui.5_de_probabilidade_alpha_0_05",
+        "ui.1_de_probabilidade_alpha_0_01"
     }, 0);
 
-    btn_run_anova = add_button(p0, L"Executar ANOVA (F5)", 1007, 16, 88, 210, 34, true, L'A');
-    btn_demo_anova = add_button(p0, L"Carregar exemplo deste delineamento", 1008, 238, 88, 280, 34, false, L'D');
-    add_label(p0, L"Regressão:", 538, 96, 85, 20);
+    btn_run_anova = add_button(p0, "ui.executar_anova_f5", 1007, 16, 88, 210, 34, true, L'A');
+    btn_demo_anova = add_button(p0, "ui.carregar_exemplo_deste_delineamento", 1008, 238, 88, 280, 34, false, L'D');
+    add_label(p0, "ui.regressao", 538, 96, 85, 20);
     cb_anova_regression = add_combo(p0, 1009, 625, 92, 260, {
-        L"Automática (níveis numéricos)",
-        L"Não fazer"
+        "ui.automatica_niveis_numericos",
+        "ui.nao_fazer"
     }, 0);
-    hint_labels.push_back(lbl_anova_hint = add_label(p0, L"", 16, 130, 960, 36, 3));
+    hint_labels.push_back(lbl_anova_hint = add_label(p0, "", 16, 130, 960, 36, 3));
 
     // -------------------------------------------------------------
     // Tab 1: Testes de Médias
     // -------------------------------------------------------------
     HWND p1 = tab_panels[1];
-    add_label(p1, L"Método de Comparação:", 16, 16, 170, 20);
+    add_label(p1, "ui.metodo_de_comparacao", 16, 16, 170, 20);
     cb_mean_test_type = add_combo(p1, 1101, 190, 12, 280, {
-        L"Teste de Tukey (HSD)",
-        L"Teste de Scott-Knott",
-        L"Teste de Duncan",
-        L"Teste de Dunnett (Controle)",
-        L"Teste SNK (Newman-Keuls)",
-        L"Teste t de Student (DMS Fisher)",
-        L"Teste de Bonferroni",
-        L"Teste de Scheffé",
-        L"Games-Howell (variâncias desiguais)",
-        L"Waller-Duncan (bayesiano)"
+        "ui.teste_de_tukey_hsd",
+        "ui.teste_de_scott_knott",
+        "ui.teste_de_duncan",
+        "ui.teste_de_dunnett_controle",
+        "ui.teste_snk_newman_keuls",
+        "ui.teste_t_de_student_dms_fisher",
+        "ui.teste_de_bonferroni",
+        "ui.teste_de_scheffe",
+        "ui.games_howell_variancias_desiguais",
+        "ui.waller_duncan_bayesiano"
     }, 0);
 
-    add_label(p1, L"Nível Alpha:", 490, 16, 90, 20);
+    add_label(p1, "ui.nivel_alpha", 490, 16, 90, 20);
     cb_mean_test_alpha = add_combo(p1, 1102, 585, 12, 160, {
-        L"5% (0.05)",
-        L"1% (0.01)"
+        "5% (0.05)",
+        "1% (0.01)"
     }, 0);
 
-    add_label(p1, L"Controle (nº do tratamento, só Dunnett):", 16, 52, 260, 20);
+    add_label(p1, "ui.controle_n_do_tratamento_so_dunnett", 16, 52, 260, 20);
     edit_control_index = add_edit(p1, 1103, L"1", 280, 50, 45);
 
-    btn_run_mean_test = add_button(p1, L"Executar teste de médias (F5)", 1104, 16, 88, 260, 34, true, L'M');
-    add_button(p1, L"Testar contrastes", 1106, 288, 88, 170, 34, false, L'C');
-    add_label(p1, L"Contrastes (um por linha):", 490, 52, 180, 20);
+    btn_run_mean_test = add_button(p1, "ui.executar_teste_de_medias_f5", 1104, 16, 88, 260, 34, true, L'M');
+    add_button(p1, "ui.testar_contrastes", 1106, 288, 88, 170, 34, false, L'C');
+    add_label(p1, "ui.contrastes_um_por_linha", 490, 52, 180, 20);
     edit_contrasts = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT",
-        L"Testemunha vs demais: T1 vs T2 T3 T4\r\nT2 vs T3 T4\r\nT3 vs T4",
+        trw("ui.default_contrasts").c_str(),
         WS_CHILD | WS_VISIBLE | ES_LEFT | ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL,
         S(675), S(48), S(290), S(76), p1, (HMENU)1105, hInst, NULL);
     SendMessageW(edit_contrasts, WM_SETFONT, (WPARAM)hFontUI, TRUE);
     layout_items.push_back({ edit_contrasts, 675, 48, 290, 76, 0 });
     edits.push_back(edit_contrasts);
-    hint_labels.push_back(add_label(p1, L"Usam o resíduo da última ANOVA (rode a ANOVA primeiro). Contrastes: 'T1 vs T2 T3' (nomes ou números "
-                  L"dos tratamentos; use vírgula se os nomes tiverem espaço) ou coeficientes 'Nome: 3 -1 -1 -1'.", 16, 130, 960, 36, 3));
-    add_label(p1, L"Planejamento - diferença a detectar (% da média):", 16, 178, 330, 20);
+    default_texts.push_back({ edit_contrasts, "ui.default_contrasts" });
+    hint_labels.push_back(add_label(p1, "ui.usam_o_residuo_da_ultima_anova_rode_a", 16, 130, 960, 36, 3));
+    add_label(p1, "ui.planejamento_diferenca_a_detectar_da", 16, 178, 330, 20);
     edit_plan_delta = add_edit(p1, 1107, L"10", 350, 175, 50);
-    add_label(p1, L"Poder:", 414, 178, 50, 20);
-    cb_plan_power = add_combo(p1, 1108, 466, 174, 90, { L"80%", L"90%", L"95%" }, 0);
-    add_button(p1, L"Planejar repetições", 1109, 572, 170, 180, 32, false, L'P');
+    add_label(p1, "ui.poder", 414, 178, 50, 20);
+    cb_plan_power = add_combo(p1, 1108, 466, 174, 90, { "80%", "90%", "95%" }, 0);
+    add_button(p1, "ui.planejar_repeticoes", 1109, 572, 170, 180, 32, false, L'P');
 
     // -------------------------------------------------------------
     // Tab 2: Regressão e Correlação
     // -------------------------------------------------------------
     HWND p2 = tab_panels[2];
-    add_label(p2, L"Modelo de regressão:", 16, 18, 190, 20);
+    add_label(p2, "ui.modelo_de_regressao", 16, 18, 190, 20);
     cb_reg_degree = add_combo(p2, 1201, 210, 14, 360, {
-        L"1º Grau - Linear (Y = b0 + b1*X)",
-        L"2º Grau - Quadrático (Y = b0 + b1*X + b2*X²)",
-        L"3º Grau - Cúbico",
-        L"4º Grau - Quártico",
-        L"Mitscherlich (resposta a doses)",
-        L"Logístico (crescimento em S)",
-        L"Gompertz (crescimento assimétrico)",
-        L"Linear-platô",
-        L"Quadrático-platô",
-        L"Comparar todos os modelos (AIC)"
+        "ui.1_grau_linear_y_b0_b1_x",
+        "ui.2_grau_quadratico_y_b0_b1_x_b2_x",
+        "ui.3_grau_cubico",
+        "ui.4_grau_quartico",
+        "ui.mitscherlich_resposta_a_doses",
+        "ui.logistico_crescimento_em_s",
+        "ui.gompertz_crescimento_assimetrico",
+        "ui.linear_plato",
+        "ui.quadratico_plato",
+        "ui.comparar_todos_os_modelos_aic"
     }, 1);
 
-    btn_run_reg = add_button(p2, L"Ajustar regressão (F5)", 1202, 16, 60, 230, 34, true, L'R');
-    btn_run_corr = add_button(p2, L"Correlação de Pearson (r)", 1203, 258, 60, 230, 34, false, L'C');
-    hint_labels.push_back(add_label(p2, L"Dados: duas colunas numéricas, X primeiro (ex.: Dose, Tempo) e Y depois (resposta); repetições em linhas separadas. "
-                  L"Os modelos não lineares acham os valores iniciais sozinhos. 'Comparar todos' ordena pelo AIC e desenha o melhor.", 16, 130, 960, 36, 3));
+    btn_run_reg = add_button(p2, "ui.ajustar_regressao_f5", 1202, 16, 60, 230, 34, true, L'R');
+    btn_run_corr = add_button(p2, "ui.correlacao_de_pearson_r", 1203, 258, 60, 230, 34, false, L'C');
+    hint_labels.push_back(add_label(p2, "ui.dados_duas_colunas_numericas_x_primeiro", 16, 130, 960, 36, 3));
 
     // -------------------------------------------------------------
     // Tab 3: Não-Paramétricos
     // -------------------------------------------------------------
     HWND p3 = tab_panels[3];
-    add_label(p3, L"Teste Estatístico:", 16, 18, 140, 20);
+    add_label(p3, "ui.teste_estatistico", 16, 18, 140, 20);
     cb_nonparam_type = add_combo(p3, 1301, 160, 14, 350, {
-        L"Kruskal-Wallis (k amostras independentes)",
-        L"Mann-Whitney / Teste U (2 amostras)",
-        L"Friedman (blocos casualizados)",
-        L"Bartlett (Homocedasticidade / Variâncias)",
-        L"Cochran Q (dados binários 0/1)"
+        "ui.kruskal_wallis_k_amostras_independentes",
+        "ui.mann_whitney_teste_u_2_amostras",
+        "ui.friedman_blocos_casualizados",
+        "ui.bartlett_homocedasticidade_variancias",
+        "ui.cochran_q_dados_binarios_0_1"
     }, 0);
 
-    add_label(p3, L"Nº de grupos (coluna única):", 530, 18, 180, 20);
+    add_label(p3, "ui.n_de_grupos_coluna_unica", 530, 18, 180, 20);
     edit_np_groups = add_edit(p3, 1303, L"", 712, 16, 48);
 
-    btn_run_nonparam = add_button(p3, L"Executar teste (F5)", 1302, 16, 60, 230, 34, true, L'N');
-    hint_labels.push_back(lbl_np_hint = add_label(p3, L"Grupos: colunas Trat e Valor (formato longo) ou uma coluna por grupo. Friedman e Cochran: "
-                                L"colunas Trat, Bloco e Valor, ou uma coluna por tratamento e uma linha por bloco.", 16, 130, 960, 36, 3));
+    btn_run_nonparam = add_button(p3, "ui.executar_teste_f5", 1302, 16, 60, 230, 34, true, L'N');
+    hint_labels.push_back(lbl_np_hint = add_label(p3, "ui.grupos_colunas_trat_e_valor_formato_longo", 16, 130, 960, 36, 3));
 
     // -------------------------------------------------------------
     // Tab 4: Descritiva e Normalidade
     // -------------------------------------------------------------
     HWND p4 = tab_panels[4];
-    btn_run_descriptive = add_button(p4, L"Estatística descritiva (F5)", 1401, 16, 24, 250, 36, true, L'D');
-    btn_run_shapiro     = add_button(p4, L"Shapiro-Wilk (normalidade)", 1402, 278, 24, 250, 36, false, L'S');
-    btn_run_ks          = add_button(p4, L"Lilliefors (Kolmogorov-Smirnov)", 1403, 540, 24, 260, 36, false, L'K');
-    hint_labels.push_back(add_label(p4, L"Cada coluna numérica é analisada separadamente (colunas Trat, Bloco e Rep são ignoradas). "
-                  L"Para validar uma ANOVA, use o teste de normalidade dos resíduos, que já sai no relatório da ANOVA.", 16, 130, 960, 36, 3));
+    btn_run_descriptive = add_button(p4, "ui.estatistica_descritiva_f5", 1401, 16, 24, 250, 36, true, L'D');
+    btn_run_shapiro     = add_button(p4, "ui.shapiro_wilk_normalidade", 1402, 278, 24, 250, 36, false, L'S');
+    btn_run_ks          = add_button(p4, "ui.lilliefors_kolmogorov_smirnov", 1403, 540, 24, 260, 36, false, L'K');
+    hint_labels.push_back(add_label(p4, "ui.cada_coluna_numerica_e_analisada", 16, 130, 960, 36, 3));
 
     // -------------------------------------------------------------
     // Tab 5: Multivariada (PCA e AHP)
     // -------------------------------------------------------------
     HWND p5 = tab_panels[5];
-    add_label(p5, L"Matriz Base (PCA):", 16, 18, 140, 20);
+    add_label(p5, "ui.matriz_base_pca", 16, 18, 140, 20);
     cb_pca_type = add_combo(p5, 1501, 160, 14, 250, {
-        L"Matriz de Correlação",
-        L"Matriz de Covariância"
+        "ui.matriz_de_correlacao",
+        "ui.matriz_de_covariancia"
     }, 0);
 
-    btn_run_pca = add_button(p5, L"Executar PCA (F5)", 1502, 16, 60, 230, 34, true, L'P');
-    btn_run_ahp = add_button(p5, L"Exemplo de AHP (Saaty)", 1503, 258, 60, 230, 34, false, L'H');
-    btn_run_corr_matrix = add_button(p5, L"Matriz de correlação", 1504, 500, 60, 230, 34, false, L'M');
-    add_label(p5, L"Correlação:", 16, 112, 140, 20);
+    btn_run_pca = add_button(p5, "ui.executar_pca_f5", 1502, 16, 60, 230, 34, true, L'P');
+    btn_run_ahp = add_button(p5, "ui.exemplo_de_ahp_saaty", 1503, 258, 60, 230, 34, false, L'H');
+    btn_run_corr_matrix = add_button(p5, "ui.matriz_de_correlacao_2", 1504, 500, 60, 230, 34, false, L'M');
+    add_label(p5, "ui.correlacao", 16, 112, 140, 20);
     cb_corr_method = add_combo(p5, 1505, 160, 108, 250, {
-        L"Pearson (linear)",
-        L"Spearman (postos)"
+        "ui.pearson_linear",
+        "ui.spearman_postos"
     }, 0);
-    add_label(p5, L"Ajuste dos p-valores:", 430, 112, 150, 20);
+    add_label(p5, "ui.ajuste_dos_p_valores", 430, 112, 150, 20);
     cb_corr_adjust = add_combo(p5, 1506, 580, 108, 250, {
-        L"Nenhum",
-        L"Holm (recomendado)",
-        L"Bonferroni",
-        L"Benjamini-Hochberg (FDR)"
+        "ui.nenhum",
+        "ui.holm_recomendado",
+        "ui.bonferroni",
+        "ui.benjamini_hochberg_fdr"
     }, 0);
-    hint_labels.push_back(add_label(p5, L"Uma variável por coluna e uma observação por linha (cabeçalho com os nomes). A PCA exclui linhas com valores "
-                  L"ausentes; a matriz de correlação usa, em cada par, as linhas completas daquele par.", 16, 150, 960, 36, 3));
+    hint_labels.push_back(add_label(p5, "ui.uma_variavel_por_coluna_e_uma_observacao", 16, 150, 960, 36, 3));
 
     // -------------------------------------------------------------
     // -------------------------------------------------------------
     // Tab 6: Banco de Dados & Motor Rio
     // -------------------------------------------------------------
     HWND p6 = tab_panels[6];
-    btn_open_data       = add_button(p6, L"Adicionar banco de dados", 1601, 16, 8, 205, 32, true, L'I');
-    btn_import_url      = add_button(p6, L"Importar URL...",          1610, 227, 8, 135, 32, false, L'U');
-    btn_paste_data      = add_button(p6, L"Colar da planilha",        1603, 368, 8, 130, 32, false, L'P');
-    btn_save_data       = add_button(p6, L"Salvar / Exportar...",     1602, 504, 8, 145, 32, false, L'S');
-    btn_rio_convert     = add_button(p6, L"Converter (Rio)...",       1611, 655, 8, 140, 32, false, L'C');
-    btn_rio_info        = add_button(p6, L"Info do Arquivo",          1612, 801, 8, 125, 32, false, L'F');
+    btn_open_data       = add_button(p6, "ui.adicionar_banco_de_dados", 1601, 16, 8, 205, 32, true, L'I');
+    btn_import_url      = add_button(p6, "ui.importar_url",          1610, 227, 8, 135, 32, false, L'U');
+    btn_paste_data      = add_button(p6, "ui.colar_da_planilha",        1603, 368, 8, 130, 32, false, L'P');
+    btn_save_data       = add_button(p6, "ui.salvar_exportar",     1602, 504, 8, 145, 32, false, L'S');
+    btn_rio_convert     = add_button(p6, "ui.converter_rio",       1611, 655, 8, 140, 32, false, L'C');
+    btn_rio_info        = add_button(p6, "ui.info_do_arquivo",          1612, 801, 8, 125, 32, false, L'F');
 
-    add_label(p6, L"Transformação:", 16, 48, 100, 20);
+    add_label(p6, "ui.transformacao", 16, 48, 100, 20);
     cb_transform_type = add_combo(p6, 1604, 120, 44, 210, {
-        L"Raiz Quadrada: sqrt(x)",
-        L"Raiz c/ Constante: sqrt(x + 0.5)",
-        L"Logaritmo: log10(x)",
-        L"Log c/ Constante: log10(x + 1)",
-        L"Arco Seno da Raiz de % (arcsin)",
-        L"Inversa: 1 / x",
-        L"Quadrado: x^2",
-        L"Inversa da Raiz: 1 / sqrt(x)"
+        "ui.raiz_quadrada_sqrt_x",
+        "ui.raiz_c_constante_sqrt_x_0_5",
+        "ui.logaritmo_log10_x",
+        "ui.log_c_constante_log10_x_1",
+        "ui.arco_seno_da_raiz_de_arcsin",
+        "ui.inversa_1_x",
+        "ui.quadrado_x_2",
+        "ui.inversa_da_raiz_1_sqrt_x"
     }, 0);
 
-    btn_apply_transform = add_button(p6, L"Aplicar", 1605, 338, 44, 80, 28, false, L'A');
-    btn_sync_dashboard  = add_button(p6, L"Verificar dados", 1613, 426, 44, 160, 28, false, L'D');
-    lbl_rio_status      = add_label(p6, L"", 596, 48, 385, 20, 3);
+    btn_apply_transform = add_button(p6, "ui.aplicar", 1605, 338, 44, 80, 28, false, L'A');
+    btn_sync_dashboard  = add_button(p6, "ui.verificar_dados", 1613, 426, 44, 160, 28, false, L'D');
+    lbl_rio_status      = add_label(p6, "", 596, 48, 385, 20, 3);
 
-    lbl_data_summary = add_label(p6, L"", 16, 80, 960, 20, 3);
+    lbl_data_summary = add_label(p6, "", 16, 80, 960, 20, 3);
 
     edit_data_input = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_LEFT | ES_MULTILINE | ES_AUTOVSCROLL | ES_AUTOHSCROLL | ES_WANTRETURN | WS_VSCROLL | WS_HSCROLL,
@@ -683,67 +684,72 @@ void MainWindow::create_controls() {
     // Tab 7: Gráficos Visuais
     // -------------------------------------------------------------
     HWND p7 = tab_panels[7];
-    add_label(p7, L"Tipo de Gráfico:", 16, 18, 120, 20);
+    add_label(p7, "ui.tipo_de_grafico", 16, 18, 120, 20);
     cb_chart_type = add_combo(p7, 1701, 140, 14, 300, {
-        L"Barras de Médias com Letras Estatísticas",
-        L"Curva de Regressão e Dispersão",
-        L"Scree Plot de Autovalores (PCA)",
-        L"Resíduos x Ajustados (diagnóstico da ANOVA)",
-        L"QQ-plot dos resíduos (diagnóstico da ANOVA)",
-        L"Perfis no tempo (medidas repetidas)",
-        L"Mapa de calor das correlações"
+        "ui.barras_de_medias_com_letras_estatisticas",
+        "ui.curva_de_regressao_e_dispersao",
+        "ui.scree_plot_de_autovalores_pca",
+        "ui.residuos_x_ajustados_diagnostico_da_anova",
+        "ui.qq_plot_dos_residuos_diagnostico_da_anova",
+        "ui.perfis_no_tempo_medidas_repetidas",
+        "ui.mapa_de_calor_das_correlacoes"
     }, 0);
 
-    lbl_chart_info = add_label(p7, L"Aguardando cálculo da análise...", 460, 18, 500, 20, 3);
+    lbl_chart_info = add_label(p7, "ui.aguardando_calculo_da_analise", 460, 18, 500, 20, 3);
 
-    btn_export_chart = add_button(p7, L"Salvar Como...", 1703, 16, 68, 150, 36, true, L'S');
-    btn_export_png   = add_button(p7, L"PNG 300 DPI",   1704, 176, 68, 125, 36, false, L'P');
-    btn_export_jpeg  = add_button(p7, L"JPEG 95%",      1705, 311, 68, 115, 36, false, L'J');
-    btn_export_svg   = add_button(p7, L"SVG (Vetor)",   1706, 436, 68, 130, 36, false, L'V');
-    btn_export_pdf   = add_button(p7, L"PDF",           1707, 576, 68, 90, 36, false, L'D');
-    btn_copy_chart   = add_button(p7, L"Copiar Imagem", 1708, 676, 68, 135, 36, false, L'C');
+    btn_export_chart = add_button(p7, "ui.salvar_como", 1703, 16, 68, 150, 36, true, L'S');
+    btn_export_png   = add_button(p7, "ui.png_300_dpi",   1704, 176, 68, 125, 36, false, L'P');
+    btn_export_jpeg  = add_button(p7, "ui.jpeg_95",      1705, 311, 68, 115, 36, false, L'J');
+    btn_export_svg   = add_button(p7, "ui.svg_vetor",   1706, 436, 68, 130, 36, false, L'V');
+    btn_export_pdf   = add_button(p7, "ui.pdf",           1707, 576, 68, 90, 36, false, L'D');
+    btn_copy_chart   = add_button(p7, "ui.copiar_imagem", 1708, 676, 68, 135, 36, false, L'C');
 
     // Bar chart options (publication)
-    add_label(p7, L"Barra de erro:", 16, 118, 95, 20);
-    cb_bar_error = add_combo(p7, 1711, 112, 114, 175, { L"Erro padrão (EP)", L"Desvio padrão (DP)", L"IC 95% da média", L"Sem barra" }, 0);
-    add_label(p7, L"Ordem:", 300, 118, 50, 20);
-    cb_bar_order = add_combo(p7, 1712, 352, 114, 130, { L"Original", L"Decrescente", L"Crescente" }, 0);
-    add_label(p7, L"Cores:", 496, 118, 45, 20);
-    cb_bar_palette = add_combo(p7, 1713, 544, 114, 150, { L"Azul", L"Escala de cinza", L"Branco e preto" }, 0);
-    add_label(p7, L"Rótulos:", 708, 118, 58, 20);
-    cb_bar_labels = add_combo(p7, 1714, 768, 114, 170, { L"Letras do teste", L"Médias e letras", L"Só as médias", L"Nenhum" }, 0);
-    add_label(p7, L"Eixo Y:", 16, 152, 95, 20);
-    edit_bar_ylabel = add_edit(p7, 1715, L"Média", 112, 148, 370);
-    add_label(p7, L"Título:", 496, 152, 45, 20);
-    edit_bar_title = add_edit(p7, 1716, L"Médias dos tratamentos", 544, 148, 394);
+    add_label(p7, "ui.barra_de_erro", 16, 118, 95, 20);
+    cb_bar_error = add_combo(p7, 1711, 112, 114, 175, { "ui.erro_padrao_ep", "ui.desvio_padrao_dp", "ui.ic_95_da_media", "ui.sem_barra" }, 0);
+    add_label(p7, "ui.ordem", 300, 118, 50, 20);
+    cb_bar_order = add_combo(p7, 1712, 352, 114, 130, { "ui.original", "ui.decrescente", "ui.crescente" }, 0);
+    add_label(p7, "ui.cores", 496, 118, 45, 20);
+    cb_bar_palette = add_combo(p7, 1713, 544, 114, 150, { "ui.azul", "ui.escala_de_cinza", "ui.branco_e_preto" }, 0);
+    add_label(p7, "ui.rotulos", 708, 118, 58, 20);
+    cb_bar_labels = add_combo(p7, 1714, 768, 114, 170, { "ui.letras_do_teste", "ui.medias_e_letras", "ui.so_as_medias", "ui.nenhum" }, 0);
+    add_label(p7, "ui.eixo_y", 16, 152, 95, 20);
+    edit_bar_ylabel = add_edit(p7, 1715, trw("ui.default_ylabel").c_str(), 112, 148, 370);
+    default_texts.push_back({ edit_bar_ylabel, "ui.default_ylabel" });
+    bar_auto_ylabel = window_text(edit_bar_ylabel);
+    add_label(p7, "ui.titulo", 496, 152, 45, 20);
+    edit_bar_title = add_edit(p7, 1716, trw("ui.default_title").c_str(), 544, 148, 394);
+    default_texts.push_back({ edit_bar_title, "ui.default_title" });
 
     // -------------------------------------------------------------
     // Tab 8: Croqui e Sorteio
     // -------------------------------------------------------------
     HWND p8 = tab_panels[8];
-    add_label(p8, L"Delineamento:", 16, 14, 110, 20);
+    add_label(p8, "ui.delineamento", 16, 14, 110, 20);
     cb_layout_design = add_combo(p8, 1901, 130, 10, 310, {
-        L"DIC - Inteiramente Casualizado",
-        L"DBC - Blocos ao Acaso",
-        L"DQL - Quadrado Latino",
-        L"Fatorial A x B (DIC)",
-        L"Fatorial A x B (Blocos)",
-        L"Parcelas Subdivididas (Blocos)"
+        "ui.dic_inteiramente_casualizado",
+        "ui.dbc_blocos_ao_acaso",
+        "ui.dql_quadrado_latino",
+        "ui.fatorial_a_x_b_dic",
+        "ui.fatorial_a_x_b_blocos",
+        "ui.parcelas_subdivididas_blocos"
     }, 1);
-    add_label(p8, L"Semente:", 460, 14, 70, 20);
+    add_label(p8, "ui.semente", 460, 14, 70, 20);
     edit_layout_seed = add_edit(p8, 1906, L"", 532, 12, 96);
-    add_label(p8, L"Colunas do croqui (DIC):", 646, 14, 170, 20);
+    add_label(p8, "ui.colunas_do_croqui_dic", 646, 14, 170, 20);
     edit_layout_cols = add_edit(p8, 1907, L"", 820, 12, 48);
-    lbl_layout_a = add_label(p8, L"Tratamentos:", 16, 50, 112, 20);
-    edit_layout_a = add_edit(p8, 1902, L"Cultivar: BRS 1; BRS 2; IAC 3; IPR 4; Local", 130, 48, 310);
-    lbl_layout_reps = add_label(p8, L"Blocos:", 460, 50, 96, 20);
+    lbl_layout_a = add_label(p8, "ui.tratamentos", 16, 50, 112, 20);
+    edit_layout_a = add_edit(p8, 1902, trw("ui.default_layout_a").c_str(), 130, 48, 310);
+    default_texts.push_back({ edit_layout_a, "ui.default_layout_a" });
+    lbl_layout_reps = add_label(p8, "ui.blocos", 460, 50, 96, 20);
     edit_layout_reps = add_edit(p8, 1904, L"4", 560, 48, 48);
-    lbl_layout_b = add_label(p8, L"Fator B:", 16, 86, 112, 20);
-    edit_layout_b = add_edit(p8, 1903, L"Dose: 0; 50; 100", 130, 84, 310);
-    btn_layout_run  = add_button(p8, L"Sortear croqui (F5)", 1908, 16, 118, 190, 32, true, L'S');
-    btn_layout_new  = add_button(p8, L"Novo sorteio", 1909, 216, 118, 140, 32, false, L'N');
-    btn_layout_send = add_button(p8, L"Enviar caderno para Dados", 1910, 366, 118, 230, 32, false, L'E');
-    hint_labels.push_back(lbl_layout_hint = add_label(p8, L"", 16, 156, 960, 20, 3));
+    lbl_layout_b = add_label(p8, "ui.fator_b", 16, 86, 112, 20);
+    edit_layout_b = add_edit(p8, 1903, trw("ui.default_layout_b").c_str(), 130, 84, 310);
+    default_texts.push_back({ edit_layout_b, "ui.default_layout_b" });
+    btn_layout_run  = add_button(p8, "ui.sortear_croqui_f5", 1908, 16, 118, 190, 32, true, L'S');
+    btn_layout_new  = add_button(p8, "ui.novo_sorteio", 1909, 216, 118, 140, 32, false, L'N');
+    btn_layout_send = add_button(p8, "ui.enviar_caderno_para_dados", 1910, 366, 118, 230, 32, false, L'E');
+    hint_labels.push_back(lbl_layout_hint = add_label(p8, "", 16, 156, 960, 20, 3));
 
     // -------------------------------------------------------------
     // Tab 9: Manual (indice, busca, texto e exemplo)
@@ -753,11 +759,11 @@ void MainWindow::create_controls() {
     // -------------------------------------------------------------
     // Report Viewer Controls (Toolbar + Rich Monospace Edit)
     // -------------------------------------------------------------
-    btn_copy_report        = add_button(hwndMain, L"Copiar Relatório", 2001, 0, 0, 140, 28, false, L'C');
-    btn_save_report_txt    = add_button(hwndMain, L"Salvar TXT...",    2002, 0, 0, 120, 28, false, L'S');
-    btn_export_report_html = add_button(hwndMain, L"Exportar HTML...", 2003, 0, 0, 135, 28, false, L'H');
-    btn_export_report_docx = add_button(hwndMain, L"Exportar Word...", 2005, 0, 0, 135, 28, false, L'W');
-    btn_clear_report       = add_button(hwndMain, L"Limpar",           2004, 0, 0, 80, 28, false, L'L');
+    btn_copy_report        = add_button(hwndMain, "ui.copiar_relatorio", 2001, 0, 0, 140, 28, false, L'C');
+    btn_save_report_txt    = add_button(hwndMain, "ui.salvar_txt",    2002, 0, 0, 120, 28, false, L'S');
+    btn_export_report_html = add_button(hwndMain, "ui.exportar_html", 2003, 0, 0, 135, 28, false, L'H');
+    btn_export_report_docx = add_button(hwndMain, "ui.exportar_word", 2005, 0, 0, 135, 28, false, L'W');
+    btn_clear_report       = add_button(hwndMain, "ui.limpar",           2004, 0, 0, 80, 28, false, L'L');
 
     hwndReportEdit = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
         WS_CHILD | WS_VISIBLE | ES_LEFT | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | ES_AUTOHSCROLL | WS_VSCROLL | WS_HSCROLL,
@@ -769,19 +775,19 @@ void MainWindow::create_controls() {
     hwndChartPanel = CreateWindowExW(WS_EX_CLIENTEDGE, L"DataVanceChartPanel", L"",
         WS_CHILD, 0, 0, 100, 100, hwndMain, (HMENU)1702, hInst, NULL);
 
-    append_report(
-        "COMO COMECAR\n"
-        "1. Dados: cole a tabela do seu experimento (Ctrl+V) ou abra um arquivo (CSV, Excel via R, TXT...).\n"
-        "   Ja ha um exemplo de DIC carregado, no formato Trat / Valor.\n"
-        "2. Escolha a analise no menu a esquerda (ex.: Delineamentos e ANOVA) e o delineamento.\n"
-        "3. Clique em Executar (ou tecle F5). O relatorio mostra a leitura dos dados, a ANOVA com p-valores,\n"
-        "   os pressupostos (normalidade dos residuos e homogeneidade) e a comparacao de medias.\n"
-        "4. Copie o relatorio para o Word ou salve o grafico em PNG 300 DPI / SVG / PDF.\n\n"
-        "Duvidas sobre o formato dos dados: tecle F1 ou abra a secao Manual e ajuda.\n", true);
+    cb_language = add_combo(hwndMain, 2010, 0, 0, 150, { "ui.lang_pt", "ui.lang_en", "ui.lang_es" }, (int)i18n::get_language());
+
+    show_start_report();
+
     update_design_labels();
     update_layout_labels();
     update_data_summary();
 }
+
+void MainWindow::show_start_report() {
+    StepScope step(*this, StepKind::Start, [this] { show_start_report(); });
+    append_report(
+        tr("ui.como_comecar_1_dados_cole_a_tabela_do_seu"), true);}
 
 int MainWindow::card1_height(int client_h) const {
     if (current_tab == 6) {
@@ -815,95 +821,79 @@ void MainWindow::run_current_tab() {
 void MainWindow::update_design_labels() {
     if (!cb_design_type) return;
     int d = (int)SendMessageW(cb_design_type, CB_GETCURSEL, 0, 0);
-    const wchar_t* f1 = L"Tratamentos:";
-    const wchar_t* f2 = L"Repetições:";
-    const wchar_t* f3 = L"Blocos:";
+    std::wstring f1 = trw("ui.tratamentos");
+    std::wstring f2 = trw("ui.repeticoes");
+    std::wstring f3 = trw("ui.blocos");
     bool e1 = true, e2 = true, e3 = true;
-    const wchar_t* hint = L"";
+    std::wstring hint;
     switch (d) {
         case 0:
             e3 = false;
-            hint = L"Dados: colunas Trat e Valor (aceita repetições desiguais e NA) ou uma coluna por tratamento. "
-                   L"Se Trat (ou Dose) tiver números (0, 50, 100...), sai também a regressão nos tratamentos.";
+            hint = trw("ui.dados_colunas_trat_e_valor_aceita");
             break;
         case 1:
             e2 = false;
-            hint = L"Dados: colunas Trat, Bloco e Valor, ou uma coluna por tratamento com uma linha por bloco. "
-                   L"Parcela perdida: valor NA (é estimada). Trat (ou Dose) com números gera também a regressão nos tratamentos.";
+            hint = trw("ui.dados_colunas_trat_bloco_e_valor_ou_uma");
             break;
         case 2:
             e2 = false; e3 = false;
-            hint = L"Dados: colunas Linha, Coluna, Trat e Valor, conforme o sorteio do seu quadrado latino. "
-                   L"Sem a coluna Trat, o DataVance assume o quadrado cíclico padrão e avisa no relatório.";
+            hint = trw("ui.dados_colunas_linha_coluna_trat_e_valor");
             break;
         case 3:
-            f1 = L"Níveis de A:"; f2 = L"Repetições:"; f3 = L"Níveis de B:";
-            hint = L"Dados: colunas A, B, Rep e Valor. Compara as médias de A e de B e desdobra a interação quando significativa; "
-                   L"fator com níveis numéricos (doses) recebe regressão, dentro de cada nível do outro fator se houver interação.";
+            f1 = trw("ui.niveis_de_a"); f2 = trw("ui.repeticoes"); f3 = trw("ui.niveis_de_b");
+            hint = trw("ui.dados_colunas_a_b_rep_e_valor_compara_as");
             break;
         case 4:
-            f1 = L"Níveis de A:"; f2 = L"Blocos:"; f3 = L"Níveis de B:";
-            hint = L"Dados: colunas A, B, Bloco e Valor (cada combinação A x B uma vez por bloco). O relatório compara as médias "
-                   L"de A e de B e faz o desdobramento quando a interação é significativa.";
+            f1 = trw("ui.niveis_de_a"); f2 = trw("ui.blocos"); f3 = trw("ui.niveis_de_b");
+            hint = trw("ui.dados_colunas_a_b_bloco_e_valor_cada");
             break;
         case 6:
         case 7:
             e1 = false; e2 = false; e3 = false;
             hint = d == 6
-                ? L"Dados: colunas A, B, C, Rep e Valor (formato longo, balanceado). Desdobra a interação tripla, ou as duplas "
-                  L"significativas; fator com níveis numéricos (doses) recebe regressão."
-                : L"Dados: colunas A, B, C, Bloco e Valor (cada combinação uma vez por bloco). Desdobra a interação tripla, ou as "
-                  L"duplas significativas; fator com níveis numéricos (doses) recebe regressão.";
+                ? trw("ui.dados_colunas_a_b_c_rep_e_valor_formato")
+                : trw("ui.dados_colunas_a_b_c_bloco_e_valor_cada");
             break;
         case 14:
         case 15:
             e1 = false; e2 = false; e3 = false;
             hint = d == 15
-                ? L"Dados: Trat, Bloco, Covariável e Resposta (a covariável é a 1ª coluna numérica, ou a chamada Cov/Estande/Inicial). "
-                  L"Sai a ANOVA ajustada, o paralelismo das retas e as médias ajustadas com Tukey."
-                : L"Dados: Trat, Covariável e Resposta (a covariável é a 1ª coluna numérica, ou a chamada Cov/Estande/Inicial). "
-                  L"Sai a ANOVA ajustada, o paralelismo das retas e as médias ajustadas com Tukey.";
+                ? trw("ui.dados_trat_bloco_covariavel_e_resposta_a")
+                : trw("ui.dados_trat_covariavel_e_resposta_a");
             break;
         case 12:
         case 13:
             e1 = false; e2 = false; e3 = false;
             hint = d == 13
-                ? L"Dados: Local (ou Ano, Safra), Trat, Bloco e Valor; mesmos tratamentos e blocos em todos os locais. "
-                  L"Sai cada local, a homogeneidade dos resíduos e o quadro conjunto com Locais x Tratamentos."
-                : L"Dados: Local (ou Ano, Safra), Trat e Valor; mesmos tratamentos e repetições em todos os locais. "
-                  L"Sai cada local, a homogeneidade dos resíduos e o quadro conjunto com Locais x Tratamentos.";
+                ? trw("ui.dados_local_ou_ano_safra_trat_bloco_e")
+                : trw("ui.dados_local_ou_ano_safra_trat_e_valor");
             break;
         case 10:
         case 11:
             e1 = false; e2 = false; e3 = false;
             hint = d == 11
-                ? L"Dados: Trat, Tempo (ou Dias, Epoca), Bloco e Valor; cada parcela medida em todos os tempos. "
-                  L"Sai o teste de esfericidade (Mauchly) com as correcoes de Greenhouse-Geisser e Huynh-Feldt."
-                : L"Dados: Trat, Tempo (ou Dias, Epoca), Rep e Valor; cada parcela medida em todos os tempos. "
-                  L"Sai o teste de esfericidade (Mauchly) com as correcoes de Greenhouse-Geisser e Huynh-Feldt.";
+                ? trw("ui.dados_trat_tempo_ou_dias_epoca_bloco_e")
+                : trw("ui.dados_trat_tempo_ou_dias_epoca_rep_e");
             break;
         case 8:
         case 9:
             e1 = false; e2 = false; e3 = false;
             hint = d == 9
-                ? L"Dados: colunas A, B, Bloco e Valor; nas linhas da testemunha escreva 'Testemunha' (ou Adicional/Controle) em A. "
-                  L"Sai o contraste fatorial vs adicional e o Dunnett contra ela."
-                : L"Dados: colunas A, B, Rep e Valor; nas linhas da testemunha escreva 'Testemunha' (ou Adicional/Controle) em A. "
-                  L"Sai o contraste fatorial vs adicional e o Dunnett contra ela.";
+                ? trw("ui.dados_colunas_a_b_bloco_e_valor_nas")
+                : trw("ui.dados_colunas_a_b_rep_e_valor_nas_linhas");
             break;
         default:
-            f1 = L"Parcelas (A):"; f2 = L"Blocos:"; f3 = L"Subparcelas (B):";
-            hint = L"Dados: colunas Parcela, Subparcela, Bloco e Valor. As médias de A são testadas com o Erro A e as de B "
-                   L"com o Erro B.";
+            f1 = trw("ui.parcelas_a"); f2 = trw("ui.blocos"); f3 = trw("ui.subparcelas_b");
+            hint = trw("ui.dados_colunas_parcela_subparcela_bloco_e");
             break;
     }
-    SetWindowTextW(lbl_anova_f1, f1);
-    SetWindowTextW(lbl_anova_f2, f2);
-    SetWindowTextW(lbl_anova_f3, f3);
+    SetWindowTextW(lbl_anova_f1, f1.c_str());
+    SetWindowTextW(lbl_anova_f2, f2.c_str());
+    SetWindowTextW(lbl_anova_f3, f3.c_str());
     EnableWindow(edit_anova_trats, e1);
     EnableWindow(edit_anova_reps, e2);
     EnableWindow(edit_anova_blocks, e3);
-    if (lbl_anova_hint) SetWindowTextW(lbl_anova_hint, hint);
+    if (lbl_anova_hint) SetWindowTextW(lbl_anova_hint, hint.c_str());
 }
 
 // =============================================================
@@ -912,7 +902,7 @@ void MainWindow::update_design_labels() {
 
 void MainWindow::create_manual(HWND panel) {
     edit_manual_search = add_edit(panel, 1802, L"", 14, 12, 260);
-    SendMessageW(edit_manual_search, EM_SETCUEBANNER, TRUE, (LPARAM)L"Buscar no manual (ex.: Tukey)");
+    SendMessageW(edit_manual_search, EM_SETCUEBANNER, TRUE, (LPARAM)trw("ui.manual_search_cue").c_str());
 
     list_manual = CreateWindowExW(WS_EX_CLIENTEDGE, L"LISTBOX", L"",
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | LBS_NOTIFY | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT,
@@ -920,8 +910,8 @@ void MainWindow::create_manual(HWND panel) {
     SendMessageW(list_manual, WM_SETFONT, (WPARAM)hFontUI, TRUE);
     SendMessageW(list_manual, LB_SETITEMHEIGHT, 0, S(26));
 
-    btn_manual_example = add_button(panel, L"Abrir este exemplo", 1804, 290, 10, 180, 30, true, L'E');
-    lbl_manual_action = add_label(panel, L"", 482, 16, 400, 20, 3);
+    btn_manual_example = add_button(panel, "ui.abrir_este_exemplo", 1804, 290, 10, 180, 30, true, L'E');
+    lbl_manual_action = add_label(panel, "", 482, 16, 400, 20, 3);
 
     // The rich edit gives headings, bold and aligned tables; without it the text is shown plain
     manual_rich = LoadLibraryW(L"Msftedit.dll") != NULL;
@@ -954,7 +944,7 @@ void MainWindow::fill_manual_list(const std::wstring& query) {
         if (group != T[i].group) { group = T[i].group; add(group, -1); }
         add(T[i].title, i);
     }
-    if (found.empty()) add("Nenhum t\xC3\xB3pico encontrado", -1);
+    if (found.empty()) add(tr("ui.nenhum_topico_encontrado"), -1);
     SendMessageW(list_manual, WM_SETREDRAW, TRUE, 0);
     InvalidateRect(list_manual, NULL, TRUE);
     manual_query = query;
@@ -998,18 +988,17 @@ void MainWindow::show_manual_topic(int index) {
         SetWindowTextW(edit_help_text, crlf.c_str());
     }
 
-    const wchar_t* label = L"";
-    const wchar_t* hint = L"";
+    std::wstring label, hint;
     switch (t.action) {
-        case manual::Action::Design: label = L"Abrir este exemplo"; hint = L"Carrega a tabela em Dados e abre a ANOVA já configurada."; break;
-        case manual::Action::Data: label = L"Abrir este exemplo"; hint = L"Carrega a tabela em Dados e abre a análise já configurada."; break;
-        case manual::Action::AfterAnova: label = L"Abrir este exemplo"; hint = L"Carrega um DBC, roda a ANOVA e abre a seção deste tópico."; break;
-        case manual::Action::Go: label = L"Ir para esta seção"; hint = L"Abre a seção do programa, sem mudar os dados."; break;
-        case manual::Action::None: hint = L"Tópico de consulta, sem exemplo."; break;
+        case manual::Action::Design: label = trw("ui.abrir_este_exemplo"); hint = trw("ui.carrega_a_tabela_em_dados_e_abre_a_anova"); break;
+        case manual::Action::Data: label = trw("ui.abrir_este_exemplo"); hint = trw("ui.carrega_a_tabela_em_dados_e_abre_a"); break;
+        case manual::Action::AfterAnova: label = trw("ui.abrir_este_exemplo"); hint = trw("ui.carrega_um_dbc_roda_a_anova_e_abre_a"); break;
+        case manual::Action::Go: label = trw("ui.ir_para_esta_secao"); hint = trw("ui.abre_a_secao_do_programa_sem_mudar_os"); break;
+        case manual::Action::None: hint = trw("ui.topico_de_consulta_sem_exemplo"); break;
     }
-    if (t.action != manual::Action::None) SetWindowTextW(btn_manual_example, label);
+    if (t.action != manual::Action::None) SetWindowTextW(btn_manual_example, label.c_str());
     ShowWindow(btn_manual_example, t.action == manual::Action::None ? SW_HIDE : SW_SHOW);
-    SetWindowTextW(lbl_manual_action, hint);
+    SetWindowTextW(lbl_manual_action, hint.c_str());
     InvalidateRect(btn_manual_example, NULL, TRUE);
     InvalidateRect(lbl_manual_action, NULL, TRUE);
 }
@@ -1090,19 +1079,12 @@ void MainWindow::on_manual_example() {
     if (t.action == manual::Action::Go) { switch_tab(t.tab); return; }
 
     // The example replaces the table in the editor: ask first when it is the user's own data
-    wchar_t head[16] = {};
-    GetWindowTextW(edit_data_input, head, 16);
-    bool ours = wcsncmp(head, L"# DEMO", 6) == 0 || wcsncmp(head, L"# EXEMPLO", 9) == 0;
-    bool edited = SendMessageW(edit_data_input, EM_GETMODIFY, 0, 0) != 0;
-    if (head[0] && (!ours || edited) &&
-        MessageBoxW(hwndMain, L"O exemplo vai substituir a tabela que está na seção Dados.\n\n"
-                              L"Se ela ainda não foi salva, clique em Não e use Salvar / Exportar antes.\n\nAbrir o exemplo?",
-                    L"DataVance - Manual", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) != IDYES) return;
+    if (GetWindowTextLengthW(edit_data_input) > 0 && !sample_is_untouched() &&
+        MessageBoxW(hwndMain, trw("ui.o_exemplo_vai_substituir_a_tabela_que").c_str(),
+                    trw("ui.datavance_manual").c_str(), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) != IDYES) return;
 
     if (t.action == manual::Action::Data) {
-        std::wstring text;
-        for (wchar_t ch : manual::widen(t.example)) { if (ch == L'\n') text += L'\r'; text += ch; }
-        SetWindowTextW(edit_data_input, text.c_str());
+        load_sample(SampleKind::Manual, manual_topic);
         active_rio_dataset = data::rio::RioDataset();
         active_dataset = data::DataMatrix();
         update_rio_status_ui();
@@ -1127,9 +1109,9 @@ void MainWindow::on_manual_example() {
     if (std::string(t.id) == "correlacao") SendMessageW(cb_corr_adjust, CB_SETCURSEL, 1, 0);
     switch_tab(tab);
     std::wstring title = manual::widen(t.title);
-    if (t.action == manual::Action::AfterAnova) set_status(L"Exemplo do manual: " + title + L". ANOVA do DBC já executada.");
-    else if (std::string(t.id) == "correlacao") set_status(L"Exemplo do manual: " + title + L". Clique em 'Matriz de correlação'.");
-    else set_status(L"Exemplo do manual: " + title + L". Pressione F5 para executar.");
+    if (t.action == manual::Action::AfterAnova) set_status(trw("ui.exemplo_do_manual") + title + trw("ui.anova_do_dbc_ja_executada"));
+    else if (std::string(t.id) == "correlacao") set_status(trw("ui.exemplo_do_manual") + title + trw("ui.clique_em_matriz_de_correlacao"));
+    else set_status(trw("ui.exemplo_do_manual") + title + trw("ui.pressione_f5_para_executar"));
 }
 
 void MainWindow::resize_controls(int width, int height) {
@@ -1137,7 +1119,6 @@ void MainWindow::resize_controls(int width, int height) {
 
     int sidebar_w = S(240);
     int pad_x = S(24);
-    int pad_y = S(18);
 
     int content_x = sidebar_w + pad_x;
     int content_w = width - content_x - pad_x;
@@ -1175,6 +1156,9 @@ void MainWindow::resize_controls(int width, int height) {
         SetWindowPos(edit_help_text, NULL, text_x, S(46), panel_w - text_x - S(14), body_h, SWP_NOZORDER);
         SetWindowPos(lbl_manual_action, NULL, S(482), S(16), panel_w - S(482) - S(14), S(20), SWP_NOZORDER);
     }
+
+    // Language selector, at the right end of the page title
+    SetWindowPos(cb_language, NULL, content_x + content_w - S(150), S(12), S(150), S(200), SWP_NOZORDER);
 
     // Lower Section: Report Header + Toolbar + Report/Chart Card
     int card2_header_y = card1_y + card1_h + S(16);
@@ -1251,9 +1235,15 @@ void MainWindow::switch_tab(int tab_index) {
 }
 
 void MainWindow::append_report(const std::string& text, bool clear_first) {
-    if (clear_first) {
-        SetWindowTextW(hwndReportEdit, L"");
+    if (current_step) {                    // remembered so the report can be redone in another language
+        if (clear_first) report_steps.clear();
+        current_step->state.edits[edit_layout_seed] = window_text(edit_layout_seed);
+        report_steps.push_back(*current_step);
+        last_steps.insert_or_assign(current_step->kind, *current_step);
+        current_step = nullptr;
     }
+    if (replay_silent) return;
+    if (clear_first) SetWindowTextW(hwndReportEdit, L"");
 
     // Convert raw \n to \r\n to prevent standard Win32 edit control from losing newlines
     std::string crlf_text;
@@ -1284,6 +1274,8 @@ void MainWindow::append_report(const std::string& text, bool clear_first) {
         SendMessageW(hwndReportEdit, EM_SCROLLCARET, 0, 0);
     }
 }
+
+static void text_out(HDC hdc, int x, int y, const std::wstring& s) { TextOutW(hdc, x, y, s.c_str(), (int)s.size()); }
 
 void MainWindow::paint_main(HDC hdc, const RECT& client) {
     int w = client.right - client.left;
@@ -1320,7 +1312,7 @@ void MainWindow::paint_main(HDC hdc, const RECT& client) {
 
     SelectObject(memDC, hFontCaption);
     SetTextColor(memDC, th.text2);
-    TextOutW(memDC, S(68), S(45), L"Estatística Experimental", 24);
+    text_out(memDC, S(68), S(45), trw("ui.estatistica_experimental"));
 
     // Separator line below header
     MoveToEx(memDC, S(16), S(74), NULL);
@@ -1378,7 +1370,7 @@ void MainWindow::paint_main(HDC hdc, const RECT& client) {
 
         // Icon badge & Title
         TextOutW(memDC, r.left + S(14), r.top + S(12), g_nav_items[i].icon, 3);
-        TextOutW(memDC, r.left + S(42), r.top + S(12), g_nav_items[i].title, (int)wcslen(g_nav_items[i].title));
+        text_out(memDC, r.left + S(42), r.top + S(12), trw(g_nav_items[i].title));
     }
 
     // ---------------------------------------------------------
@@ -1391,11 +1383,11 @@ void MainWindow::paint_main(HDC hdc, const RECT& client) {
     // Top Page Title & Subtitle
     SelectObject(memDC, hFontTitle);
     SetTextColor(memDC, th.text);
-    TextOutW(memDC, content_x, S(16), g_nav_items[current_tab].title, (int)wcslen(g_nav_items[current_tab].title));
+    text_out(memDC, content_x, S(16), trw(g_nav_items[current_tab].title));
 
     SelectObject(memDC, hFontCaption);
     SetTextColor(memDC, th.text2);
-    TextOutW(memDC, content_x, S(46), g_nav_items[current_tab].desc, (int)wcslen(g_nav_items[current_tab].desc));
+    text_out(memDC, content_x, S(46), trw(g_nav_items[current_tab].desc));
 
     // Card 1 (Parameter Card Frame)
     int card1_y = S(74);
@@ -1409,7 +1401,7 @@ void MainWindow::paint_main(HDC hdc, const RECT& client) {
         int card2_header_y = card1_y + card1_h + S(16);
         SelectObject(memDC, hFontUIStrong);
         SetTextColor(memDC, th.text);
-        TextOutW(memDC, content_x, card2_header_y + S(4), L"Relatório da Análise", 20);
+        text_out(memDC, content_x, card2_header_y + S(4), trw("ui.relatorio_da_analise"));
     }
 
     // ---------------------------------------------------------
@@ -1440,6 +1432,170 @@ void MainWindow::paint_main(HDC hdc, const RECT& client) {
     DeleteObject(memBM);
     DeleteDC(memDC);
 }
+
+// =============================================================
+// Language: refresh of the texts and replay of the open analyses
+// =============================================================
+
+std::wstring MainWindow::window_text(HWND h) {
+    int n = GetWindowTextLengthW(h);
+    std::wstring s(n + 1, L'\0');
+    GetWindowTextW(h, &s[0], n + 1);
+    s.resize(n);
+    return s;
+}
+
+void MainWindow::load_sample(SampleKind kind, int index) {
+    sample_kind = kind;
+    sample_index = index;
+    SetWindowTextW(edit_data_input, sample_text(kind, index).c_str());
+    sample_loaded = window_text(edit_data_input);
+}
+
+bool MainWindow::sample_is_untouched() const {
+    return sample_kind != SampleKind::None && window_text(edit_data_input) == sample_loaded;
+}
+
+MainWindow::StepScope::StepScope(MainWindow& w, StepKind kind, std::function<void()> run) : win(w), owner(w.current_step == nullptr) {
+    if (!owner) return;
+    step.kind = kind;
+    step.run = std::move(run);
+    step.state = w.capture_state();
+    step.seq = ++w.step_seq;
+    w.current_step = &step;
+}
+
+MainWindow::StepScope::~StepScope() {
+    if (owner && win.current_step == &step) win.current_step = nullptr;   // nothing was reported
+}
+
+MainWindow::InputState MainWindow::capture_state() const {
+    InputState s;
+    for (HWND h : edits) if (h != edit_manual_search) s.edits[h] = window_text(h);
+    s.edits[edit_data_input] = window_text(edit_data_input);
+    for (HWND h : combos) if (h != cb_language) s.combos[h] = (int)SendMessageW(h, CB_GETCURSEL, 0, 0);
+    if (sample_is_untouched()) { s.sample = sample_kind; s.sample_index = sample_index; }
+    return s;
+}
+
+void MainWindow::restore_state(const InputState& s) {
+    for (const auto& kv : s.combos) SendMessageW(kv.first, CB_SETCURSEL, kv.second, 0);
+    for (const auto& kv : s.edits) {
+        if (kv.first == edit_data_input && s.sample != SampleKind::None) load_sample(s.sample, s.sample_index);
+        else if (window_text(kv.first) != kv.second) SetWindowTextW(kv.first, kv.second.c_str());
+    }
+}
+
+// Runs again, in the current language, the steps behind the open report and the charts
+void MainWindow::replay_steps() {
+    std::vector<Step> todo = report_steps;
+    size_t visible = todo.size();
+    for (const auto& kv : last_steps) {
+        bool in_report = false;
+        for (const auto& r : report_steps) if (r.seq == kv.second.seq) in_report = true;
+        if (!in_report && kv.first != StepKind::Start && kv.first != StepKind::Data) todo.push_back(kv.second);
+    }
+    if (todo.empty()) return;
+    std::vector<bool> silent(todo.size());
+    std::vector<size_t> order(todo.size());
+    for (size_t i = 0; i < todo.size(); ++i) { order[i] = i; silent[i] = i >= visible; }
+    std::sort(order.begin(), order.end(), [&](size_t a, size_t b) { return todo[a].seq < todo[b].seq; });
+
+    // What the user has on screen comes back at the end
+    InputState now = capture_state();
+    const int tab = current_tab;
+    const ChartType chart = active_chart_type;
+    const std::wstring ylabel = window_text(edit_bar_ylabel);
+    const bool ylabel_auto = ylabel == bar_auto_ylabel;
+    const std::wstring loaded = sample_loaded;
+    const SampleKind loaded_kind = sample_kind;
+    const int loaded_index = sample_index;
+    const data::rio::RioDataset ds = active_rio_dataset;
+    const data::DataMatrix dm = active_dataset;
+    const int line = (int)SendMessageW(hwndReportEdit, EM_GETFIRSTVISIBLELINE, 0, 0);
+
+    replaying = true;
+    SendMessageW(hwndReportEdit, WM_SETREDRAW, FALSE, 0);
+    SetCursor(LoadCursorW(NULL, (LPCWSTR)IDC_WAIT));
+    report_steps.clear();
+    std::vector<Step> kept;
+    for (size_t i : order) {
+        replay_silent = silent[i];
+        restore_state(todo[i].state);
+        std::vector<Step> before = report_steps;
+        todo[i].run();
+        if (silent[i]) report_steps = before;    // charts only: not part of the open report
+    }
+    replay_silent = false;
+    replaying = false;
+
+    restore_state(now);
+    if (now.sample == SampleKind::None) { sample_loaded = loaded; sample_kind = loaded_kind; sample_index = loaded_index; }
+    if (ylabel_auto) SetWindowTextW(edit_bar_ylabel, bar_auto_ylabel.c_str());
+    active_rio_dataset = ds;
+    active_dataset = dm;
+    active_chart_type = chart;
+    if (current_tab != tab) switch_tab(tab);
+    int first = (int)SendMessageW(hwndReportEdit, EM_GETFIRSTVISIBLELINE, 0, 0);
+    SendMessageW(hwndReportEdit, EM_LINESCROLL, 0, line - first);
+    SendMessageW(hwndReportEdit, WM_SETREDRAW, TRUE, 0);
+    InvalidateRect(hwndReportEdit, NULL, TRUE);
+    SetCursor(LoadCursorW(NULL, (LPCWSTR)IDC_ARROW));
+}
+
+void MainWindow::RefreshAllUITexts() {
+    const i18n::Language old = ui_language;
+    ui_language = i18n::get_language();
+    SetWindowTextW(hwndMain, trw("ui.window_title").c_str());
+
+    for (const auto& b : text_bindings) SetWindowTextW(b.hwnd, trw(b.key).c_str());
+    for (const auto& b : combo_bindings) {       // no notification is sent: the selection is only put back
+        int sel = (int)SendMessageW(b.hwnd, CB_GETCURSEL, 0, 0);
+        SendMessageW(b.hwnd, WM_SETREDRAW, FALSE, 0);
+        SendMessageW(b.hwnd, CB_RESETCONTENT, 0, 0);
+        for (const char* k : b.keys) SendMessageW(b.hwnd, CB_ADDSTRING, 0, (LPARAM)trw(k).c_str());
+        SendMessageW(b.hwnd, CB_SETCURSEL, b.hwnd == cb_language ? (int)ui_language : sel, 0);
+        SendMessageW(b.hwnd, WM_SETREDRAW, TRUE, 0);
+    }
+    for (const auto& b : default_texts) {
+        const char* was = i18n::lookup(b.key, old);
+        std::wstring cur = window_text(b.hwnd);
+        if (!was || cur != i18n::widen(was)) continue;            // the user wrote something else
+        if (b.hwnd == edit_bar_ylabel && bar_auto_ylabel == cur) bar_auto_ylabel = trw(b.key);
+        SetWindowTextW(b.hwnd, trw(b.key).c_str());
+    }
+    if (sample_is_untouched()) load_sample(sample_kind, sample_index);
+
+    update_design_labels();
+    update_layout_labels();
+    update_rio_status_ui();
+    update_data_summary();
+    update_chart_info();
+
+    // Manual: same topic, same search
+    SendMessageW(edit_manual_search, EM_SETCUEBANNER, TRUE, (LPARAM)trw("ui.manual_search_cue").c_str());
+    int topic = manual_topic;
+    fill_manual_list(manual_query);
+    show_manual_topic(topic);
+
+    RedrawWindow(hwndMain, NULL, NULL, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
+    UpdateWindow(hwndMain);
+}
+
+void MainWindow::change_language(i18n::Language lang) {
+    if (lang == i18n::get_language()) return;
+    i18n::set_language(lang);
+    i18n::save_language(lang);
+    RefreshAllUITexts();
+    replay_steps();
+    update_rio_status_ui();
+    update_chart_info();
+    InvalidateRect(hwndChartPanel, NULL, TRUE);
+    UpdateWindow(hwndChartPanel);
+    set_status(trw("ui.language_changed"));
+    UpdateWindow(hwndMain);
+}
+
 
 LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch (uMsg) {
@@ -1617,6 +1773,10 @@ LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM l
                 if (hwndChartPanel) InvalidateRect(hwndChartPanel, NULL, TRUE);
                 return 0;
             }
+            if (wmId == 2010) {                             // Language selector
+                if (wmEvent == CBN_SELCHANGE) change_language((i18n::Language)SendMessageW(cb_language, CB_GETCURSEL, 0, 0));
+                return 0;
+            }
             if (wmId == 1802) {                             // Manual: search box
                 if (wmEvent == EN_CHANGE && list_manual) {
                     wchar_t q[128] = {};
@@ -1700,7 +1860,7 @@ LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM l
                 case 2002: on_save_report_txt(); break;
                 case 2003: on_export_report_html(); break;
                 case 2005: on_export_report_docx(); break;
-                case 2004: SetWindowTextW(hwndReportEdit, L""); break;
+                case 2004: report_steps.clear(); SetWindowTextW(hwndReportEdit, L""); break;
             }
             return 0;
         }
@@ -1715,33 +1875,33 @@ LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM l
                     sync_bar_options();
                     ChartRenderer::render_means_bar_chart(hdc, w, h, last_anova_res.treatment_means, "");
                 } else {
-                    ChartRenderer::render_placeholder(hdc, w, h, "Nenhum teste de médias calculado ainda. Execute a ANOVA na seção Delineamentos e ANOVA.");
+                    ChartRenderer::render_placeholder(hdc, w, h, tr("ui.nenhum_teste_de_medias_calculado_ainda"));
                 }
             } else if (active_chart_type == ChartType::RegressionCurve) {
                 if (!last_x_data.empty() && !last_y_data.empty()) {
                     ChartRenderer::render_regression_chart(hdc, w, h, last_x_data, last_y_data, last_reg_res);
                 } else {
-                    ChartRenderer::render_placeholder(hdc, w, h, "Nenhuma regressão ajustada ainda. Execute a Regressão na seção Regressão e Curvas.");
+                    ChartRenderer::render_placeholder(hdc, w, h, tr("ui.nenhuma_regressao_ajustada_ainda_execute"));
                 }
             } else if (active_chart_type == ChartType::PcaScreePlot) {
                 if (!last_pca_res.eigenvalues.empty()) {
                     ChartRenderer::render_scree_plot(hdc, w, h, last_pca_res);
                 } else {
-                    ChartRenderer::render_placeholder(hdc, w, h, "Nenhum PCA executado ainda. Execute a Multivariada na seção Análise Multivariada.");
+                    ChartRenderer::render_placeholder(hdc, w, h, tr("ui.nenhum_pca_executado_ainda_execute_a"));
                 }
             } else if (active_chart_type == ChartType::CorrelationHeatmap) {
                 if (ChartRenderer::has_heatmap()) ChartRenderer::render_heatmap(hdc, w, h);
-                else ChartRenderer::render_placeholder(hdc, w, h, "Sem matriz de correlacao. Clique em 'Matriz de correlacao' na secao Analise Multivariada.");
+                else ChartRenderer::render_placeholder(hdc, w, h, tr("ui.sem_matriz_de_correlacao_clique_em_matriz"));
             } else if (is_diagnostic_chart(active_chart_type)) {
                 if (ChartRenderer::has_scatter_data(active_chart_type)) {
                     ChartRenderer::render_scatter(hdc, w, h, ChartRenderer::diagnostic_spec(active_chart_type));
                 } else if (active_chart_type == ChartType::TimeProfiles) {
-                    ChartRenderer::render_placeholder(hdc, w, h, "Sem perfis. Execute as Parcelas Subdivididas no Tempo na secao Delineamentos e ANOVA.");
+                    ChartRenderer::render_placeholder(hdc, w, h, tr("ui.sem_perfis_execute_as_parcelas"));
                 } else {
-                    ChartRenderer::render_placeholder(hdc, w, h, "Sem residuos da ANOVA. Execute a ANOVA na secao Delineamentos e ANOVA.");
+                    ChartRenderer::render_placeholder(hdc, w, h, tr("ui.sem_residuos_da_anova_execute_a_anova_na"));
                 }
             } else {
-                ChartRenderer::render_placeholder(hdc, w, h, "Selecione o tipo de gráfico desejado acima.");
+                ChartRenderer::render_placeholder(hdc, w, h, tr("ui.selecione_o_tipo_de_grafico_desejado"));
             }
             return 0;
         }

@@ -8,7 +8,13 @@
 namespace datavance {
 namespace core {
 
+// What a row of the ANOVA table is (the visible name in `source` depends on the language)
+enum class RowKind { Factor, Interaction, Block, Row, Column, Contrast, Error, Total };
+
+enum class DesignKind { None, CRD, RCBD, LatinSquare, Factorial, FactorialTriple, FactorialAdditional, SplitPlot, SplitPlotTime, Joint, Ancova };
+
 struct AnovaRow {
+    RowKind kind = RowKind::Factor;
     std::string source;      // Fonte de Variação (FV)
     int df;                  // Graus de Liberdade (GL)
     double ss;               // Soma de Quadrados (SQ)
@@ -34,6 +40,8 @@ struct TreatmentMean {
 };
 
 struct AnovaResult {
+    DesignKind design = DesignKind::None;
+    bool blocks = false;                // blocks are part of the design (RCBD and its variants)
     std::string design_name;
     std::vector<AnovaRow> table;
     std::vector<TreatmentMean> treatment_means;
@@ -161,7 +169,7 @@ public:
     static JointAnalysis run_joint(const std::vector<std::vector<std::vector<double>>>& data, bool is_blocks,
                                    const std::vector<std::string>& local_names = {},
                                    const std::vector<std::string>& trt_names = {},
-                                   const std::string& local_label = "Locais", const std::string& trt_label = "Tratamentos");
+                                   const std::string& local_name = "", const std::string& trt_name = "");   // empty: default names
 
     static AnovaResult run_split_plot(const std::vector<std::vector<std::vector<double>>>& data,
                                       const std::string& plot_name = "Parcela (A)",
@@ -240,7 +248,7 @@ public:
     static std::vector<double> standardized_residuals(const AnovaResult& res);
 
     // Formatter: produces formatted ASCII report
-    static std::string format_datavance_report(const AnovaResult& res, const std::string& lang = "POR");
+    static std::string format_datavance_report(const AnovaResult& res, const std::string& before_assumptions = "");
 };
 
 } // namespace core

@@ -80,15 +80,15 @@ inline std::vector<EffectRow> effects(const AnovaResult& res, double alpha = 0.0
     double ss_total = 0.0;
     int n_total = res.total_n;
     for (const auto& r : res.table)
-        if (r.source == "Total") { ss_total = r.ss; if (n_total <= 0) n_total = r.df + 1; }
+        if (r.kind == RowKind::Total) { ss_total = r.ss; if (n_total <= 0) n_total = r.df + 1; }
     for (const auto& r : res.table) {
         if (!r.has_f || !(r.f_calc > 0.0) || r.df <= 0) continue;
-        if (r.source.rfind("Blocos", 0) == 0 || r.source == "Linhas" || r.source == "Colunas") continue;   // design controls
+        if (r.kind == RowKind::Block || r.kind == RowKind::Row || r.kind == RowKind::Column) continue;   // design controls
         double ms_den = r.ms / r.f_calc;
         int df_den = res.df_error;
         double best = 1e300;
         for (const auto& e : res.table) {         // the error row whose QM is the denominator of this F
-            if (e.has_f || e.source == "Total" || e.df <= 0 || e.ms <= 0) continue;
+            if (e.has_f || e.kind == RowKind::Total || e.df <= 0 || e.ms <= 0) continue;
             double rel = std::abs(e.ms - ms_den) / e.ms;
             if (rel < best) { best = rel; if (rel < 1e-6) df_den = e.df; }
         }
@@ -114,14 +114,12 @@ inline std::vector<EffectRow> effects(const AnovaResult& res, double alpha = 0.0
 // ---------------------------------------------------------------------- planning
 // Error degrees of freedom of the design for r replications (0 = design not supported)
 inline int design_kind(const AnovaResult& res) {
-    const std::string& d = res.design_name;
-    if (res.cv_percent_b > 0.0 || res.df_error_a > 0 || d.find("Subdividid") != std::string::npos) return 0;   // split plots
-    if (d.find("Covariancia") != std::string::npos) return 0;                  // ANCOVA: the variance depends on the covariate
-    if (d.find("Quadrado") != std::string::npos || d.find("Conjunta") != std::string::npos ||
-        d.find("conjunta") != std::string::npos || d.find("Latice") != std::string::npos) return 0;
-    if (d.find("Inteiramente") != std::string::npos || d.find("DIC") != std::string::npos) return 1;
-    if (d.find("Blocos") != std::string::npos || d.find("DBC") != std::string::npos) return 2;
-    return 0;
+    if (res.cv_percent_b > 0.0 || res.df_error_a > 0) return 0;      // split plots and joint analyses: two residuals
+    switch (res.design) {
+        case DesignKind::CRD: case DesignKind::RCBD: case DesignKind::Factorial: case DesignKind::FactorialTriple: case DesignKind::FactorialAdditional:
+            return res.blocks ? 2 : 1;
+        default: return 0;                                             // includes ANCOVA: the variance depends on the covariate
+    }
 }
 
 inline int df_error_for(int kind, int t, int r) { return kind == 1 ? t * (r - 1) : (t - 1) * (r - 1); }

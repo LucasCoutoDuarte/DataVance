@@ -472,6 +472,7 @@ NonParametricResult NonParametricEngine::run_bartlett(const std::vector<std::vec
             res.df = k - 1;
             res.p_value = 1.0;
             res.significance = "";
+            res.ok = false;
             res.formatted_report = "ERRO: o teste de Bartlett exige pelo menos 2 observacoes em cada grupo (grupo "
                                    + std::to_string(i + 1) + " possui " + std::to_string(groups[i].size()) + ").\n";
             return res;

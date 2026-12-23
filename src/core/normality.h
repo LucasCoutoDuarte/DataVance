@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <string>
 #include <vector>
@@ -7,6 +7,7 @@ namespace datavance {
 namespace core {
 
 struct NormalityResult {
+    bool ok = true;           // false: test not applicable to these data
     std::string test_name;
     double statistic = 0.0;
     std::string stat_name;

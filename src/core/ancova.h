@@ -94,9 +94,9 @@ struct Result {
 inline std::string f4(double v) { std::ostringstream o; o << std::fixed << std::setprecision(4) << v; return o.str(); }
 inline std::string pstr(double p) { return p < 0.0001 ? std::string("<0.0001") : f4(p); }
 
-inline AnovaRow row(const std::string& s, int df, double ss, double ms_den, int df_den, bool has_f) {
+inline AnovaRow row(RowKind kind, const std::string& s, int df, double ss, double ms_den, int df_den, bool has_f) {
     AnovaRow r;
-    r.source = s; r.df = df; r.ss = ss; r.ms = df > 0 ? ss / df : 0.0; r.has_f = has_f;
+    r.kind = kind; r.source = s; r.df = df; r.ss = ss; r.ms = df > 0 ? ss / df : 0.0; r.has_f = has_f;
     r.f_calc = 0.0; r.f_tab_5 = 0.0; r.f_tab_1 = 0.0; r.p_value = 1.0; r.significance = "";
     if (has_f && ms_den > 0 && df > 0) {
         r.f_calc = r.ms / ms_den;
@@ -165,12 +165,14 @@ inline Result run(const std::vector<int>& trt_in, const std::vector<int>& blk_in
     double mse = full.sse / df_e;
 
     AnovaResult& A = R.anova;
+    A.design = DesignKind::Ancova;
+    A.blocks = blocks;
     A.design_name = blocks ? "Analise de Covariancia (ANCOVA) em Blocos ao Acaso" : "Analise de Covariancia (ANCOVA) Inteiramente Casualizada";
-    if (blocks) A.table.push_back(row("Blocos", b - 1, no_blk.sse - full.sse, mse, df_e, true));
-    A.table.push_back(row("Covariavel (" + x_name + ")", 1, no_x.sse - full.sse, mse, df_e, true));
-    A.table.push_back(row("Tratamentos (ajustados)", t - 1, no_trt.sse - full.sse, mse, df_e, true));
-    A.table.push_back(row("Residuo", df_e, full.sse, 0, 0, false));
-    A.table.push_back(row("Total", n - 1, sst, 0, 0, false));
+    if (blocks) A.table.push_back(row(RowKind::Block, "Blocos", b - 1, no_blk.sse - full.sse, mse, df_e, true));
+    A.table.push_back(row(RowKind::Factor, "Covariavel (" + x_name + ")", 1, no_x.sse - full.sse, mse, df_e, true));
+    A.table.push_back(row(RowKind::Factor, "Tratamentos (ajustados)", t - 1, no_trt.sse - full.sse, mse, df_e, true));
+    A.table.push_back(row(RowKind::Error, "Residuo", df_e, full.sse, 0, 0, false));
+    A.table.push_back(row(RowKind::Total, "Total", n - 1, sst, 0, 0, false));
     A.ms_error = mse;
     A.df_error = df_e;
     A.grand_mean = ybar;
@@ -293,7 +295,7 @@ inline Result run(const std::vector<int>& trt_in, const std::vector<int>& blk_in
       << std::setw(11) << "F calc" << std::setw(10) << "p-valor" << "  Signif\n" << bar << "\n";
     for (const auto& r : A.table) {
         o << std::left << std::setw(30) << r.source << std::right << std::setw(5) << r.df << std::setw(15) << f4(r.ss);
-        if (r.source == "Total") { o << "\n"; continue; }
+        if (r.kind == RowKind::Total) { o << "\n"; continue; }
         o << std::setw(15) << f4(r.ms);
         if (r.has_f) o << std::setw(11) << f4(r.f_calc) << std::setw(10) << pstr(r.p_value) << "  " << r.significance;
         o << "\n";

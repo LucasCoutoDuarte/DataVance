@@ -37,6 +37,7 @@ NormalityResult NormalityEngine::run_shapiro_wilk(const std::vector<double>& inp
         res.statistic = 1.0;
         res.p_value = 1.0;
         res.conclusion = "Dados constantes (sem variacao).";
+        res.ok = false;
         res.formatted_report = "Teste de Shapiro-Wilk nao aplicavel: todos os valores sao iguais (variancia nula).\n";
         return res;
     }
@@ -105,6 +106,7 @@ NormalityResult NormalityEngine::run_shapiro_wilk(const std::vector<double>& inp
         res.statistic = 1.0;
         res.p_value = 1.0;
         res.conclusion = "Dados constantes (sem variacao).";
+        res.ok = false;
         res.formatted_report = "Teste de Shapiro-Wilk nao aplicavel: todos os valores sao iguais (variancia nula).\n";
         return res;
     }
@@ -228,6 +230,7 @@ NormalityResult NormalityEngine::run_kolmogorov_smirnov(const std::vector<double
         res.statistic = 0.0;
         res.p_value = 1.0;
         res.conclusion = "Dados constantes.";
+        res.ok = false;
         res.formatted_report = "Teste de Kolmogorov-Smirnov (Lilliefors) nao aplicavel: todos os valores sao iguais.\n";
         return res;
     }

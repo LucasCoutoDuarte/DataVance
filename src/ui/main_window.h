@@ -15,6 +15,9 @@
 #include "../data/rio.h"
 #include "chart_renderer.h"
 #include "../core/field_layout.h"
+#include "../core/i18n.h"
+#include <functional>
+#include <map>
 
 namespace datavance {
 namespace ui {
@@ -140,13 +143,64 @@ private:
     void update_chart_info();
     void sync_bar_options();
 
+    // Language
+    void RefreshAllUITexts();                    // rewrites every visible text in the current language
+    void change_language(i18n::Language lang);   // selector: saves the choice, refreshes the texts, redoes the report
+    void show_start_report();
+
+    // Everything an analysis reads from the window. The steps that wrote the open report (and the last one of each
+    // kind, which feeds the charts) are kept, so that a language change can redo them without the user's help.
+    enum class SampleKind { None, Demo, Manual };
+    struct InputState {
+        std::map<HWND, std::wstring> edits;
+        std::map<HWND, int> combos;
+        SampleKind sample = SampleKind::None;    // data = untouched example (reloaded in the new language)
+        int sample_index = 0;
+    };
+    enum class StepKind { Start, Data, Anova, MeanTest, Contrasts, Plan, Regression, Correlation, NonParametric, Descriptive,
+                          Multivariate, CorrMatrix, Ahp, Layout };
+    struct Step { StepKind kind; std::function<void()> run; InputState state; int seq = 0; };
+    class StepScope {                            // opened by each handler; append_report() records the step
+    public:
+        StepScope(MainWindow& w, StepKind kind, std::function<void()> run);
+        ~StepScope();
+    private:
+        MainWindow& win;
+        Step step;
+        bool owner;
+    };
+    InputState capture_state() const;
+    void restore_state(const InputState& s);
+    void replay_steps();
+    static std::wstring window_text(HWND h);
+    std::wstring sample_text(SampleKind kind, int index) const;
+    void load_sample(SampleKind kind, int index);
+    bool sample_is_untouched() const;
+
+    std::vector<Step> report_steps;
+    std::map<StepKind, Step> last_steps;
+    Step* current_step = nullptr;
+    int step_seq = 0;
+    bool replaying = false, replay_silent = false;
+    SampleKind sample_kind = SampleKind::None;
+    int sample_index = 0;
+    std::wstring sample_loaded;                  // text of the example as it was put in the editor
+
+    struct TextBinding { HWND hwnd; const char* key; };
+    struct ComboBinding { HWND hwnd; std::vector<const char*> keys; };
+    std::vector<TextBinding> text_bindings;      // labels and buttons
+    std::vector<TextBinding> default_texts;      // edits that start with a translated text (kept if the user changed it)
+    std::vector<ComboBinding> combo_bindings;
+    i18n::Language ui_language = i18n::Language::PT_BR;   // language the controls are showing
+    HWND cb_language = NULL;
+
     // Append to report viewer
     void append_report(const std::string& text, bool clear_first = false);
 
     // Control factories (register into the layout table)
-    HWND add_label(HWND parent, const wchar_t* text, int x, int y, int w, int h, int role = 0);
-    HWND add_button(HWND parent, const wchar_t* text, int id, int x, int y, int w, int h, bool primary, wchar_t icon);
-    HWND add_combo(HWND parent, int id, int x, int y, int w, std::initializer_list<const wchar_t*> items, int sel);
+    HWND add_label(HWND parent, const char* key, int x, int y, int w, int h, int role = 0);
+    HWND add_button(HWND parent, const char* key, int id, int x, int y, int w, int h, bool primary, wchar_t icon);
+    HWND add_combo(HWND parent, int id, int x, int y, int w, std::initializer_list<const char*> items, int sel);
     HWND add_edit(HWND parent, int id, const wchar_t* text, int x, int y, int w);
 
     // Member handles
@@ -242,7 +296,7 @@ private:
     HWND lbl_chart_info = NULL;
     HWND cb_bar_error = NULL, cb_bar_order = NULL, cb_bar_palette = NULL, cb_bar_labels = NULL;
     HWND edit_bar_ylabel = NULL, edit_bar_title = NULL;
-    std::wstring bar_auto_ylabel = L"Média";
+    std::wstring bar_auto_ylabel;
     ChartType active_chart_type = ChartType::None;
 
     // Controls for Tab 9: Manual

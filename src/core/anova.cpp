@@ -14,8 +14,9 @@ namespace core {
 
 using namespace math;
 
-static AnovaRow make_row(const std::string& name, int df, double ss, double ms, double f_calc, double f5, double f1, double p, bool has_f) {
+static AnovaRow make_row(RowKind kind, const std::string& name, int df, double ss, double ms, double f_calc, double f5, double f1, double p, bool has_f) {
     AnovaRow r;
+    r.kind = kind;
     r.source = name;
     r.df = df;
     r.ss = ss;
@@ -32,6 +33,8 @@ static AnovaRow make_row(const std::string& name, int df, double ss, double ms, 
 AnovaResult AnovaEngine::run_crd(const std::vector<std::vector<double>>& data,
                                  const std::vector<std::string>& treat_names) {
     AnovaResult res;
+    res.design = DesignKind::CRD;
+    res.blocks = false;
     res.design_name = "Experimento Inteiramente Casualizado (DIC)";
 
     int k = (int)data.size();
@@ -119,9 +122,9 @@ AnovaResult AnovaEngine::run_crd(const std::vector<std::vector<double>>& data,
     }
     res.treatment_groups = data;
 
-    res.table.push_back(make_row("Tratamentos", df_treat, ss_treat, ms_treat, f_calc, f5, f1, p_val, true));
-    res.table.push_back(make_row("Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
-    res.table.push_back(make_row("Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Factor, "Tratamentos", df_treat, ss_treat, ms_treat, f_calc, f5, f1, p_val, true));
+    res.table.push_back(make_row(RowKind::Error, "Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Total, "Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
 
     return res;
 }
@@ -130,6 +133,8 @@ AnovaResult AnovaEngine::run_rcbd(const std::vector<std::vector<double>>& data,
                                  const std::vector<std::string>& treat_names,
                                  const std::vector<std::string>& block_names) {
     AnovaResult res;
+    res.design = DesignKind::RCBD;
+    res.blocks = true;
     res.design_name = "Experimento em Blocos ao Acaso (DBC)";
 
     int k = (int)data.size();
@@ -243,10 +248,10 @@ AnovaResult AnovaEngine::run_rcbd(const std::vector<std::vector<double>>& data,
         res.treatment_groups.push_back(g);
     }
 
-    res.table.push_back(make_row("Tratamentos", df_treat, ss_treat, ms_treat, f_treat, f5_t, f1_t, p_treat, true));
-    res.table.push_back(make_row("Blocos", df_block, ss_block, ms_block, f_block, f5_b, f1_b, p_block, true));
-    res.table.push_back(make_row("Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
-    res.table.push_back(make_row("Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Factor, "Tratamentos", df_treat, ss_treat, ms_treat, f_treat, f5_t, f1_t, p_treat, true));
+    res.table.push_back(make_row(RowKind::Block, "Blocos", df_block, ss_block, ms_block, f_block, f5_b, f1_b, p_block, true));
+    res.table.push_back(make_row(RowKind::Error, "Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Total, "Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
 
     return res;
 }
@@ -255,6 +260,8 @@ AnovaResult AnovaEngine::run_latin_square(const std::vector<std::vector<double>>
                                          const std::vector<std::vector<int>>& latin_treats,
                                          const std::vector<std::string>& treat_names) {
     AnovaResult res;
+    res.design = DesignKind::LatinSquare;
+    res.blocks = false;
     res.design_name = "Experimento em Quadrado Latino (DQL)";
 
     int t = (int)data.size();
@@ -370,11 +377,11 @@ AnovaResult AnovaEngine::run_latin_square(const std::vector<std::vector<double>>
         for (int c = 0; c < t; ++c)
             if (latin_treats[r][c] >= 0 && latin_treats[r][c] < t) res.treatment_groups[latin_treats[r][c]].push_back(data[r][c]);
 
-    res.table.push_back(make_row("Tratamentos", df_treat, ss_treat, ms_treat, f_treat, f5, f1, f_p_value(f_treat, df_treat, df_error), true));
-    res.table.push_back(make_row("Linhas", df_row, ss_row, ms_row, f_row, f5, f1, f_p_value(f_row, df_row, df_error), true));
-    res.table.push_back(make_row("Colunas", df_col, ss_col, ms_col, f_col, f5, f1, f_p_value(f_col, df_col, df_error), true));
-    res.table.push_back(make_row("Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
-    res.table.push_back(make_row("Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Factor, "Tratamentos", df_treat, ss_treat, ms_treat, f_treat, f5, f1, f_p_value(f_treat, df_treat, df_error), true));
+    res.table.push_back(make_row(RowKind::Row, "Linhas", df_row, ss_row, ms_row, f_row, f5, f1, f_p_value(f_row, df_row, df_error), true));
+    res.table.push_back(make_row(RowKind::Column, "Colunas", df_col, ss_col, ms_col, f_col, f5, f1, f_p_value(f_col, df_col, df_error), true));
+    res.table.push_back(make_row(RowKind::Error, "Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Total, "Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
 
     return res;
 }
@@ -386,6 +393,8 @@ AnovaResult AnovaEngine::run_factorial_2(const std::vector<std::vector<std::vect
                                         const std::vector<std::string>& levels_a_names,
                                         const std::vector<std::string>& levels_b_names) {
     AnovaResult res;
+    res.design = DesignKind::Factorial;
+    res.blocks = is_blocks;
     res.design_name = is_blocks ? "Experimento Fatorial em Blocos ao Acaso" : "Experimento Fatorial Inteiramente Casualizado";
 
     int a = (int)data.size();
@@ -501,7 +510,7 @@ AnovaResult AnovaEngine::run_factorial_2(const std::vector<std::vector<std::vect
     // Table rows
     if (is_blocks) {
         double f_bl = ms_error > 0.0 ? (ms_block / ms_error) : 0.0;
-        res.table.push_back(make_row("Blocos", df_block, ss_block, ms_block, f_bl,
+        res.table.push_back(make_row(RowKind::Block, "Blocos", df_block, ss_block, ms_block, f_bl,
                                      f_inv_cdf(0.95, df_block, df_error), f_inv_cdf(0.99, df_block, df_error),
                                      f_p_value(f_bl, df_block, df_error), true));
     }
@@ -510,17 +519,17 @@ AnovaResult AnovaEngine::run_factorial_2(const std::vector<std::vector<std::vect
     double f_b = ms_error > 0.0 ? (ms_b / ms_error) : 0.0;
     double f_ab = ms_error > 0.0 ? (ms_ab / ms_error) : 0.0;
 
-    res.table.push_back(make_row(factor_a_name, df_a, ss_a, ms_a, f_a,
+    res.table.push_back(make_row(RowKind::Factor, factor_a_name, df_a, ss_a, ms_a, f_a,
                                  f_inv_cdf(0.95, df_a, df_error), f_inv_cdf(0.99, df_a, df_error),
                                  f_p_value(f_a, df_a, df_error), true));
-    res.table.push_back(make_row(factor_b_name, df_b, ss_b, ms_b, f_b,
+    res.table.push_back(make_row(RowKind::Factor, factor_b_name, df_b, ss_b, ms_b, f_b,
                                  f_inv_cdf(0.95, df_b, df_error), f_inv_cdf(0.99, df_b, df_error),
                                  f_p_value(f_b, df_b, df_error), true));
-    res.table.push_back(make_row(factor_a_name + " x " + factor_b_name, df_ab, ss_ab, ms_ab, f_ab,
+    res.table.push_back(make_row(RowKind::Interaction, factor_a_name + " x " + factor_b_name, df_ab, ss_ab, ms_ab, f_ab,
                                  f_inv_cdf(0.95, df_ab, df_error), f_inv_cdf(0.99, df_ab, df_error),
                                  f_p_value(f_ab, df_ab, df_error), true));
-    res.table.push_back(make_row("Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
-    res.table.push_back(make_row("Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Error, "Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Total, "Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
 
     // Means of Factor A
     res.factor_a_means.resize(a);
@@ -581,6 +590,8 @@ AnovaResult AnovaEngine::run_split_plot(const std::vector<std::vector<std::vecto
                                        const std::vector<std::string>& plot_names,
                                        const std::vector<std::string>& subplot_names) {
     AnovaResult res;
+    res.design = DesignKind::SplitPlot;
+    res.blocks = true;
     res.design_name = "Experimento em Parcelas Subdivididas (Split-Plot)";
 
     int a = (int)data.size();
@@ -702,26 +713,26 @@ AnovaResult AnovaEngine::run_split_plot(const std::vector<std::vector<std::vecto
     double f_bl = ms_error_a > 0.0 ? (ms_block / ms_error_a) : 0.0;
     double f_a = ms_error_a > 0.0 ? (ms_a / ms_error_a) : 0.0;
 
-    res.table.push_back(make_row("Blocos", df_block, ss_block, ms_block, f_bl,
+    res.table.push_back(make_row(RowKind::Block, "Blocos", df_block, ss_block, ms_block, f_bl,
                                  f_inv_cdf(0.95, df_block, df_error_a), f_inv_cdf(0.99, df_block, df_error_a),
                                  f_p_value(f_bl, df_block, df_error_a), true));
-    res.table.push_back(make_row(plot_name, df_a, ss_a, ms_a, f_a,
+    res.table.push_back(make_row(RowKind::Factor, plot_name, df_a, ss_a, ms_a, f_a,
                                  f_inv_cdf(0.95, df_a, df_error_a), f_inv_cdf(0.99, df_a, df_error_a),
                                  f_p_value(f_a, df_a, df_error_a), true));
-    res.table.push_back(make_row("Erro A (Parcela)", df_error_a, ss_error_a, ms_error_a, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Error, "Erro A (Parcela)", df_error_a, ss_error_a, ms_error_a, 0.0, 0.0, 0.0, 1.0, false));
 
     // F tests for Subplot (tested against Error B)
     double f_b = ms_error_b > 0.0 ? (ms_b / ms_error_b) : 0.0;
     double f_ab = ms_error_b > 0.0 ? (ms_ab / ms_error_b) : 0.0;
 
-    res.table.push_back(make_row(subplot_name, df_b, ss_b, ms_b, f_b,
+    res.table.push_back(make_row(RowKind::Factor, subplot_name, df_b, ss_b, ms_b, f_b,
                                  f_inv_cdf(0.95, df_b, df_error_b), f_inv_cdf(0.99, df_b, df_error_b),
                                  f_p_value(f_b, df_b, df_error_b), true));
-    res.table.push_back(make_row(plot_name + " x " + subplot_name, df_ab, ss_ab, ms_ab, f_ab,
+    res.table.push_back(make_row(RowKind::Interaction, plot_name + " x " + subplot_name, df_ab, ss_ab, ms_ab, f_ab,
                                  f_inv_cdf(0.95, df_ab, df_error_b), f_inv_cdf(0.99, df_ab, df_error_b),
                                  f_p_value(f_ab, df_ab, df_error_b), true));
-    res.table.push_back(make_row("Erro B (Subparcela)", df_error_b, ss_error_b, ms_error_b, 0.0, 0.0, 0.0, 1.0, false));
-    res.table.push_back(make_row("Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Error, "Erro B (Subparcela)", df_error_b, ss_error_b, ms_error_b, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Total, "Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
 
     // Means: plots (A) are compared with Error A, subplots (B) with Error B
     res.factor_a_means.resize(a);
@@ -793,6 +804,8 @@ AnovaResult AnovaEngine::run_split_plot_time(const std::vector<std::vector<std::
         return res;
     }
     int a = res.levels_a, t = res.levels_b, r = (int)data[0][0].size();
+    res.design = DesignKind::SplitPlotTime;
+    res.blocks = is_blocks;
     res.design_name = is_blocks ? "Parcelas Subdivididas no Tempo, em Blocos ao Acaso (DBC)"
                                 : "Parcelas Subdivididas no Tempo, Inteiramente Casualizado (DIC)";
     if (!is_blocks) {
@@ -855,8 +868,8 @@ AnovaResult AnovaEngine::run_split_plot_time(const std::vector<std::vector<std::
     const AnovaRow* rb = nullptr;
     const AnovaRow* rab = nullptr;
     for (const auto& row : res.table) {
-        if (row.source == time_name) rb = &row;
-        else if (row.source == plot_name + " x " + time_name) rab = &row;
+        if (row.kind == RowKind::Factor && row.source == time_name) rb = &row;
+        else if (row.kind == RowKind::Interaction) rab = &row;
     }
     double dfe = res.df_error;
     if (rb) { res.p_gg_b = f_p_value(rb->f_calc, rb->df * res.gg_eps, dfe * res.gg_eps); res.p_hf_b = f_p_value(rb->f_calc, rb->df * hf, dfe * hf); }
@@ -992,7 +1005,9 @@ AnovaEngine::ContrastSet AnovaEngine::run_contrasts(const AnovaResult& res,
 AnovaEngine::JointAnalysis AnovaEngine::run_joint(const std::vector<std::vector<std::vector<double>>>& data, bool is_blocks,
                                                   const std::vector<std::string>& local_names,
                                                   const std::vector<std::string>& trt_names,
-                                                  const std::string& local_label, const std::string& trt_label) {
+                                                  const std::string& local_name, const std::string& trt_name) {
+    const std::string local_label = local_name.empty() ? "Locais" : local_name;
+    const std::string trt_label = trt_name.empty() ? "Tratamentos" : trt_name;
     JointAnalysis ja;
     int L = (int)data.size();
     if (L < 2) { ja.error = "A analise conjunta precisa de pelo menos 2 locais (ou anos)."; return ja; }
@@ -1030,6 +1045,8 @@ AnovaEngine::JointAnalysis AnovaEngine::run_joint(const std::vector<std::vector<
     // 2. Joint table: L x T factorial with replicates, then (DBC) blocks within locations split from the residual
     AnovaResult j = run_factorial_2(data, false, local_label, trt_label, ja.local_names, trt_names);
     if (j.table.size() < 5) { ja.error = "Nao foi possivel calcular a analise conjunta com estes dados."; return ja; }
+    j.design = DesignKind::Joint;
+    j.blocks = is_blocks;
     j.design_name = is_blocks ? "Analise Conjunta de Experimentos em Blocos ao Acaso (DBC)"
                               : "Analise Conjunta de Experimentos Inteiramente Casualizados (DIC)";
     AnovaRow rl = j.table[0], rt = j.table[1], rlt = j.table[2], re = j.table[3], rtot = j.table[4];
@@ -1054,12 +1071,12 @@ AnovaEngine::JointAnalysis AnovaEngine::run_joint(const std::vector<std::vector<
     double ms_blk = df_blk > 0 ? ss_blk / df_blk : 0.0;
     auto test = [&](const AnovaRow& row, double ms_den, int df_den) {
         double f = ms_den > 0.0 ? row.ms / ms_den : 0.0;
-        return make_row(row.source, row.df, row.ss, row.ms, f, f_inv_cdf(0.95, row.df, df_den), f_inv_cdf(0.99, row.df, df_den),
+        return make_row(row.kind, row.source, row.df, row.ss, row.ms, f, f_inv_cdf(0.95, row.df, df_den), f_inv_cdf(0.99, row.df, df_den),
                         f_p_value(f, row.df, df_den), true);
     };
     j.table.clear();
     if (is_blocks) {
-        AnovaRow b = make_row("Blocos/" + local_label, df_blk, ss_blk, ms_blk, ms_blk / ms_e, f_inv_cdf(0.95, df_blk, df_e),
+        AnovaRow b = make_row(RowKind::Block, "Blocos/" + local_label, df_blk, ss_blk, ms_blk, ms_blk / ms_e, f_inv_cdf(0.95, df_blk, df_e),
                               f_inv_cdf(0.99, df_blk, df_e), f_p_value(ms_blk / ms_e, df_blk, df_e), true);
         j.table.push_back(b);
         j.table.push_back(test(rl, ms_blk, df_blk));      // Locais against blocks within locations
@@ -1068,7 +1085,7 @@ AnovaEngine::JointAnalysis AnovaEngine::run_joint(const std::vector<std::vector<
     }
     j.table.push_back(test(rt, ms_e, df_e));
     j.table.push_back(test(rlt, ms_e, df_e));
-    j.table.push_back(make_row("Residuo", df_e, ss_e, ms_e, 0.0, 0.0, 0.0, 1.0, false));
+    j.table.push_back(make_row(RowKind::Error, "Residuo", df_e, ss_e, ms_e, 0.0, 0.0, 0.0, 1.0, false));
     j.table.push_back(rtot);
     j.ms_error = ms_e;
     j.df_error = df_e;
@@ -1106,13 +1123,13 @@ AnovaEngine::JointAnalysis AnovaEngine::run_joint(const std::vector<std::vector<
     // 3. Report of the individual analyses and of the homogeneity of the residual variances
     std::ostringstream o;
     std::string bar(89, '-');
-    o << bar << "\n                         ANALISES INDIVIDUAIS (uma ANOVA por " << (local_label == "Locais" ? "local" : local_label) << ")\n" << bar << "\n";
+    o << bar << "\n                         ANALISES INDIVIDUAIS (uma ANOVA por " << (local_name.empty() ? "local" : local_label) << ")\n" << bar << "\n";
     o << std::left << std::setw(18) << local_label << std::right << std::setw(12) << "Media" << std::setw(12) << "QM Trat"
       << std::setw(10) << "F" << std::setw(10) << "p" << std::setw(14) << "QM Residuo" << std::setw(6) << "GL" << std::setw(9) << "CV(%)" << "\n";
     for (int l = 0; l < L; ++l) {
         const AnovaResult& ind = ja.individual[l];
         const AnovaRow* tr = nullptr;
-        for (const auto& row : ind.table) if (row.source == "Tratamentos") tr = &row;
+        for (const auto& row : ind.table) if (row.kind == RowKind::Factor) tr = &row;
         std::string nm = ja.local_names[l];
         if (nm.size() > 17) nm = nm.substr(0, 17);
         o << std::left << std::setw(18) << nm << std::right << std::fixed << std::setprecision(4) << std::setw(12) << ind.grand_mean
@@ -1249,6 +1266,8 @@ AnovaResult AnovaEngine::run_factorial_2_additional(const std::vector<std::vecto
     // Factorial part on its own gives A, B and A x B (and the layout of the means)
     res = run_factorial_2(data, is_blocks, fa, fb, na, nb);
     if (!res.error_message.empty() || res.table.empty()) return res;
+    res.design = DesignKind::FactorialAdditional;
+    res.blocks = is_blocks;
     res.design_name = is_blocks ? "Fatorial com Tratamento Adicional em Blocos ao Acaso"
                                 : "Fatorial com Tratamento Adicional Inteiramente Casualizado";
 
@@ -1279,19 +1298,19 @@ AnovaResult AnovaEngine::run_factorial_2_additional(const std::vector<std::vecto
 
     // Keep A, B, A x B sums of squares; rebuild the table with the new residual
     std::vector<AnovaRow> fact_rows;
-    for (const auto& row : res.table) if (row.has_f && row.source != "Blocos") fact_rows.push_back(row);
+    for (const auto& row : res.table) if (row.has_f && row.kind != RowKind::Block) fact_rows.push_back(row);
     res.table.clear();
-    auto add_row = [&](const std::string& name, int df, double ss) {
+    auto add_row = [&](RowKind kind, const std::string& name, int df, double ss) {
         double ms = ss / df;
         double f = ms_error > 0.0 ? ms / ms_error : 0.0;
-        res.table.push_back(make_row(name, df, ss, ms, f, f_inv_cdf(0.95, df, df_error), f_inv_cdf(0.99, df, df_error),
+        res.table.push_back(make_row(kind, name, df, ss, ms, f, f_inv_cdf(0.95, df, df_error), f_inv_cdf(0.99, df, df_error),
                                      f_p_value(f, df, df_error), true));
     };
-    if (is_blocks) add_row("Blocos", r - 1, ss_blk);
-    for (const auto& row : fact_rows) add_row(row.source, row.df, row.ss);
-    add_row("Fatorial vs Adicional", 1, ss_contrast);
-    res.table.push_back(make_row("Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
-    res.table.push_back(make_row("Total", N - 1, ss_total, ss_total / (N - 1), 0.0, 0.0, 0.0, 1.0, false));
+    if (is_blocks) add_row(RowKind::Block, "Blocos", r - 1, ss_blk);
+    for (const auto& row : fact_rows) add_row(row.kind, row.source, row.df, row.ss);
+    add_row(RowKind::Contrast, "Fatorial vs Adicional", 1, ss_contrast);
+    res.table.push_back(make_row(RowKind::Error, "Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Total, "Total", N - 1, ss_total, ss_total / (N - 1), 0.0, 0.0, 0.0, 1.0, false));
 
     res.ms_error = ms_error;
     res.df_error = df_error;
@@ -1354,6 +1373,8 @@ AnovaResult AnovaEngine::run_factorial_3(const std::vector<std::vector<std::vect
                                          const std::vector<std::string>& nb,
                                          const std::vector<std::string>& nc) {
     AnovaResult res;
+    res.design = DesignKind::FactorialTriple;
+    res.blocks = is_blocks;
     res.design_name = is_blocks ? "Experimento Fatorial Triplo em Blocos ao Acaso" : "Experimento Fatorial Triplo Inteiramente Casualizado";
     int a = (int)data.size();
     int b = a > 0 ? (int)data[0].size() : 0;
@@ -1435,23 +1456,23 @@ AnovaResult AnovaEngine::run_factorial_3(const std::vector<std::vector<std::vect
     res.grand_mean = G / N;
     res.cv_percent = res.grand_mean != 0.0 ? std::sqrt(ms_error) / res.grand_mean * 100.0 : 0.0;
 
-    auto add = [&](const std::string& name, int df, double ss) {
+    auto add = [&](RowKind kind, const std::string& name, int df, double ss) {
         ss = std::max(0.0, ss);
         double ms = ss / df;
         double f = ms_error > 0.0 ? ms / ms_error : 0.0;
-        res.table.push_back(make_row(name, df, ss, ms, f, f_inv_cdf(0.95, df, df_error), f_inv_cdf(0.99, df, df_error),
+        res.table.push_back(make_row(kind, name, df, ss, ms, f, f_inv_cdf(0.95, df, df_error), f_inv_cdf(0.99, df, df_error),
                                      f_p_value(f, df, df_error), true));
     };
-    if (is_blocks) add("Blocos", df_blk, ss_blk);
-    add(fa, df_a, ss_a);
-    add(fb, df_b, ss_b);
-    add(fc, df_c, ss_c);
-    add(fa + " x " + fb, df_a * df_b, ss_ab);
-    add(fa + " x " + fc, df_a * df_c, ss_ac);
-    add(fb + " x " + fc, df_b * df_c, ss_bc);
-    add(fa + " x " + fb + " x " + fc, df_a * df_b * df_c, ss_abc);
-    res.table.push_back(make_row("Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
-    res.table.push_back(make_row("Total", N - 1, ss_total, ss_total / (N - 1), 0.0, 0.0, 0.0, 1.0, false));
+    if (is_blocks) add(RowKind::Block, "Blocos", df_blk, ss_blk);
+    add(RowKind::Factor, fa, df_a, ss_a);
+    add(RowKind::Factor, fb, df_b, ss_b);
+    add(RowKind::Factor, fc, df_c, ss_c);
+    add(RowKind::Interaction, fa + " x " + fb, df_a * df_b, ss_ab);
+    add(RowKind::Interaction, fa + " x " + fc, df_a * df_c, ss_ac);
+    add(RowKind::Interaction, fb + " x " + fc, df_b * df_c, ss_bc);
+    add(RowKind::Interaction, fa + " x " + fb + " x " + fc, df_a * df_b * df_c, ss_abc);
+    res.table.push_back(make_row(RowKind::Error, "Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Total, "Total", N - 1, ss_total, ss_total / (N - 1), 0.0, 0.0, 0.0, 1.0, false));
 
     auto mean_entry = [&](int id, const std::string& label, double sum, int n) {
         TreatmentMean m;
@@ -1563,12 +1584,12 @@ void apply_missing(AnovaResult& res, const MissGrid& g, int n_missing, const std
     size_t k = 0;
     int df_error = 0;
     for (auto& row : res.table) {
-        if (row.source == "Residuo") {
+        if (row.kind == RowKind::Error) {
             row.df -= n_missing;
             row.ss = sse_full;
             row.ms = row.df > 0 ? sse_full / row.df : 0.0;
             df_error = row.df;
-        } else if (row.source == "Total") {
+        } else if (row.kind == RowKind::Total) {
             row.df = n_obs - 1;
             row.ss = obs_sq - obs_sum * obs_sum / n_obs;
             row.ms = row.df > 0 ? row.ss / row.df : 0.0;
@@ -1857,7 +1878,7 @@ std::string AnovaEngine::format_assumptions(const AnovaResult& res) {
     oss << "-----------------------------------------------------------------------------------------\n";
     if (res.residuals.size() >= 3 && res.residuals.size() <= 5000) {
         auto sw = NormalityEngine::run_shapiro_wilk(res.residuals);
-        if (sw.formatted_report.find("nao aplicavel") != std::string::npos) {
+        if (!sw.ok) {
             oss << "Normalidade dos residuos (Shapiro-Wilk): nao aplicavel (residuos constantes).\n";
         } else {
             oss << "Normalidade dos residuos (Shapiro-Wilk): W = " << std::fixed << std::setprecision(4) << sw.statistic
@@ -1873,7 +1894,7 @@ std::string AnovaEngine::format_assumptions(const AnovaResult& res) {
             auto bt = NonParametricEngine::run_bartlett(res.treatment_groups);
             if (bt.statistic >= 1e98) {
                 oss << "Homogeneidade de variancias (Bartlett): ha tratamentos com variancia nula -> variancias heterogeneas\n";
-            } else if (bt.formatted_report.find("ERRO") == std::string::npos) {
+            } else if (bt.ok) {
                 oss << "Homogeneidade de variancias (Bartlett): X2 = " << std::fixed << std::setprecision(4) << bt.statistic
                     << "   p = " << fmt_p(bt.p_value)
                     << (bt.p_value >= 0.05 ? "   -> variancias homogeneas\n"
@@ -1909,7 +1930,7 @@ std::string AnovaEngine::format_assumptions(const AnovaResult& res) {
     return oss.str();
 }
 
-std::string AnovaEngine::format_datavance_report(const AnovaResult& res, const std::string& /*lang*/) {
+std::string AnovaEngine::format_datavance_report(const AnovaResult& res, const std::string& before_assumptions) {
     std::ostringstream oss;
     oss << "=========================================================================================\n";
     oss << "                            DataVance - Estatistica Experimental\n";
@@ -2004,6 +2025,7 @@ std::string AnovaEngine::format_datavance_report(const AnovaResult& res, const s
         oss << "Greenhouse-Geisser e mais conservador; Huynh-Feldt e indicado quando epsilon > 0.75.\n\n";
     }
 
+    if (!before_assumptions.empty()) oss << before_assumptions << "\n";    // repeated measures, right after the sphericity section
     oss << format_assumptions(res) << "\n";
 
     if (!res.treatment_means.empty()) {

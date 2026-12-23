@@ -1,4 +1,4 @@
-﻿#include "multivariate.h"
+#include "multivariate.h"
 #include <algorithm>
 #include <cmath>
 #include <iomanip>

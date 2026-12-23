@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "ui/main_window.h"
+#include "core/i18n.h"
 
 // Entry point for native Windows GUI applications
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
@@ -14,8 +15,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         }
     }
 
+    datavance::i18n::set_language(datavance::i18n::load_language());      // choice kept in %APPDATA%\DataVance\config.ini
+
     if (!datavance::ui::MainWindow::instance().create(hInstance, nCmdShow)) {
-        MessageBoxW(NULL, L"Falha ao inicializar a interface do DataVance.", L"Erro", MB_ICONERROR);
+        MessageBoxW(NULL, datavance::trw("ui.startup_failed").c_str(), datavance::trw("ui.error").c_str(), MB_ICONERROR);
         return 1;
     }
 

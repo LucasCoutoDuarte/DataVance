@@ -6,6 +6,8 @@
 #include "core/repeated.h"
 #include "core/correlation.h"
 #include "data/manual.h"
+#include "core/i18n.h"
+#include <set>
 #include <iostream>
 #include <algorithm>
 #include <limits>
@@ -1631,6 +1633,62 @@ int main(int argc, char** argv) {
             assert(lf == manual::to_markdown() && "docs/manual.md desatualizado: rode test_runner --manual docs/manual.md");
         }
         std::cout << "  [31.3] " << n_ex << " tabelas de exemplo lidas; docs/manual.md igual ao manual do programa: OK\n";
+    }
+
+    // 32. Idiomas: tabelas completas, marcadores iguais, fallback, preferencia e alinhamento
+    std::cout << "\n[32] Validando os idiomas (pt-BR, en, es)...\n";
+    {
+        using i18n::Language;
+        const Language langs[3] = { Language::PT_BR, Language::EN, Language::ES };
+        auto marks = [](const std::string& s) {
+            std::multiset<std::string> m;
+            for (size_t i = s.find('{'); i != std::string::npos; i = s.find('{', i + 1)) {
+                size_t j = i + 1;
+                while (j < s.size() && std::isdigit((unsigned char)s[j])) ++j;
+                if (j > i + 1 && j < s.size() && s[j] == '}') m.insert(s.substr(i, j - i + 1));
+            }
+            return m;
+        };
+        size_t n = 0;
+        std::set<std::string> keys;
+        for (const auto& tb : i18n::tables())
+            for (size_t i = 0; i < tb.count; ++i, ++n) {
+                const auto& e = tb.items[i];
+                assert(e.key && *e.key && keys.insert(e.key).second && "chave vazia ou repetida");
+                for (const char* text : { e.pt, e.en, e.es }) assert(text && *text && "traducao vazia");
+                assert(marks(e.pt) == marks(e.en) && marks(e.pt) == marks(e.es) && "marcadores {n} diferentes");
+                auto lines = [](const char* s) { return std::count(s, s + std::strlen(s), '\n'); };
+                assert(lines(e.pt) == lines(e.en) && lines(e.pt) == lines(e.es) && "numero de linhas diferente");
+                for (auto lang : langs) { i18n::set_language(lang); assert(tr(e.key) == i18n::lookup(e.key, lang)); }
+            }
+        std::cout << "  [32.1] " << n << " chaves completas nos tres idiomas, com os mesmos marcadores e linhas: OK\n";
+
+        for (auto lang : langs) {
+            i18n::set_language(lang);
+            assert(tr("chave.que.nao.existe") == "chave.que.nao.existe" && trw("chave.que.nao.existe") == L"chave.que.nao.existe");
+            assert(tr(nullptr).empty() && !i18n::lookup("chave.que.nao.existe", lang));
+        }
+        assert(trf("{1} de {0}, {0}% {x} {9}", { "10", "3" }) == "3 de 10, 10% {x} {9}");
+        assert(trf("{0}", { "100% %s %d {1}" }) == "100% %s %d {1}");      // arguments are never read as a format
+        std::cout << "  [32.2] Chave ausente devolve a propria chave; {0} e {1} trocados sem printf: OK\n";
+
+        wchar_t tmp[MAX_PATH];
+        GetTempPathW(MAX_PATH, tmp);
+        std::wstring dir = std::wstring(tmp) + L"datavance_i18n_" + std::to_wstring(GetCurrentProcessId());
+        assert(i18n::load_language(dir) == Language::PT_BR && i18n::load_language(L"") == Language::PT_BR);
+        for (auto lang : langs) assert(i18n::save_language(lang, dir) && i18n::load_language(dir) == lang);
+        WritePrivateProfileStringW(L"interface", L"language", L"klingon", (dir + L"\\config.ini").c_str());
+        assert(i18n::load_language(dir) == Language::PT_BR);
+        DeleteFileW((dir + L"\\config.ini").c_str());
+        RemoveDirectoryW(dir.c_str());
+        std::cout << "  [32.3] Preferencia gravada e lida; pasta ausente ou valor invalido volta ao pt-BR: OK\n";
+
+        i18n::Out o;
+        o << std::left << std::setw(6) << "A\xC3\xB1o" << "|" << std::right << std::setw(6) << std::string("\xC3\xA9") << "|" << std::fixed << std::setprecision(2) << std::setw(6) << 1.5;
+        assert(o.str() == "A\xC3\xB1o   |     \xC3\xA9|  1.50" && i18n::text_width("m\xC3\xA9" "dia") == 5);
+        assert(i18n::narrow(i18n::widen("\xC2\xBF" "A\xC3\xB1o?")) == "\xC2\xBF" "A\xC3\xB1o?");
+        std::cout << "  [32.4] Colunas alinhadas por caractere; UTF-8 e UTF-16 ida e volta: OK\n";
+        i18n::set_language(Language::PT_BR);
     }
 
     std::cout << "\n========================================================\n";
