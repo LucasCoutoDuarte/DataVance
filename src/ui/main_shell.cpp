@@ -768,8 +768,9 @@ void MainWindow::create_controls() {
         L"  p-valores do tempo e da interacao por Greenhouse-Geisser e Huynh-Feldt. Tempos numericos ganham regressao.\r\n"
         L"  Fatorial + adicional: A, B, Bloco (ou Rep), Valor; nas linhas da testemunha escreva 'Testemunha' na coluna A\r\n"
         L"  (ou Adicional, Controle, ou deixe vazio). O valor da coluna B nessas linhas e ignorado.\r\n"
+        L"  Covariancia (ANCOVA): Trat, Bloco (so no DBC), covariavel (ex.: Estande), Valor.\r\n"
         L"Formato largo: uma coluna por tratamento (DIC, Kruskal-Wallis) ou tratamentos nas colunas e blocos nas linhas (DBC, Friedman).\r\n"
-        L"Regressao/correlacao: coluna X e coluna Y.  PCA e descritiva: uma variavel por coluna.\r\n\r\n"
+        L"Regressao/correlacao: coluna X e coluna Y.  PCA, matriz de correlacao e descritiva: uma variavel por coluna.\r\n\r\n"
         L"CROQUI E SORTEIO: escolha o delineamento, escreva os niveis (Cultivar: BRS 1; BRS 2; Local, ou so o numero)\r\n"
         L"e as repeticoes/blocos e clique em Sortear. Sai o desenho da area, o caderno de campo e o comando do R que\r\n"
         L"reproduz o sorteio (mesma semente = mesmo croqui). 'Enviar caderno para Dados' deixa a planilha pronta para\r\n"
@@ -827,7 +828,7 @@ int MainWindow::card1_height(int client_h) const {
         if (h < S(260)) h = S(260);
         return h;
     }
-    if (current_tab == 9) return S(300);
+    if (current_tab == 9) return std::max(S(300), client_h - S(74) - S(26) - S(12));   // help fills the window
     if (current_tab == 7) return S(196);
     if (current_tab == 1) return S(222);
     if (current_tab == 5) return S(206);
@@ -1033,7 +1034,7 @@ void MainWindow::switch_tab(int tab_index) {
     bool is_about = (tab_index == 9);
 
     ShowWindow(hwndChartPanel, is_chart ? SW_SHOW : SW_HIDE);
-    ShowWindow(hwndReportEdit, is_chart ? SW_HIDE : SW_SHOW);
+    ShowWindow(hwndReportEdit, (is_chart || is_about) ? SW_HIDE : SW_SHOW);
 
     int tb_show = (is_chart || is_about) ? SW_HIDE : SW_SHOW;
     ShowWindow(btn_copy_report, tb_show);
@@ -1301,7 +1302,7 @@ LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM l
             int x = LOWORD(lParam);
             int y = HIWORD(lParam);
             int hit = nav_hit_test(x, y);
-            if (hit >= 0 && hit <= 8) {
+            if (hit >= 0) {   // nav_hit_test only returns existing items
                 switch_tab(hit);
             }
             return 0;
