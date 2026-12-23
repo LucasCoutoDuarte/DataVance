@@ -1,3 +1,4 @@
+#include "i18n.h"
 #include "descriptive.h"
 #include <algorithm>
 #include <cmath>
@@ -89,30 +90,30 @@ DescriptiveStats DescriptiveEngine::compute(const std::vector<double>& data, con
         }
     }
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "=========================================================================================\n";
-    oss << "                               ESTATISTICA DESCRITIVA DA AMOSTRA                         \n";
+    oss << tr("rep.estatistica_descritiva_da_amostra");
     oss << "=========================================================================================\n\n";
-    oss << "Variavel: " << variable_name << "\n\n";
-    oss << "Numero de Observacoes (n)         = " << s.n << "\n";
-    oss << "Soma dos Valores                   = " << std::fixed << std::setprecision(4) << s.sum << "\n";
-    oss << "Valor Minimo                       = " << std::fixed << std::setprecision(4) << s.min_val << "\n";
-    oss << "Valor Maximo                       = " << std::fixed << std::setprecision(4) << s.max_val << "\n";
-    oss << "Amplitude Total (Range)            = " << std::fixed << std::setprecision(4) << s.range << "\n";
-    oss << "Media Aritmetica                   = " << std::fixed << std::setprecision(4) << s.mean << "\n";
-    oss << "Mediana                            = " << std::fixed << std::setprecision(4) << s.median << "\n";
+    oss << tr("rep.variavel") << variable_name << "\n\n";
+    oss << tr("rep.numero_de_observacoes_n_2") << s.n << "\n";
+    oss << tr("rep.soma_dos_valores") << std::fixed << std::setprecision(4) << s.sum << "\n";
+    oss << tr("rep.valor_minimo") << std::fixed << std::setprecision(4) << s.min_val << "\n";
+    oss << tr("rep.valor_maximo") << std::fixed << std::setprecision(4) << s.max_val << "\n";
+    oss << tr("rep.amplitude_total_range") << std::fixed << std::setprecision(4) << s.range << "\n";
+    oss << tr("rep.media_aritmetica") << std::fixed << std::setprecision(4) << s.mean << "\n";
+    oss << tr("rep.mediana") << std::fixed << std::setprecision(4) << s.median << "\n";
     if (s.has_mode) {
-        oss << "Moda                               = " << std::fixed << std::setprecision(4) << s.mode << " (freq = " << max_freq << ")\n";
+        oss << tr("rep.moda") << std::fixed << std::setprecision(4) << s.mode << tr("rep.freq") << max_freq << ")\n";
     }
-    oss << "Primeiro Quartil (Q1 - 25%)        = " << std::fixed << std::setprecision(4) << s.q1 << "\n";
-    oss << "Terceiro Quartil (Q3 - 75%)        = " << std::fixed << std::setprecision(4) << s.q3 << "\n";
-    oss << "Intervalo Interquartil (IQR)       = " << std::fixed << std::setprecision(4) << s.iqr << "\n";
-    oss << "Variancia Amostral (s2)            = " << std::fixed << std::setprecision(4) << s.variance << "\n";
-    oss << "Desvio Padrao (s)                  = " << std::fixed << std::setprecision(4) << s.std_dev << "\n";
-    oss << "Erro Padrao da Media (SE)          = " << std::fixed << std::setprecision(4) << s.std_error << "\n";
-    oss << "Coeficiente de Variacao (C.V. %)   = " << std::fixed << std::setprecision(2) << s.cv_percent << " %\n";
-    oss << "Coeficiente de Assimetria (Cs)     = " << std::fixed << std::setprecision(4) << s.skewness << "\n";
-    oss << "Coeficiente de Curtose (Kk)        = " << std::fixed << std::setprecision(4) << s.kurtosis << "\n";
+    oss << tr("rep.primeiro_quartil_q1_25") << std::fixed << std::setprecision(4) << s.q1 << "\n";
+    oss << tr("rep.terceiro_quartil_q3_75") << std::fixed << std::setprecision(4) << s.q3 << "\n";
+    oss << tr("rep.intervalo_interquartil_iqr") << std::fixed << std::setprecision(4) << s.iqr << "\n";
+    oss << tr("rep.variancia_amostral_s2") << std::fixed << std::setprecision(4) << s.variance << "\n";
+    oss << tr("rep.desvio_padrao_s") << std::fixed << std::setprecision(4) << s.std_dev << "\n";
+    oss << tr("rep.erro_padrao_da_media_se") << std::fixed << std::setprecision(4) << s.std_error << "\n";
+    oss << tr("rep.coeficiente_de_variacao_c_v_2") << std::fixed << std::setprecision(2) << s.cv_percent << " %\n";
+    oss << tr("rep.coeficiente_de_assimetria_cs") << std::fixed << std::setprecision(4) << s.skewness << "\n";
+    oss << tr("rep.coeficiente_de_curtose_kk") << std::fixed << std::setprecision(4) << s.kurtosis << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
 
     s.formatted_report = oss.str();

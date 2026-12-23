@@ -1,5 +1,7 @@
 #include "distributions.h"
 #include <algorithm>
+#include <map>
+#include <tuple>
 #include <limits>
 #include <vector>
 
@@ -305,7 +307,6 @@ double f_inv_cdf(double p, double df1, double df2) {
     double z = normal_inv_cdf(p);
     double h1 = 2.0 / (9.0 * df1);
     double h2 = 2.0 / (9.0 * df2);
-    double term1 = (1.0 - h2) * (1.0 - h2);
     double term2 = z * std::sqrt((1.0 - h1) * (1.0 - h1) * h2 + (1.0 - h2) * (1.0 - h2) * h1 - h1 * h2 * z * z);
     double term3 = (1.0 - h2) * (1.0 - h2) - h2 * z * z;
     double f = 1.0;
@@ -548,6 +549,10 @@ double dunnett_cdf(double d, int k_treatments, double df, bool two_sided) {
 // Dunnett's critical value (comparing k treatments against 1 control)
 double dunnett_critical_value(double alpha, int k_treatments, double df, bool two_sided) {
     if (k_treatments < 1) return 0.0;
+    static std::map<std::tuple<double, int, double, bool>, double> known;      // the search takes seconds; the arguments repeat
+    const auto id = std::make_tuple(alpha, k_treatments, df, two_sided);
+    const auto found = known.find(id);
+    if (found != known.end()) return found->second;
     double target = 1.0 - alpha;
     double low = 0.0, high = 4.0;
     while (dunnett_cdf(high, k_treatments, df, two_sided) < target && high < 1e3) {
@@ -560,7 +565,7 @@ double dunnett_critical_value(double alpha, int k_treatments, double df, bool tw
         else high = mid;
         if (high - low < 1e-7) break;
     }
-    return 0.5 * (low + high);
+    return known[id] = 0.5 * (low + high);
 }
 
 

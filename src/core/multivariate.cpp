@@ -1,3 +1,4 @@
+#include "i18n.h"
 #include "multivariate.h"
 #include <algorithm>
 #include <cmath>
@@ -109,12 +110,12 @@ PcaResult MultivariateEngine::run_pca(const std::vector<std::vector<double>>& da
     if (n_vars < 2) return res;
     for (const auto& row : data) {
         if ((int)row.size() != n_vars) {
-            res.formatted_report = "ERRO: todas as observacoes devem ter o mesmo numero de variaveis.\n";
+            res.formatted_report = tr("rep.erro_todas_as_observacoes_devem_ter_o");
             return res;
         }
         for (double v : row) {
             if (!std::isfinite(v)) {
-                res.formatted_report = "ERRO: ha valores ausentes (NA) na matriz; remova ou impute essas observacoes antes do PCA.\n";
+                res.formatted_report = tr("rep.erro_ha_valores_ausentes_na_na_matriz");
                 return res;
             }
         }
@@ -210,27 +211,27 @@ PcaResult MultivariateEngine::run_pca(const std::vector<std::vector<double>>& da
         }
     }
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "=========================================================================================\n";
-    oss << "                     ANALISE DE COMPONENTES PRINCIPAIS (ACP / PCA)                       \n";
+    oss << tr("rep.analise_de_componentes_principais_acp_pca");
     oss << "=========================================================================================\n\n";
-    oss << "Baseada na: " << (use_correlation ? "Matriz de Correlacao" : "Matriz de Covariancia") << "\n";
-    oss << "Numero de variaveis = " << n_vars << ", Numero de observacoes = " << n_obs << "\n";
+    oss << tr("rep.baseada_na") << (use_correlation ? tr("rep.matriz_de_correlacao") : tr("rep.matriz_de_covariancia")) << "\n";
+    oss << tr("rep.numero_de_variaveis") << n_vars << tr("rep.numero_de_observacoes_2") << n_obs << "\n";
     if (n_obs <= n_vars) {
-        oss << "ATENCAO: ha menos observacoes do que variaveis; os ultimos componentes sao indeterminados.\n";
+        oss << tr("rep.atencao_ha_menos_observacoes_do_que");
     }
     oss << "\n";
 
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                                 AUTOVALORES E VARIANCIAS                                \n";
+    oss << tr("rep.autovalores_e_variancias");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << std::left << std::setw(8) << "Comp."
-        << std::right << std::setw(16) << "Autovalor"
-        << std::setw(18) << "Variancia (%)"
-        << std::setw(18) << "Acumulada (%)" << "\n";
+    oss << std::left << std::setw(8) << tr("rep.comp")
+        << std::right << std::setw(16) << tr("rep.autovalor")
+        << std::setw(18) << tr("rep.variancia")
+        << std::setw(18) << tr("rep.acumulada") << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
     for (int j = 0; j < n_vars; ++j) {
-        oss << std::left << std::setw(8) << ("CP" + std::to_string(j + 1))
+        oss << std::left << std::setw(8) << (tr("rep.cp") + std::to_string(j + 1))
             << std::right << std::setw(16) << std::fixed << std::setprecision(4) << res.eigenvalues[j]
             << std::setw(18) << std::fixed << std::setprecision(2) << res.variance_explained_percent[j]
             << std::setw(18) << std::fixed << std::setprecision(2) << res.cumulative_variance_percent[j] << "\n";
@@ -238,11 +239,11 @@ PcaResult MultivariateEngine::run_pca(const std::vector<std::vector<double>>& da
     oss << "-----------------------------------------------------------------------------------------\n\n";
 
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                    AUTOVETORES (COEFICIENTES DOS COMPONENTES)                           \n";
+    oss << tr("rep.autovetores_coeficientes_dos_componentes");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << std::left << std::setw(16) << "Variavel";
+    oss << std::left << std::setw(16) << tr("rep.variavel_2");
     for (int j = 0; j < std::min(n_vars, 6); ++j) {
-        oss << std::right << std::setw(12) << ("CP" + std::to_string(j + 1));
+        oss << std::right << std::setw(12) << (tr("rep.cp") + std::to_string(j + 1));
     }
     oss << "\n-----------------------------------------------------------------------------------------\n";
     for (int i = 0; i < n_vars; ++i) {
@@ -255,11 +256,11 @@ PcaResult MultivariateEngine::run_pca(const std::vector<std::vector<double>>& da
     oss << "-----------------------------------------------------------------------------------------\n\n";
 
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "               CARGAS FATORIAIS (CORRELACOES VARIAVEL x COMPONENTE)                      \n";
+    oss << tr("rep.cargas_fatoriais_correlacoes_variavel_x");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << std::left << std::setw(16) << "Variavel";
+    oss << std::left << std::setw(16) << tr("rep.variavel_2");
     for (int j = 0; j < std::min(n_vars, 6); ++j) {
-        oss << std::right << std::setw(12) << ("CP" + std::to_string(j + 1));
+        oss << std::right << std::setw(12) << (tr("rep.cp") + std::to_string(j + 1));
     }
     oss << "\n-----------------------------------------------------------------------------------------\n";
     for (int i = 0; i < n_vars; ++i) {
@@ -287,7 +288,7 @@ AhpResult MultivariateEngine::run_ahp(const std::vector<std::vector<double>>& ma
     for (int i = 0; i < n; ++i) {
         res.criteria_names[i] = (i < (int)criteria_names.size() && !criteria_names[i].empty())
                                 ? criteria_names[i]
-                                : ("Criterio " + std::to_string(i + 1));
+                                : (tr("rep.criterio") + std::to_string(i + 1));
     }
 
     // Saaty Random Index table (for n = 1 to 15)
@@ -333,18 +334,18 @@ AhpResult MultivariateEngine::run_ahp(const std::vector<std::vector<double>>& ma
 
     res.is_consistent = (res.consistency_ratio_cr <= 0.10);
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "=========================================================================================\n";
-    oss << "                     PROCESSO ANALITICO HIERARQUICO (AHP - SAATY)                        \n";
+    oss << tr("rep.processo_analitico_hierarquico_ahp_saaty");
     oss << "=========================================================================================\n\n";
-    oss << "Numero de Criterios (n) = " << n << "\n\n";
+    oss << tr("rep.numero_de_criterios_n") << n << "\n\n";
 
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                            VETOR DE PRIORIDADES (PESOS)                                 \n";
+    oss << tr("rep.vetor_de_prioridades_pesos");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << std::left << std::setw(28) << "Criterio"
-        << std::right << std::setw(14) << "Prioridade"
-        << std::setw(12) << "Percentual" << "\n";
+    oss << std::left << std::setw(28) << tr("rep.criterio_2")
+        << std::right << std::setw(14) << tr("rep.prioridade")
+        << std::setw(12) << tr("rep.percentual") << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
     for (int i = 0; i < n; ++i) {
         oss << std::left << std::setw(28) << res.criteria_names[i]
@@ -354,18 +355,18 @@ AhpResult MultivariateEngine::run_ahp(const std::vector<std::vector<double>>& ma
     oss << "-----------------------------------------------------------------------------------------\n\n";
 
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                                TESTE DE CONSISTENCIA                                    \n";
+    oss << tr("rep.teste_de_consistencia");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "Autovalor Maximo (lambda max) = " << std::fixed << std::setprecision(4) << res.lambda_max << "\n";
-    oss << "Indice de Consistencia (CI)   = " << std::fixed << std::setprecision(4) << res.consistency_index_ci << "\n";
-    oss << "Indice Aleatorio (RI)         = " << std::fixed << std::setprecision(4) << res.random_index_ri << "\n";
-    oss << "Razao de Consistencia (CR)    = " << std::fixed << std::setprecision(4) << res.consistency_ratio_cr
+    oss << tr("rep.autovalor_maximo_lambda_max") << std::fixed << std::setprecision(4) << res.lambda_max << "\n";
+    oss << tr("rep.indice_de_consistencia_ci") << std::fixed << std::setprecision(4) << res.consistency_index_ci << "\n";
+    oss << tr("rep.indice_aleatorio_ri") << std::fixed << std::setprecision(4) << res.random_index_ri << "\n";
+    oss << tr("rep.razao_de_consistencia_cr") << std::fixed << std::setprecision(4) << res.consistency_ratio_cr
         << " (" << std::fixed << std::setprecision(2) << (res.consistency_ratio_cr * 100.0) << " %)\n\n";
 
     if (res.is_consistent) {
-        oss << "Julgamento: CONSISTENTE (CR <= 0.10). A matriz de comparacoes e valida e confiavel.\n";
+        oss << tr("rep.julgamento_consistente_cr_0_10_a_matriz");
     } else {
-        oss << "Julgamento: INCONSISTENTE (CR > 0.10). Recomenda-se revisar as comparacoes par a par.\n";
+        oss << tr("rep.julgamento_inconsistente_cr_0_10");
     }
     oss << "-----------------------------------------------------------------------------------------\n";
 

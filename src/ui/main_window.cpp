@@ -2578,7 +2578,7 @@ void MainWindow::update_data_summary() {
 // Shown in the editor whenever a dataset is loaded: header row + tab-separated cells
 std::string MainWindow::dataset_to_text(const data::rio::RioDataset& ds) {
     std::ostringstream oss;
-    oss << tr("ui.base") << ds.info.file << " | " << ds.info.format_name << " (" << ds.rows << " x " << ds.cols << ")\r\n";
+    oss << tr("ui.base") << ds.info.file << " | " << tr(ds.info.format_name.c_str()) << " (" << ds.rows << " x " << ds.cols << ")\r\n";
     for (int c = 0; c < ds.cols; ++c) {
         std::string name = c < (int)ds.col_names.size() ? ds.col_names[c] : ("Col " + std::to_string(c + 1));
         if (name.empty()) name = "Col " + std::to_string(c + 1);
@@ -2608,7 +2608,7 @@ static data::rio::RioDataset editor_dataset(const InputTable& t) {
     ds.info.file = tr("ui.dados_do_editor_txt");
     ds.info.input = ".txt";
     ds.info.format = "txt";
-    ds.info.format_name = tr("ui.tabela_do_editor");
+    ds.info.format_name = "ui.tabela_do_editor";
     ds.rows = t.rows();
     ds.cols = t.cols();
     ds.col_names = t.m.col_names;
@@ -2640,7 +2640,7 @@ void MainWindow::load_dataset_into_dashboard(const data::rio::RioDataset& ds) {
     std::string report = data::rio::Rio::generate_dashboard_report(ds);
     append_report(report, true);
 
-    std::wstring msg = string_utils::utf8_to_wide(ds.info.format_name) + trw("ui.lido") +
+    std::wstring msg = string_utils::utf8_to_wide(tr(ds.info.format_name.c_str())) + trw("ui.lido") +
                        std::to_wstring(ds.rows) + trw("ui.linhas_x") + std::to_wstring(ds.cols) +
                        trw("ui.colunas_escolha_a_analise_no_menu_a");
     set_status(msg);
@@ -2655,7 +2655,7 @@ void MainWindow::update_rio_status_ui() {
         if (last_slash != std::string::npos) fname = fname.substr(last_slash + 1);
 
         std::string status_str = tr("ui.arquivo") + fname + " [" + active_rio_dataset.info.input + "] | " +
-                                 active_rio_dataset.info.format_name + " | " +
+                                 tr(active_rio_dataset.info.format_name.c_str()) + " | " +
                                  std::to_string(active_rio_dataset.rows) + "L x " +
                                  std::to_string(active_rio_dataset.cols) + "C";
         SetWindowTextW(lbl_rio_status, string_utils::utf8_to_wide(status_str).c_str());
@@ -2756,7 +2756,7 @@ void MainWindow::on_open_file() {
     load_dataset_into_dashboard(ds);
 
     // Build success confirmation message
-    std::wstring success_msg = trw("ui.banco_de_dados_importado_com_sucesso") + string_utils::utf8_to_wide(ds.name.empty() ? ds.info.file : ds.name) + trw("ui.registros_linhas") + std::to_wstring(ds.rows) + trw("ui.variaveis_colunas") + std::to_wstring(ds.cols) + trw("ui.formato") + string_utils::utf8_to_wide(ds.info.format_name) + trw("ui.funcao_rio") + string_utils::utf8_to_wide(ds.info.import_function) + trw("ui.data_hora") + string_utils::utf8_to_wide(ds.import_timestamp);
+    std::wstring success_msg = trw("ui.banco_de_dados_importado_com_sucesso") + string_utils::utf8_to_wide(ds.name.empty() ? ds.info.file : ds.name) + trw("ui.registros_linhas") + std::to_wstring(ds.rows) + trw("ui.variaveis_colunas") + std::to_wstring(ds.cols) + trw("ui.formato") + string_utils::utf8_to_wide(tr(ds.info.format_name.c_str())) + trw("ui.funcao_rio") + string_utils::utf8_to_wide(ds.info.import_function) + trw("ui.data_hora") + string_utils::utf8_to_wide(ds.import_timestamp);
 
     MessageBoxW(hwndMain, success_msg.c_str(), trw("ui.importacao_concluida_rio").c_str(), MB_ICONINFORMATION);
 }
@@ -2972,7 +2972,7 @@ void MainWindow::on_show_file_info() {
          << trw("ui.caminho_url") << string_utils::utf8_to_wide(info.file) << L"\r\n"
          << trw("ui.extensao_identificada") << string_utils::utf8_to_wide(info.input) << L"\r\n"
          << trw("ui.codigo_de_formato") << string_utils::utf8_to_wide(info.format) << L"\r\n"
-         << trw("ui.nome_do_formato") << string_utils::utf8_to_wide(info.format_name) << L"\r\n"
+         << trw("ui.nome_do_formato") << string_utils::utf8_to_wide(tr(info.format_name.c_str())) << L"\r\n"
          << trw("ui.tipo_de_suporte") << string_utils::utf8_to_wide(info.type_str) << L"\r\n"
          << trw("ui.funcao_de_leitura_rio") << string_utils::utf8_to_wide(info.import_function) << L"\r\n"
          << trw("ui.funcao_de_escrita_rio") << string_utils::utf8_to_wide(info.export_function) << L"\r\n";
@@ -2981,7 +2981,7 @@ void MainWindow::on_show_file_info() {
     }
     if (!active_rio_dataset.import_timestamp.empty() && active_rio_dataset.info.file == path) {
         woss << trw("ui.data_hora_da_importacao") << string_utils::utf8_to_wide(active_rio_dataset.import_timestamp) << L"\r\n"
-             << trw("ui.status_da_importacao") << string_utils::utf8_to_wide(active_rio_dataset.import_status) << L"\r\n"
+             << trw("ui.status_da_importacao") << string_utils::utf8_to_wide(tr(active_rio_dataset.import_status.c_str())) << L"\r\n"
              << trw("ui.dimensoes") << active_rio_dataset.rows << trw("ui.linhas_x_2") << active_rio_dataset.cols << trw("ui.colunas_3");
     }
 

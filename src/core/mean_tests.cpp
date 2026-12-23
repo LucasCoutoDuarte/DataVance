@@ -1,3 +1,4 @@
+#include "i18n.h"
 #include "mean_tests.h"
 #include "distributions.h"
 #include <algorithm>
@@ -96,7 +97,7 @@ void MeanTestEngine::assign_letters(std::vector<TreatmentMean>& ordered_means,
 MeanComparisonResult MeanTestEngine::run_tukey(const AnovaResult& anova_res, double alpha) {
     MeanComparisonResult res;
     res.test_type = MeanTestType::Tukey;
-    res.test_name = "Teste de Tukey";
+    res.test_name = tr("rep.teste_de_tukey");
     res.alpha = alpha;
 
     int k = (int)anova_res.treatment_means.size();
@@ -137,16 +138,16 @@ MeanComparisonResult MeanTestEngine::run_tukey(const AnovaResult& anova_res, dou
 
     assign_letters(res.ranked_means, diff_matrix, alpha < 0.03);
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                          TESTE DE TUKEY (" << (alpha * 100.0) << "% DE PROBABILIDADE)                         \n";
+    oss << tr("rep.teste_de_tukey_2") << (alpha * 100.0) << tr("rep.de_probabilidade");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "Diferenca Minima Significativa (DMS) = " << std::fixed << std::setprecision(4) << dms << "\n";
-    oss << "q critico = " << std::fixed << std::setprecision(4) << q_crit << " (GL Residuo = " << anova_res.df_error << ")\n\n";
-    oss << std::left << std::setw(6) << "Ordem"
-        << std::setw(28) << "Tratamento"
-        << std::right << std::setw(12) << "Media"
-        << std::setw(10) << "Classif." << "\n";
+    oss << tr("rep.diferenca_minima_significativa_dms") << std::fixed << std::setprecision(4) << dms << "\n";
+    oss << tr("rep.q_critico") << std::fixed << std::setprecision(4) << q_crit << tr("rep.gl_residuo") << anova_res.df_error << ")\n\n";
+    oss << std::left << std::setw(6) << tr("rep.ordem")
+        << std::setw(28) << tr("rep.tratamento_2")
+        << std::right << std::setw(12) << tr("rep.media")
+        << std::setw(10) << tr("rep.classif") << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
     for (int i = 0; i < k; ++i) {
         oss << std::left << std::setw(6) << (i + 1)
@@ -155,7 +156,7 @@ MeanComparisonResult MeanTestEngine::run_tukey(const AnovaResult& anova_res, dou
             << "   " << std::left << std::setw(6) << (alpha < 0.03 ? res.ranked_means[i].group_1 : res.ranked_means[i].group_5) << "\n";
     }
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "Medias seguidas pela mesma letra nao diferem estatisticamente entre si pelo teste de Tukey.\n";
+    oss << tr("rep.medias_seguidas_pela_mesma_letra_nao");
     res.formatted_output = oss.str();
 
     return res;
@@ -164,7 +165,7 @@ MeanComparisonResult MeanTestEngine::run_tukey(const AnovaResult& anova_res, dou
 MeanComparisonResult MeanTestEngine::run_duncan(const AnovaResult& anova_res, double alpha) {
     MeanComparisonResult res;
     res.test_type = MeanTestType::Duncan;
-    res.test_name = "Teste de Duncan";
+    res.test_name = tr("rep.teste_de_duncan");
     res.alpha = alpha;
 
     int k = (int)anova_res.treatment_means.size();
@@ -214,19 +215,19 @@ MeanComparisonResult MeanTestEngine::run_duncan(const AnovaResult& anova_res, do
 
     assign_letters(res.ranked_means, diff_matrix, alpha < 0.03);
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                          TESTE DE DUNCAN (" << (alpha * 100.0) << "% DE PROBABILIDADE)                        \n";
+    oss << tr("rep.teste_de_duncan_2") << (alpha * 100.0) << tr("rep.de_probabilidade_2");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "Valores de DMS por amplitude de medias:\n";
+    oss << tr("rep.valores_de_dms_por_amplitude_de_medias");
     for (int p = 2; p <= k; ++p) {
-        oss << "  p = " << p << " -> DMS = " << std::fixed << std::setprecision(4) << res.dms_vector[p] << "\n";
+        oss << "  p = " << p << tr("rep.dms") << std::fixed << std::setprecision(4) << res.dms_vector[p] << "\n";
     }
     oss << "\n";
-    oss << std::left << std::setw(6) << "Ordem"
-        << std::setw(28) << "Tratamento"
-        << std::right << std::setw(12) << "Media"
-        << std::setw(10) << "Classif." << "\n";
+    oss << std::left << std::setw(6) << tr("rep.ordem")
+        << std::setw(28) << tr("rep.tratamento_2")
+        << std::right << std::setw(12) << tr("rep.media")
+        << std::setw(10) << tr("rep.classif") << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
     for (int i = 0; i < k; ++i) {
         oss << std::left << std::setw(6) << (i + 1)
@@ -235,7 +236,7 @@ MeanComparisonResult MeanTestEngine::run_duncan(const AnovaResult& anova_res, do
             << "   " << std::left << std::setw(6) << (alpha < 0.03 ? res.ranked_means[i].group_1 : res.ranked_means[i].group_5) << "\n";
     }
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "Medias seguidas pela mesma letra nao diferem estatisticamente entre si pelo teste de Duncan.\n";
+    oss << tr("rep.medias_seguidas_pela_mesma_letra_nao_2");
     res.formatted_output = oss.str();
 
     return res;
@@ -309,7 +310,7 @@ static void partition_scott_knott(std::vector<TreatmentMean>& cluster,
 MeanComparisonResult MeanTestEngine::run_scott_knott(const AnovaResult& anova_res, double alpha) {
     MeanComparisonResult res;
     res.test_type = MeanTestType::ScottKnott;
-    res.test_name = "Teste de Scott-Knott";
+    res.test_name = tr("rep.teste_de_scott_knott");
     res.alpha = alpha;
 
     int k = (int)anova_res.treatment_means.size();
@@ -348,15 +349,15 @@ MeanComparisonResult MeanTestEngine::run_scott_knott(const AnovaResult& anova_re
         }
     }
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                       TESTE DE SCOTT-KNOTT (" << (alpha * 100.0) << "% DE PROBABILIDADE)                      \n";
+    oss << tr("rep.teste_de_scott_knott_2") << (alpha * 100.0) << tr("rep.de_probabilidade_3");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "Total de grupos homogeneos identificados = " << clusters.size() << "\n\n";
-    oss << std::left << std::setw(6) << "Ordem"
-        << std::setw(28) << "Tratamento"
-        << std::right << std::setw(12) << "Media"
-        << std::setw(10) << "Grupo" << "\n";
+    oss << tr("rep.total_de_grupos_homogeneos_identificados") << clusters.size() << "\n\n";
+    oss << std::left << std::setw(6) << tr("rep.ordem")
+        << std::setw(28) << tr("rep.tratamento_2")
+        << std::right << std::setw(12) << tr("rep.media")
+        << std::setw(10) << tr("rep.grupo") << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
     for (int i = 0; i < (int)res.ranked_means.size(); ++i) {
         oss << std::left << std::setw(6) << (i + 1)
@@ -365,8 +366,8 @@ MeanComparisonResult MeanTestEngine::run_scott_knott(const AnovaResult& anova_re
             << "   " << std::left << std::setw(6) << (alpha < 0.03 ? res.ranked_means[i].group_1 : res.ranked_means[i].group_5) << "\n";
     }
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "O teste de Scott-Knott agrupa as medias em conjuntos homogeneos disjuntos (sem sobreposicao).\n";
-    oss << "Medias pertencentes ao mesmo grupo (mesma letra) nao diferem entre si.\n";
+    oss << tr("rep.o_teste_de_scott_knott_agrupa_as_medias");
+    oss << tr("rep.medias_pertencentes_ao_mesmo_grupo_mesma");
     res.formatted_output = oss.str();
 
     return res;
@@ -375,7 +376,7 @@ MeanComparisonResult MeanTestEngine::run_scott_knott(const AnovaResult& anova_re
 MeanComparisonResult MeanTestEngine::run_dunnett(const AnovaResult& anova_res, double alpha, int control_idx) {
     MeanComparisonResult res;
     res.test_type = MeanTestType::Dunnett;
-    res.test_name = "Teste de Dunnett";
+    res.test_name = tr("rep.teste_de_dunnett");
     res.alpha = alpha;
 
     int k = (int)anova_res.treatment_means.size();
@@ -398,40 +399,40 @@ MeanComparisonResult MeanTestEngine::run_dunnett(const AnovaResult& anova_res, d
 
     for (auto& tm : res.ranked_means) {
         if (tm.id == anova_res.treatment_means[control_idx].id) {
-            tm.group_5 = "[Testemunha]";
-            tm.group_1 = "[Testemunha]";
+            tm.group_5 = tr("rep.testemunha");
+            tm.group_1 = tr("rep.testemunha");
         } else {
             double diff = tm.mean - control_mean;
             int ni = tm.n > 0 ? tm.n : 1;
             double pair_dms = d_crit * std::sqrt(anova_res.ms_error * (1.0 / ni + 1.0 / control_n));
             if (ni == control_n) pair_dms = dms;
             if (diff >= pair_dms) {
-                tm.group_5 = "+ (Superior)";
-                tm.group_1 = "+ (Superior)";
+                tm.group_5 = tr("rep.superior");
+                tm.group_1 = tr("rep.superior");
             } else if (-diff >= pair_dms) {
-                tm.group_5 = "- (Inferior)";
-                tm.group_1 = "- (Inferior)";
+                tm.group_5 = tr("rep.inferior");
+                tm.group_1 = tr("rep.inferior");
             } else {
-                tm.group_5 = "ns (Igual)";
-                tm.group_1 = "ns (Igual)";
+                tm.group_5 = tr("rep.ns_igual");
+                tm.group_1 = tr("rep.ns_igual");
             }
         }
     }
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                         TESTE DE DUNNETT (" << (alpha * 100.0) << "% DE PROBABILIDADE)                        \n";
+    oss << tr("rep.teste_de_dunnett_2") << (alpha * 100.0) << tr("rep.de_probabilidade_2");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "Tratamento Testemunha (Controle): " << control_name << " (Media = " << std::fixed << std::setprecision(4) << control_mean << ")\n";
-    oss << "Valor critico de Dunnett (bilateral, " << (k - 1) << " comparacoes, GL = " << anova_res.df_error
+    oss << tr("rep.tratamento_testemunha_controle") << control_name << tr("rep.media_2") << std::fixed << std::setprecision(4) << control_mean << ")\n";
+    oss << tr("rep.valor_critico_de_dunnett_bilateral") << (k - 1) << tr("rep.comparacoes_gl") << anova_res.df_error
         << ") = " << std::fixed << std::setprecision(4) << d_crit << "\n";
-    oss << "Diferenca Minima Significativa (DMS de Dunnett) = " << std::fixed << std::setprecision(4) << dms << "\n\n";
-    oss << std::left << std::setw(6) << "ID"
-        << std::setw(28) << "Tratamento"
-        << std::right << std::setw(12) << "Media"
-        << std::setw(12) << "Diferenca"
-        << std::setw(11) << "p ajust."
-        << "   " << std::left << "Comparacao" << "\n";
+    oss << tr("rep.diferenca_minima_significativa_dms_de") << std::fixed << std::setprecision(4) << dms << "\n\n";
+    oss << std::left << std::setw(6) << tr("rep.id")
+        << std::setw(28) << tr("rep.tratamento_2")
+        << std::right << std::setw(12) << tr("rep.media")
+        << std::setw(12) << tr("rep.diferenca")
+        << std::setw(11) << tr("rep.p_ajust")
+        << "   " << std::left << tr("rep.comparacao") << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
     for (const auto& tm : res.ranked_means) {
         double diff = tm.mean - control_mean;
@@ -454,10 +455,10 @@ MeanComparisonResult MeanTestEngine::run_dunnett(const AnovaResult& anova_res, d
     }
     oss << "-----------------------------------------------------------------------------------------\n";
     std::string a_txt = (alpha < 0.03) ? "0.01" : "0.05";
-    oss << "+ : Media significativamente SUPERIOR a testemunha (p < " << a_txt << ")\n";
-    oss << "- : Media significativamente INFERIOR a testemunha (p < " << a_txt << ")\n";
-    oss << "ns: Media NAO DIFERE estatisticamente da testemunha (p >= " << a_txt << ")\n";
-    oss << "p ajust. = p-valor ajustado pela distribuicao de Dunnett (multivariada t, rho = 0.5).\n";
+    oss << tr("rep.media_significativamente_superior_a") << a_txt << ")\n";
+    oss << tr("rep.media_significativamente_inferior_a") << a_txt << ")\n";
+    oss << tr("rep.ns_media_nao_difere_estatisticamente_da") << a_txt << ")\n";
+    oss << tr("rep.p_ajust_p_valor_ajustado_pela");
     res.formatted_output = oss.str();
 
     return res;
@@ -466,7 +467,7 @@ MeanComparisonResult MeanTestEngine::run_dunnett(const AnovaResult& anova_res, d
 MeanComparisonResult MeanTestEngine::run_snk(const AnovaResult& anova_res, double alpha) {
     MeanComparisonResult res;
     res.test_type = MeanTestType::SNK;
-    res.test_name = "Teste SNK (Student-Newman-Keuls)";
+    res.test_name = tr("rep.teste_snk_student_newman_keuls");
     res.alpha = alpha;
 
     int k = (int)anova_res.treatment_means.size();
@@ -516,19 +517,19 @@ MeanComparisonResult MeanTestEngine::run_snk(const AnovaResult& anova_res, doubl
 
     assign_letters(res.ranked_means, diff_matrix, alpha < 0.03);
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                          TESTE SNK (" << (alpha * 100.0) << "% DE PROBABILIDADE)                              \n";
+    oss << tr("rep.teste_snk") << (alpha * 100.0) << tr("rep.de_probabilidade_4");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "Valores de DMS (q x erro padrao) por amplitude:\n";
+    oss << tr("rep.valores_de_dms_q_x_erro_padrao_por");
     for (int p = 2; p <= k; ++p) {
-        oss << "  p = " << p << " -> DMS = " << std::fixed << std::setprecision(4) << res.dms_vector[p] << "\n";
+        oss << "  p = " << p << tr("rep.dms") << std::fixed << std::setprecision(4) << res.dms_vector[p] << "\n";
     }
     oss << "\n";
-    oss << std::left << std::setw(6) << "Ordem"
-        << std::setw(28) << "Tratamento"
-        << std::right << std::setw(12) << "Media"
-        << std::setw(10) << "Classif." << "\n";
+    oss << std::left << std::setw(6) << tr("rep.ordem")
+        << std::setw(28) << tr("rep.tratamento_2")
+        << std::right << std::setw(12) << tr("rep.media")
+        << std::setw(10) << tr("rep.classif") << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
     for (int i = 0; i < k; ++i) {
         oss << std::left << std::setw(6) << (i + 1)
@@ -537,7 +538,7 @@ MeanComparisonResult MeanTestEngine::run_snk(const AnovaResult& anova_res, doubl
             << "   " << std::left << std::setw(6) << (alpha < 0.03 ? res.ranked_means[i].group_1 : res.ranked_means[i].group_5) << "\n";
     }
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "Medias seguidas pela mesma letra nao diferem estatisticamente entre si pelo teste SNK.\n";
+    oss << tr("rep.medias_seguidas_pela_mesma_letra_nao_3");
     res.formatted_output = oss.str();
 
     return res;
@@ -546,7 +547,7 @@ MeanComparisonResult MeanTestEngine::run_snk(const AnovaResult& anova_res, doubl
 MeanComparisonResult MeanTestEngine::run_student_t(const AnovaResult& anova_res, double alpha) {
     MeanComparisonResult res;
     res.test_type = MeanTestType::StudentT;
-    res.test_name = "Teste t de Student (DMS - Fisher LSD)";
+    res.test_name = tr("rep.teste_t_de_student_dms_fisher_lsd");
     res.alpha = alpha;
 
     int k = (int)anova_res.treatment_means.size();
@@ -584,16 +585,16 @@ MeanComparisonResult MeanTestEngine::run_student_t(const AnovaResult& anova_res,
 
     assign_letters(res.ranked_means, diff_matrix, alpha < 0.03);
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                      TESTE t DE STUDENT (" << (alpha * 100.0) << "% DE PROBABILIDADE)                         \n";
+    oss << tr("rep.teste_t_de_student") << (alpha * 100.0) << tr("rep.de_probabilidade");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "Diferenca Minima Significativa (DMS t) = " << std::fixed << std::setprecision(4) << dms << "\n";
-    oss << "t critico = " << std::fixed << std::setprecision(4) << t_crit << " (GL Residuo = " << anova_res.df_error << ")\n\n";
-    oss << std::left << std::setw(6) << "Ordem"
-        << std::setw(28) << "Tratamento"
-        << std::right << std::setw(12) << "Media"
-        << std::setw(10) << "Classif." << "\n";
+    oss << tr("rep.diferenca_minima_significativa_dms_t") << std::fixed << std::setprecision(4) << dms << "\n";
+    oss << tr("rep.t_critico") << std::fixed << std::setprecision(4) << t_crit << tr("rep.gl_residuo") << anova_res.df_error << ")\n\n";
+    oss << std::left << std::setw(6) << tr("rep.ordem")
+        << std::setw(28) << tr("rep.tratamento_2")
+        << std::right << std::setw(12) << tr("rep.media")
+        << std::setw(10) << tr("rep.classif") << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
     for (int i = 0; i < k; ++i) {
         oss << std::left << std::setw(6) << (i + 1)
@@ -602,7 +603,7 @@ MeanComparisonResult MeanTestEngine::run_student_t(const AnovaResult& anova_res,
             << "   " << std::left << std::setw(6) << (alpha < 0.03 ? res.ranked_means[i].group_1 : res.ranked_means[i].group_5) << "\n";
     }
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "Medias seguidas pela mesma letra nao diferem estatisticamente entre si pelo teste t.\n";
+    oss << tr("rep.medias_seguidas_pela_mesma_letra_nao_4");
     res.formatted_output = oss.str();
 
     return res;
@@ -619,9 +620,9 @@ struct PairwiseSpec {
 };
 
 std::string rank_table(const std::vector<TreatmentMean>& ranked, bool upper) {
-    std::ostringstream oss;
-    oss << std::left << std::setw(6) << "Ordem" << std::setw(28) << "Tratamento" << std::right << std::setw(12) << "Media"
-        << std::setw(10) << "Classif." << "\n";
+    i18n::Out oss;
+    oss << std::left << std::setw(6) << tr("rep.ordem") << std::setw(28) << tr("rep.tratamento_2") << std::right << std::setw(12) << tr("rep.media")
+        << std::setw(10) << tr("rep.classif") << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
     for (size_t i = 0; i < ranked.size(); ++i)
         oss << std::left << std::setw(6) << (i + 1) << std::setw(28) << ranked[i].label << std::right << std::setw(12) << std::fixed
@@ -650,7 +651,7 @@ std::string centered(const std::string& s) {
 
 MeanComparisonResult MeanTestEngine::run_bonferroni(const AnovaResult& a, double alpha) {
     MeanComparisonResult res;
-    res.test_type = MeanTestType::Bonferroni; res.test_name = "Teste de Bonferroni"; res.alpha = alpha;
+    res.test_type = MeanTestType::Bonferroni; res.test_name = tr("rep.teste_de_bonferroni"); res.alpha = alpha;
     int k = (int)a.treatment_means.size();
     if (k < 2 || a.df_error <= 0 || a.ms_error <= 0.0) return res;
     int m = k * (k - 1) / 2;
@@ -668,21 +669,21 @@ MeanComparisonResult MeanTestEngine::run_bonferroni(const AnovaResult& a, double
         }
     bool up = alpha < 0.03;
     assign_letters(res.ranked_means, d, up);
-    std::ostringstream o;
-    o << std::string(89, '-') << "\n" << centered("TESTE DE BONFERRONI (" + std::to_string((int)std::round(alpha * 100)) + "% DE PROBABILIDADE)") << "\n"
+    i18n::Out o;
+    o << std::string(89, '-') << "\n" << centered(tr("rep.teste_de_bonferroni_2") + std::to_string((int)std::round(alpha * 100)) + tr("rep.de_probabilidade_5")) << "\n"
       << std::string(89, '-') << "\n" << std::fixed << std::setprecision(4)
-      << "Comparacoes entre pares: " << m << " (alpha de cada comparacao = " << std::setprecision(6) << alpha / m << ")\n" << std::setprecision(4)
-      << "Diferenca Minima Significativa (DMS) = " << res.dms_value << "\n"
-      << "t critico = " << t_crit << " (GL Residuo = " << a.df_error << ")\n\n"
+      << tr("rep.comparacoes_entre_pares") << m << tr("rep.alpha_de_cada_comparacao") << std::setprecision(6) << alpha / m << ")\n" << std::setprecision(4)
+      << tr("rep.diferenca_minima_significativa_dms") << res.dms_value << "\n"
+      << tr("rep.t_critico") << t_crit << tr("rep.gl_residuo") << a.df_error << ")\n\n"
       << rank_table(res.ranked_means, up)
-      << "Medias seguidas pela mesma letra nao diferem estatisticamente entre si pelo teste de Bonferroni.\n";
+      << tr("rep.medias_seguidas_pela_mesma_letra_nao_5");
     res.formatted_output = o.str();
     return res;
 }
 
 MeanComparisonResult MeanTestEngine::run_scheffe(const AnovaResult& a, double alpha) {
     MeanComparisonResult res;
-    res.test_type = MeanTestType::Scheffe; res.test_name = "Teste de Scheffe"; res.alpha = alpha;
+    res.test_type = MeanTestType::Scheffe; res.test_name = tr("rep.teste_de_scheffe"); res.alpha = alpha;
     int k = (int)a.treatment_means.size();
     if (k < 2 || a.df_error <= 0 || a.ms_error <= 0.0) return res;
     double f_crit = f_inv_cdf(1.0 - alpha, k - 1, a.df_error);
@@ -700,34 +701,33 @@ MeanComparisonResult MeanTestEngine::run_scheffe(const AnovaResult& a, double al
         }
     bool up = alpha < 0.03;
     assign_letters(res.ranked_means, d, up);
-    std::ostringstream o;
-    o << std::string(89, '-') << "\n" << centered("TESTE DE SCHEFFE (" + std::to_string((int)std::round(alpha * 100)) + "% DE PROBABILIDADE)") << "\n"
+    i18n::Out o;
+    o << std::string(89, '-') << "\n" << centered(tr("rep.teste_de_scheffe_2") + std::to_string((int)std::round(alpha * 100)) + tr("rep.de_probabilidade_5")) << "\n"
       << std::string(89, '-') << "\n" << std::fixed << std::setprecision(4)
-      << "Diferenca Minima Significativa (DMS) = " << res.dms_value << "\n"
-      << "F critico = " << f_crit << " (GL " << k - 1 << " e " << a.df_error << ");  S = raiz((t-1) F) = " << s_crit << "\n\n"
+      << tr("rep.diferenca_minima_significativa_dms") << res.dms_value << "\n"
+      << tr("rep.f_critico") << f_crit << tr("rep.gl_4") << k - 1 << tr("rep.e") << a.df_error << tr("rep.s_raiz_t_1_f") << s_crit << "\n\n"
       << rank_table(res.ranked_means, up)
-      << "Medias seguidas pela mesma letra nao diferem estatisticamente entre si pelo teste de Scheffe.\n"
-      << "O Scheffe protege qualquer contraste, por isso e o mais conservador para comparar pares.\n";
+      << tr("rep.medias_seguidas_pela_mesma_letra_nao_6")
+      << tr("rep.o_scheffe_protege_qualquer_contraste_por");
     res.formatted_output = o.str();
     return res;
 }
 
 MeanComparisonResult MeanTestEngine::run_games_howell(const AnovaResult& a, double alpha) {
     MeanComparisonResult res;
-    res.test_type = MeanTestType::GamesHowell; res.test_name = "Teste de Games-Howell"; res.alpha = alpha;
+    res.test_type = MeanTestType::GamesHowell; res.test_name = tr("rep.teste_de_games_howell"); res.alpha = alpha;
     int k = (int)a.treatment_means.size();
     if (k < 2) return res;
     for (const auto& m : a.treatment_means)
         if (m.n < 2 || !(m.std_dev > 0.0)) {
-            res.formatted_output = "Games-Howell: cada tratamento precisa de pelo menos 2 repeticoes e variancia maior que zero.\n"
-                                   "Ele usa a variancia de cada tratamento; serve para o DIC (sem blocos).\n";
+            res.formatted_output = tr("rep.games_howell_cada_tratamento_precisa_de");
             return res;
         }
     res.ranked_means = ranked_copy(a);
     std::vector<std::vector<bool>> d(k, std::vector<bool>(k, false));
-    std::ostringstream pairs;
-    pairs << std::left << std::setw(30) << "Comparacao" << std::right << std::setw(12) << "Diferenca" << std::setw(10) << "GL"
-          << std::setw(10) << "q" << std::setw(11) << "p-valor" << "\n" << std::string(89, '-') << "\n";
+    i18n::Out pairs;
+    pairs << std::left << std::setw(30) << tr("rep.comparacao") << std::right << std::setw(12) << tr("rep.diferenca") << std::setw(10) << tr("rep.gl_2")
+          << std::setw(10) << "q" << std::setw(11) << tr("rep.p_valor") << "\n" << std::string(89, '-') << "\n";
     for (int i = 0; i < k; ++i)
         for (int j = i + 1; j < k; ++j) {
             const auto& x = res.ranked_means[i]; const auto& y = res.ranked_means[j];
@@ -739,20 +739,20 @@ MeanComparisonResult MeanTestEngine::run_games_howell(const AnovaResult& a, doub
             d[i][j] = d[j][i] = p < alpha;
             std::ostringstream pv;
             if (p < 0.0001) pv << "<0.0001"; else pv << std::fixed << std::setprecision(4) << p;
-            pairs << std::left << std::setw(30) << (x.label + " - " + y.label).substr(0, 29) << std::right << std::fixed << std::setprecision(4)
+            pairs << std::left << std::setw(30) << i18n::clip(x.label + " - " + y.label, 29) << std::right << std::fixed << std::setprecision(4)
                   << std::setw(12) << diff << std::setw(10) << std::setprecision(2) << df << std::setw(10) << std::setprecision(4) << q
                   << std::setw(11) << pv.str() << "\n";
         }
     pairs << std::string(89, '-') << "\n";
     bool up = alpha < 0.03;
     assign_letters(res.ranked_means, d, up);
-    std::ostringstream o;
-    o << std::string(89, '-') << "\n" << centered("TESTE DE GAMES-HOWELL (" + std::to_string((int)std::round(alpha * 100)) + "% DE PROBABILIDADE)") << "\n"
+    i18n::Out o;
+    o << std::string(89, '-') << "\n" << centered(tr("rep.teste_de_games_howell_2") + std::to_string((int)std::round(alpha * 100)) + tr("rep.de_probabilidade_5")) << "\n"
       << std::string(89, '-') << "\n"
-      << "Nao supoe variancias iguais: cada par usa as variancias dos dois tratamentos e GL de Welch.\n"
-      << "Indicado quando o teste de homogeneidade (Levene/Bartlett) rejeita a igualdade das variancias, no DIC.\n\n"
+      << tr("rep.nao_supoe_variancias_iguais_cada_par_usa")
+      << tr("rep.indicado_quando_o_teste_de_homogeneidade")
       << pairs.str() << "\n" << rank_table(res.ranked_means, up)
-      << "Medias seguidas pela mesma letra nao diferem estatisticamente entre si pelo teste de Games-Howell.\n";
+      << tr("rep.medias_seguidas_pela_mesma_letra_nao_7");
     res.formatted_output = o.str();
     return res;
 }
@@ -797,7 +797,7 @@ double MeanTestEngine::waller_critical_t(double K, double q, double f, double Fc
 
 MeanComparisonResult MeanTestEngine::run_waller_duncan(const AnovaResult& a, double alpha) {
     MeanComparisonResult res;
-    res.test_type = MeanTestType::WallerDuncan; res.test_name = "Teste de Waller-Duncan"; res.alpha = alpha;
+    res.test_type = MeanTestType::WallerDuncan; res.test_name = tr("rep.teste_de_waller_duncan"); res.alpha = alpha;
     int k = (int)a.treatment_means.size();
     if (k < 2 || a.df_error <= 0 || a.ms_error <= 0.0) return res;
     double K = alpha < 0.03 ? 500.0 : 100.0;
@@ -818,14 +818,14 @@ MeanComparisonResult MeanTestEngine::run_waller_duncan(const AnovaResult& a, dou
         }
     bool up = alpha < 0.03;
     assign_letters(res.ranked_means, d, up);
-    std::ostringstream o;
-    o << std::string(89, '-') << "\n" << centered("TESTE DE WALLER-DUNCAN (RAZAO K = " + std::to_string((int)K) + ")") << "\n"
+    i18n::Out o;
+    o << std::string(89, '-') << "\n" << centered(tr("rep.teste_de_waller_duncan_razao_k") + std::to_string((int)K) + ")") << "\n"
       << std::string(89, '-') << "\n" << std::fixed << std::setprecision(4)
-      << "Teste bayesiano: a razao K = " << (int)K << " corresponde a cerca de " << (alpha < 0.03 ? "1" : "5") << "% de probabilidade.\n"
-      << "F de tratamentos = " << Fc << " (GL " << k - 1 << " e " << a.df_error << "); com F alto o teste fica mais liberal, com F baixo mais rigoroso.\n"
-      << "t de Waller = " << t_crit << ";  Diferenca Minima Significativa (DMS) = " << res.dms_value << "\n\n"
+      << tr("rep.teste_bayesiano_a_razao_k") << (int)K << tr("rep.corresponde_a_cerca_de") << (alpha < 0.03 ? "1" : "5") << tr("rep.de_probabilidade_6")
+      << tr("rep.f_de_tratamentos") << Fc << tr("rep.gl_4") << k - 1 << tr("rep.e") << a.df_error << tr("rep.com_f_alto_o_teste_fica_mais_liberal_com")
+      << tr("rep.t_de_waller") << t_crit << tr("rep.diferenca_minima_significativa_dms_2") << res.dms_value << "\n\n"
       << rank_table(res.ranked_means, up)
-      << "Medias seguidas pela mesma letra nao diferem estatisticamente entre si pelo teste de Waller-Duncan.\n";
+      << tr("rep.medias_seguidas_pela_mesma_letra_nao_8");
     res.formatted_output = o.str();
     return res;
 }

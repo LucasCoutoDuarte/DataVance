@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../core/i18n.h"
 #include <windows.h>
 #include <gdiplus.h>
 #include <string>
@@ -85,8 +86,8 @@ struct BarChartOptions {
     int palette = 0;           // 0 azul, 1 escala de cinza, 2 branco com contorno preto
     bool show_letters = true;
     bool show_values = false;
-    std::string title = "M\xC3\xA9" "dias dos tratamentos";
-    std::string y_label = "M\xC3\xA9" "dia";
+    std::string title = tr("cht.medias_dos_tratamentos");
+    std::string y_label = tr("cht.media");
     int df_error = 0;          // GL do residuo, para o IC 95%
     bool adjusted = false;     // medias ajustadas (ANCOVA): cada media tem o proprio erro padrao
 };

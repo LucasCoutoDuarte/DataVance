@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../core/i18n.h"
 #include <vector>
 #include <string>
 
@@ -26,8 +27,8 @@ public:
         return {
             {
                 "DEMODIC",
-                "DEMO DIC (Inteiramente Casualizado)",
-                "Exemplo oficial do DataVance: 4 tratamentos com 5 repeticoes (20 observacoes).",
+                tr("rep.demo_dic_inteiramente_casualizado"),
+                tr("rep.exemplo_oficial_do_datavance_4"),
                 "DIC",
                 {
                     35.0, 19.0, 31.0, 15.0, 30.0, // Trat 1
@@ -39,8 +40,8 @@ public:
             },
             {
                 "DEMODBC",
-                "DEMO DBC (Blocos ao Acaso)",
-                "Exemplo oficial do DataVance: 8 tratamentos em 4 blocos casualizados (32 observacoes).",
+                tr("rep.demo_dbc_blocos_ao_acaso"),
+                tr("rep.exemplo_oficial_do_datavance_8"),
                 "DBC",
                 {
                     9.2, 13.4, 11.0, 9.2,   // T1
@@ -56,8 +57,8 @@ public:
             },
             {
                 "DEMOQUA",
-                "DEMO DQL (Quadrado Latino)",
-                "Exemplo oficial do DataVance: Quadrado Latino 5x5 (5 tratamentos, 5 linhas, 5 colunas).",
+                tr("rep.demo_dql_quadrado_latino"),
+                tr("rep.exemplo_oficial_do_datavance_quadrado"),
                 "DQL",
                 {
                     432.0, 518.0, 458.0, 583.0, 331.0,
@@ -70,8 +71,8 @@ public:
             },
             {
                 "DEMOFAT",
-                "DEMO Fatorial 3 x 4 (DIC, 6 repeticoes)",
-                "Exemplo do DataVance: fatorial com 3 niveis de A, 4 niveis de B e 6 repeticoes (72 observacoes).",
+                tr("rep.demo_fatorial_3_x_4_dic_6_repeticoes"),
+                tr("rep.exemplo_do_datavance_fatorial_com_3"),
                 "FATORIAL",
                 {
                     44.0, 40.0, 33.0, 35.0, 56.0, 60.0, 20.0, 22.0, 17.0, 18.0, 10.0, 12.0,
@@ -85,8 +86,8 @@ public:
             },
             {
                 "DEMOPAR",
-                "DEMO Parcelas Subdivididas (Split-Plot)",
-                "Exemplo oficial do DataVance: Experimento em parcelas subdivididas (4 parcelas x 4 subparcelas x 4 blocos).",
+                tr("rep.demo_parcelas_subdivididas_split_plot"),
+                tr("rep.exemplo_oficial_do_datavance_experimento"),
                 "PARCELAS",
                 {
                     86.8, 76.8, 88.6, 81.6, 90.2, 94.0, 86.4, 82.2, 44.0, 56.6, 52.4, 52.2,

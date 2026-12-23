@@ -6,6 +6,7 @@
 // paragraphs; lines aligned with several spaces stay in a monospaced font. A PNG figure can be appended.
 // The package is a plain ZIP (stored, no compression) written here, so no external library is needed.
 
+#include "../core/i18n.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -119,12 +120,15 @@ inline bool is_numeric_cell(const std::string& s) {
 
 // Splits an aligned block into columns. Gutters are positions that are blank in every row (at least two wide);
 // header words go to the column under which they sit.
-inline void split_table(const std::string& header_line, const std::vector<std::string>& lines, Block& b) {
+inline void split_table(const std::string& header_utf8, const std::vector<std::string>& lines_utf8, Block& b) {
+    const std::wstring header_line = i18n::widen(header_utf8);      // positions are characters, not bytes
+    std::vector<std::wstring> lines;
+    for (const auto& l : lines_utf8) lines.push_back(i18n::widen(l));
     size_t width = 0;
     for (const auto& l : lines) width = std::max(width, l.size());
     std::vector<bool> blank(width, true);
     for (const auto& l : lines)
-        for (size_t p = 0; p < l.size(); ++p) if (l[p] != ' ') blank[p] = false;
+        for (size_t p = 0; p < l.size(); ++p) if (l[p] != L' ') blank[p] = false;
     std::vector<std::pair<size_t, size_t>> spans;      // [start, end)
     size_t p = 0;
     while (p < width) {
@@ -150,7 +154,7 @@ inline void split_table(const std::string& header_line, const std::vector<std::s
     for (const auto& l : lines) {
         std::vector<std::string> row(nc);
         for (size_t k = 0; k < nc; ++k)
-            if (spans[k].first < l.size()) row[k] = trim(l.substr(spans[k].first, spans[k].second - spans[k].first));
+            if (spans[k].first < l.size()) row[k] = trim(i18n::narrow(l.substr(spans[k].first, spans[k].second - spans[k].first)));
         b.rows.push_back(row);
     }
     b.widths.assign(nc, 0);
@@ -170,10 +174,10 @@ inline void split_table(const std::string& header_line, const std::vector<std::s
         // Text columns: the word belongs where it starts; numeric columns are right aligned, so where it ends
         size_t k_end = column_of((double)(i - 1));
         size_t k = b.right[k_end] ? k_end : column_of((double)s);
-        b.header[k] += (b.header[k].empty() ? "" : " ") + header_line.substr(s, i - s);
+        b.header[k] += (b.header[k].empty() ? "" : " ") + i18n::narrow(header_line.substr(s, i - s));
     }
     for (size_t k = 0; k < nc; ++k)
-        b.widths[k] = (int)std::max(b.header[k].size(), spans[k].second - spans[k].first);
+        b.widths[k] = (int)std::max(i18n::text_width(b.header[k]), spans[k].second - spans[k].first);
 }
 
 inline std::vector<Block> parse_report(const std::string& text) {
@@ -236,7 +240,7 @@ inline std::vector<Block> parse_report(const std::string& text) {
             ++gaps;
             while (q < line.size() && line[q] == ' ') ++q;
         }
-        if (gaps >= 1 && line.size() <= 90) b.mono = true;
+        if (gaps >= 1 && i18n::text_width(line) <= 90) b.mono = true;
         else if (gaps >= 1) {
             std::string c = line.substr(0, first);
             for (size_t q = first; q < line.size(); ++q) {
@@ -278,7 +282,7 @@ inline std::string comma_decimal(const std::string& s) {
 }
 
 struct Options {
-    bool comma = true;                 // decimal comma, as in Brazilian journals
+    bool comma = i18n::decimal_comma(); // decimal comma in Portuguese and Spanish, point in English
     std::string png;                   // optional figure (PNG bytes)
     int png_w = 1600, png_h = 1000;
     std::string figure_caption;
@@ -366,7 +370,7 @@ inline std::string document_xml(const std::vector<Block>& blocks, const Options&
           << "<pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"" << cx << "\" cy=\"" << cy << "\"/></a:xfrm>"
           << "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>";
         if (!opt.figure_caption.empty())
-            o << "<w:p><w:pPr><w:jc w:val=\"center\"/></w:pPr>" << run("Figura 1. ", true, false, 20, false)
+            o << "<w:p><w:pPr><w:jc w:val=\"center\"/></w:pPr>" << run(tr("dat.figura_1"), true, false, 20, false)
               << run(num(opt.figure_caption), false, false, 20, false) << "</w:p>";
     }
     o << "<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/>"
@@ -403,7 +407,7 @@ inline std::string build_docx(const std::string& report_text, const Options& opt
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
         "<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">"
         "<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii=\"Calibri\" w:hAnsi=\"Calibri\" w:cs=\"Calibri\" w:eastAsia=\"Calibri\"/>"
-        "<w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/><w:lang w:val=\"pt-BR\"/></w:rPr></w:rPrDefault>"
+        "<w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/><w:lang w:val=\"" + std::string(i18n::get_language() == i18n::Language::EN ? "en-US" : i18n::get_language() == i18n::Language::ES ? "es-ES" : "pt-BR") + "\"/></w:rPr></w:rPrDefault>"
         "<w:pPrDefault><w:pPr><w:spacing w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/></w:pPr></w:pPrDefault></w:docDefaults>"
         "<w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/><w:qFormat/></w:style>"
         "<w:style w:type=\"table\" w:default=\"1\" w:styleId=\"TableNormal\"><w:name w:val=\"Normal Table\"/><w:tblPr><w:tblInd w:w=\"0\" w:type=\"dxa\"/>"

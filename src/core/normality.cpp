@@ -1,3 +1,4 @@
+#include "i18n.h"
 #include "normality.h"
 #include "distributions.h"
 #include <algorithm>
@@ -14,12 +15,12 @@ using namespace math;
 // Shapiro-Wilk test implementation based on Royston (1982, 1995) Algorithm AS 181
 NormalityResult NormalityEngine::run_shapiro_wilk(const std::vector<double>& input_data) {
     NormalityResult res;
-    res.test_name = "Teste de Shapiro-Wilk (W)";
+    res.test_name = tr("rep.teste_de_shapiro_wilk_w");
     res.stat_name = "W";
 
     int n = (int)input_data.size();
     if (n < 3 || n > 2000) {
-        res.formatted_report = "Tamanho de amostra inadequado para Shapiro-Wilk (requer entre 3 e 2000 dados).\n";
+        res.formatted_report = tr("rep.tamanho_de_amostra_inadequado_para");
         return res;
     }
 
@@ -36,9 +37,9 @@ NormalityResult NormalityEngine::run_shapiro_wilk(const std::vector<double>& inp
     if (ss_total <= 1e-15) {
         res.statistic = 1.0;
         res.p_value = 1.0;
-        res.conclusion = "Dados constantes (sem variacao).";
+        res.conclusion = tr("rep.dados_constantes_sem_variacao");
         res.ok = false;
-        res.formatted_report = "Teste de Shapiro-Wilk nao aplicavel: todos os valores sao iguais (variancia nula).\n";
+        res.formatted_report = tr("rep.teste_de_shapiro_wilk_nao_aplicavel_todos");
         return res;
     }
 
@@ -105,9 +106,9 @@ NormalityResult NormalityEngine::run_shapiro_wilk(const std::vector<double>& inp
     if (range < 1e-19) {
         res.statistic = 1.0;
         res.p_value = 1.0;
-        res.conclusion = "Dados constantes (sem variacao).";
+        res.conclusion = tr("rep.dados_constantes_sem_variacao");
         res.ok = false;
-        res.formatted_report = "Teste de Shapiro-Wilk nao aplicavel: todos os valores sao iguais (variancia nula).\n";
+        res.formatted_report = tr("rep.teste_de_shapiro_wilk_nao_aplicavel_todos");
         return res;
     }
 
@@ -184,23 +185,23 @@ NormalityResult NormalityEngine::run_shapiro_wilk(const std::vector<double>& inp
     if (res.p_value < 0.0) res.p_value = 0.0;
 
     if (res.p_value >= 0.05) {
-        res.conclusion = "Nao se rejeita a normalidade (p >= 0.05): nao ha evidencia de desvio da distribuicao Normal.";
+        res.conclusion = tr("rep.nao_se_rejeita_a_normalidade_p_0_05_nao");
     } else {
-        res.conclusion = "Rejeita-se a normalidade (p < 0.05): os dados desviam da distribuicao Normal.";
+        res.conclusion = tr("rep.rejeita_se_a_normalidade_p_0_05_os_dados");
     }
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "=========================================================================================\n";
-    oss << "                             TESTE DE NORMALIDADE DE SHAPIRO-WILK                        \n";
+    oss << tr("rep.teste_de_normalidade_de_shapiro_wilk");
     oss << "=========================================================================================\n\n";
-    oss << "Numero de observacoes (n) = " << n << "\n";
-    oss << "Estatistica W = " << std::fixed << std::setprecision(5) << w << "\n";
-    oss << "Estatistica Z = " << std::fixed << std::setprecision(4) << z << "\n";
-    oss << "p-valor = " << std::fixed << std::setprecision(5) << res.p_value
+    oss << tr("rep.numero_de_observacoes_n") << n << "\n";
+    oss << tr("rep.estatistica_w") << std::fixed << std::setprecision(5) << w << "\n";
+    oss << tr("rep.estatistica_z") << std::fixed << std::setprecision(4) << z << "\n";
+    oss << tr("rep.p_valor_2") << std::fixed << std::setprecision(5) << res.p_value
         << " (" << significance_code(res.p_value) << ")\n\n";
-    oss << "Conclusao ao nivel de 5% de probabilidade:\n";
+    oss << tr("rep.conclusao_ao_nivel_de_5_de_probabilidade");
     oss << "  " << res.conclusion << "\n";
-    oss << "Obs.: na ANOVA, a normalidade deve ser avaliada nos RESIDUOS do modelo, nao nos dados brutos.\n";
+    oss << tr("rep.obs_na_anova_a_normalidade_deve_ser");
     res.formatted_report = oss.str();
 
     return res;
@@ -208,12 +209,12 @@ NormalityResult NormalityEngine::run_shapiro_wilk(const std::vector<double>& inp
 
 NormalityResult NormalityEngine::run_kolmogorov_smirnov(const std::vector<double>& input_data) {
     NormalityResult res;
-    res.test_name = "Teste de Kolmogorov-Smirnov";
+    res.test_name = tr("rep.teste_de_kolmogorov_smirnov");
     res.stat_name = "D";
 
     int n = (int)input_data.size();
     if (n < 4) {
-        res.formatted_report = "Tamanho amostral insuficiente para teste KS.\n";
+        res.formatted_report = tr("rep.tamanho_amostral_insuficiente_para_teste");
         return res;
     }
 
@@ -229,9 +230,9 @@ NormalityResult NormalityEngine::run_kolmogorov_smirnov(const std::vector<double
     if (sd <= 1e-12) {
         res.statistic = 0.0;
         res.p_value = 1.0;
-        res.conclusion = "Dados constantes.";
+        res.conclusion = tr("rep.dados_constantes");
         res.ok = false;
-        res.formatted_report = "Teste de Kolmogorov-Smirnov (Lilliefors) nao aplicavel: todos os valores sao iguais.\n";
+        res.formatted_report = tr("rep.teste_de_kolmogorov_smirnov_lilliefors");
         return res;
     }
 
@@ -265,22 +266,22 @@ NormalityResult NormalityEngine::run_kolmogorov_smirnov(const std::vector<double
     double d_crit_5 = 0.886 / std::sqrt((double)n); // asymptotic Lilliefors critical value (5%)
 
     if (res.p_value >= 0.05) {
-        res.conclusion = "Nao se rejeita a normalidade (p >= 0.05): nao ha evidencia de desvio da distribuicao Normal.";
+        res.conclusion = tr("rep.nao_se_rejeita_a_normalidade_p_0_05_nao");
     } else {
-        res.conclusion = "Rejeita-se a normalidade (p < 0.05): os dados desviam da distribuicao Normal.";
+        res.conclusion = tr("rep.rejeita_se_a_normalidade_p_0_05_os_dados");
     }
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "=========================================================================================\n";
-    oss << "            TESTE DE NORMALIDADE DE KOLMOGOROV-SMIRNOV (CORRECAO DE LILLIEFORS)          \n";
+    oss << tr("rep.teste_de_normalidade_de_kolmogorov");
     oss << "=========================================================================================\n\n";
-    oss << "Numero de observacoes (n) = " << n << "\n";
-    oss << "Media Amostral = " << std::fixed << std::setprecision(4) << mean << "\n";
-    oss << "Desvio Padrao = " << std::fixed << std::setprecision(4) << sd << "\n";
-    oss << "Estatistica D (Dmax) = " << std::fixed << std::setprecision(5) << max_d << "\n";
-    oss << "Valor Critico D aproximado (alpha = 0.05) = " << std::fixed << std::setprecision(5) << d_crit_5 << "\n";
-    oss << "p-valor (Lilliefors, Dallal-Wilkinson) = " << std::fixed << std::setprecision(5) << res.p_value << "\n\n";
-    oss << "Conclusao ao nivel de 5% de probabilidade:\n";
+    oss << tr("rep.numero_de_observacoes_n") << n << "\n";
+    oss << tr("rep.media_amostral") << std::fixed << std::setprecision(4) << mean << "\n";
+    oss << tr("rep.desvio_padrao") << std::fixed << std::setprecision(4) << sd << "\n";
+    oss << tr("rep.estatistica_d_dmax") << std::fixed << std::setprecision(5) << max_d << "\n";
+    oss << tr("rep.valor_critico_d_aproximado_alpha_0_05") << std::fixed << std::setprecision(5) << d_crit_5 << "\n";
+    oss << tr("rep.p_valor_lilliefors_dallal_wilkinson") << std::fixed << std::setprecision(5) << res.p_value << "\n\n";
+    oss << tr("rep.conclusao_ao_nivel_de_5_de_probabilidade");
     oss << "  " << res.conclusion << "\n";
     res.formatted_report = oss.str();
 

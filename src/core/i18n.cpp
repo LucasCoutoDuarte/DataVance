@@ -123,6 +123,14 @@ std::string narrow(const std::wstring& w) {
     return s;
 }
 
+std::string clip(const std::string& s, size_t max_chars, const char* tail) {
+    if (text_width(s) <= max_chars) return s;
+    size_t keep = max_chars - std::min(max_chars, text_width(tail)), p = 0;
+    for (size_t n = 0; p < s.size(); ++p)
+        if (((unsigned char)s[p] & 0xC0) != 0x80 && n++ == keep) break;
+    return s.substr(0, p) + tail;
+}
+
 size_t text_width(std::string_view s) {
     size_t n = 0;
     for (unsigned char c : s) if ((c & 0xC0) != 0x80) ++n;

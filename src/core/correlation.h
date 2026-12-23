@@ -4,6 +4,7 @@
 // Hmisc::rcorr and psych::corr.test), 95% confidence interval (Fisher z, as cor.test) and adjustment of the
 // p-values for multiple tests (Holm, Bonferroni, Benjamini-Hochberg, as p.adjust).
 
+#include "i18n.h"
 #include "distributions.h"
 #include <algorithm>
 #include <cmath>
@@ -84,14 +85,14 @@ struct Result {
     std::string report;
 };
 
-inline std::string f3(double v) { std::ostringstream o; o << std::fixed << std::setprecision(3) << v; return o.str(); }
-inline std::string f4(double v) { std::ostringstream o; o << std::fixed << std::setprecision(4) << v; return o.str(); }
+inline std::string f3(double v) { i18n::Out o; o << std::fixed << std::setprecision(3) << v; return o.str(); }
+inline std::string f4(double v) { i18n::Out o; o << std::fixed << std::setprecision(4) << v; return o.str(); }
 inline std::string ps(double p) { return p < 0.0001 ? std::string("<0.0001") : f4(p); }
 inline std::string stars(double p) { return p < 0.01 ? "**" : (p < 0.05 ? "*" : ""); }
 
-inline const char* method_name(int m) { return m == Spearman ? "Spearman (postos)" : "Pearson"; }
-inline const char* adjust_name(int a) {
-    switch (a) { case Holm: return "Holm"; case Bonferroni: return "Bonferroni"; case BH: return "Benjamini-Hochberg (FDR)"; default: return "nenhum"; }
+inline std::string method_name(int m) { return m == Spearman ? tr("rep.spearman_postos") : "Pearson"; }
+inline std::string adjust_name(int a) {
+    switch (a) { case Holm: return "Holm"; case Bonferroni: return "Bonferroni"; case BH: return "Benjamini-Hochberg (FDR)"; default: return tr("rep.nenhum"); }
 }
 
 // cols[c][row]: one vector per variable (NaN = missing)
@@ -99,7 +100,7 @@ inline Result run(const std::vector<std::vector<double>>& cols, const std::vecto
     Result R;
     R.method = method; R.adjust = adjust; R.names = names;
     int k = (int)cols.size();
-    if (k < 2) { R.error = "A matriz de correlacao precisa de pelo menos 2 variaveis numericas (uma por coluna)."; return R; }
+    if (k < 2) { R.error = tr("rep.a_matriz_de_correlacao_precisa_de_pelo"); return R; }
     R.r.assign(k, std::vector<double>(k, 1.0));
     R.p.assign(k, std::vector<double>(k, 0.0));
     R.p_adj = R.p;
@@ -143,25 +144,25 @@ inline Result run(const std::vector<std::vector<double>>& cols, const std::vecto
     R.ok = true;
 
     // ------------------------------------------------------------- report
-    std::ostringstream o;
+    i18n::Out o;
     std::string bar(89, '-');
-    o << bar << "\n" << std::string(22, ' ') << "MATRIZ DE CORRELACAO (" << method_name(method) << ")\n" << bar << "\n";
+    o << bar << "\n" << std::string(22, ' ') << tr("rep.matriz_de_correlacao_2") << method_name(method) << ")\n" << bar << "\n";
     bool same_n = true;
     int n0 = R.pairs.empty() ? 0 : R.pairs[0].n;
     for (const auto& pr : R.pairs) if (pr.n != n0) same_n = false;
-    o << "Variaveis: " << k << "   " << (same_n ? "Observacoes por par: " + std::to_string(n0)
-                                              : std::string("Observacoes por par: variam (pares completos; ver a lista abaixo)"))
-      << "   Ajuste dos p-valores: " << adjust_name(adjust) << "\n\n";
+    o << tr("rep.variaveis") << k << "   " << (same_n ? tr("rep.observacoes_por_par") + std::to_string(n0)
+                                              : std::string(tr("rep.observacoes_por_par_variam_pares")))
+      << tr("rep.ajuste_dos_p_valores") << adjust_name(adjust) << "\n\n";
     // short labels for the columns
     std::vector<std::string> lab(k);
-    for (int i = 0; i < k; ++i) lab[i] = std::to_string(i + 1) + "." + (names[i].size() > 6 ? names[i].substr(0, 6) : names[i]);
+    for (int i = 0; i < k; ++i) lab[i] = std::to_string(i + 1) + "." + i18n::clip(names[i], 6);
     int w = 10;
     o << std::left << std::setw(22) << "" << std::right;
-    for (int j = 0; j < k; ++j) o << std::setw(w - 2) << lab[j].substr(0, w - 3) << "  ";
+    for (int j = 0; j < k; ++j) o << std::setw(w - 2) << i18n::clip(lab[j], w - 3) << "  ";
     o << "\n";
     for (int i = 0; i < k; ++i) {
         std::string nm = std::to_string(i + 1) + ". " + names[i];
-        if (nm.size() > 21) nm = nm.substr(0, 21);
+        nm = i18n::clip(nm, 21);
         o << std::left << std::setw(22) << nm << std::right;
         for (int j = 0; j < k; ++j) {
             std::string cell;
@@ -174,13 +175,12 @@ inline Result run(const std::vector<std::vector<double>>& cols, const std::vecto
         o << "\n";
     }
     o << bar << "\n";
-    o << "** p < 0,01;  * p < 0,05" << (adjust != None ? std::string(" (p ajustado por ") + adjust_name(adjust) + ")" : std::string("")) << ".\n";
+    o << "** p < 0,01;  * p < 0,05" << (adjust != None ? std::string(tr("rep.p_ajustado_por")) + adjust_name(adjust) + ")" : std::string("")) << ".\n";
     if (method == Spearman)
-        o << "Spearman: correlacao entre os postos (relacao monotona, resistente a valores extremos). p pela aproximacao t\n"
-             "(como Hmisc::rcorr); o cor.test do R usa p exato quando n < 10 e nao ha empates.\n";
-    o << "\nPares em ordem de |r| (IC 95% de Fisher):\n";
-    o << std::left << std::setw(36) << "Par" << std::right << std::setw(6) << "n" << std::setw(9) << "r" << std::setw(20) << "IC 95%"
-      << std::setw(11) << "p" << std::setw(11) << "p ajust." << "\n";
+        o << tr("rep.spearman_correlacao_entre_os_postos");
+    o << tr("rep.pares_em_ordem_de_r_ic_95_de_fisher");
+    o << std::left << std::setw(36) << tr("rep.par") << std::right << std::setw(6) << "n" << std::setw(9) << "r" << std::setw(20) << tr("rep.ic_95")
+      << std::setw(11) << "p" << std::setw(11) << tr("rep.p_ajust") << "\n";
     std::vector<Pair> sorted = R.pairs;
     std::sort(sorted.begin(), sorted.end(), [](const Pair& a, const Pair& b) {
         double ra = std::isfinite(a.r) ? std::abs(a.r) : -1, rb = std::isfinite(b.r) ? std::abs(b.r) : -1;
@@ -188,17 +188,17 @@ inline Result run(const std::vector<std::vector<double>>& cols, const std::vecto
     });
     for (const auto& pr : sorted) {
         std::string nm = names[pr.i] + " x " + names[pr.j];
-        if (nm.size() > 35) nm = nm.substr(0, 35);
+        nm = i18n::clip(nm, 35);
         o << std::left << std::setw(36) << nm << std::right << std::setw(6) << pr.n;
-        if (!std::isfinite(pr.r)) { o << "   sem variacao ou n < 3\n"; continue; }
+        if (!std::isfinite(pr.r)) { o << tr("rep.sem_variacao_ou_n_3"); continue; }
         o << std::setw(9) << f3(pr.r) << std::setw(20) << ("[" + f3(pr.lo) + "; " + f3(pr.hi) + "]") << std::setw(11) << ps(pr.p)
           << std::setw(11) << ps(pr.p_adj) << " " << stars(pr.p_adj) << "\n";
     }
     o << bar << "\n";
-    o << "Leitura de |r|: < 0,30 fraca; 0,30 a 0,70 moderada; > 0,70 forte. Correlacao nao implica causa e efeito.\n";
+    o << tr("rep.leitura_de_r_0_30_fraca_0_30_a_0_70");
     if (adjust == None && R.pairs.size() > 3)
-        o << "Com " << R.pairs.size() << " pares testados, alguns serao significativos por acaso: considere o ajuste de Holm ou FDR.\n";
-    o << "O grafico 'Mapa de calor das correlacoes' (secao Graficos) mostra esta matriz em cores.\n";
+        o << tr("rep.com_3") << R.pairs.size() << tr("rep.pares_testados_alguns_serao");
+    o << tr("rep.o_grafico_mapa_de_calor_das_correlacoes");
     R.report = o.str();
     return R;
 }

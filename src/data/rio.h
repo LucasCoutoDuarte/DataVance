@@ -39,7 +39,7 @@ struct RioFileInfo {
     std::string format;             // Format code (e.g. "csv", "tsv", "psv", "json", "dbf", "arff")
     FormatType  type = FormatType::Import; // Support type ("import", "suggest", "enhance")
     std::string type_str;           // "import", "suggest", "enhance"
-    std::string format_name;        // Human-readable format description
+    std::string format_name;        // Name or translation key: show it with tr()
     std::string import_function;    // R/Rio equivalent import function (e.g. "data.table::fread", "foreign::read.dbf")
     std::string export_function;    // R/Rio equivalent export function (e.g. "data.table::fwrite", "foreign::write.dbf")
     std::string file;               // Normalized file path, URL, or identifier
@@ -68,7 +68,7 @@ struct RioDataset {
     // Dataset Management & Tracking Metadata
     std::string source_path;                                  // Full origin file path or URL
     std::string import_timestamp;                             // Date and time of successful import
-    std::string import_status;                                // "Sucesso" or status description
+    std::string import_status;                                // translation key of the status
     std::string error_message;                                // Informative error or missing dependency message
 
     // Conversion helper to DataMatrix

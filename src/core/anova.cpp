@@ -1,3 +1,4 @@
+#include "i18n.h"
 #include "anova.h"
 #include <limits>
 #include "distributions.h"
@@ -35,7 +36,7 @@ AnovaResult AnovaEngine::run_crd(const std::vector<std::vector<double>>& data,
     AnovaResult res;
     res.design = DesignKind::CRD;
     res.blocks = false;
-    res.design_name = "Experimento Inteiramente Casualizado (DIC)";
+    res.design_name = tr("rep.experimento_inteiramente_casualizado_dic");
 
     int k = (int)data.size();
     if (k < 2) return res;
@@ -58,7 +59,7 @@ AnovaResult AnovaEngine::run_crd(const std::vector<std::vector<double>>& data,
         res.treatment_means[i].id = i + 1;
         res.treatment_means[i].label = (i < (int)treat_names.size() && !treat_names[i].empty())
                                       ? treat_names[i]
-                                      : ("Tratamento " + std::to_string(i + 1));
+                                      : (tr("rep.tratamento") + std::to_string(i + 1));
         res.treatment_means[i].sum = sum_i;
         res.treatment_means[i].n = r_i;
         res.treatment_means[i].mean = r_i > 0 ? (sum_i / r_i) : 0.0;
@@ -122,8 +123,8 @@ AnovaResult AnovaEngine::run_crd(const std::vector<std::vector<double>>& data,
     }
     res.treatment_groups = data;
 
-    res.table.push_back(make_row(RowKind::Factor, "Tratamentos", df_treat, ss_treat, ms_treat, f_calc, f5, f1, p_val, true));
-    res.table.push_back(make_row(RowKind::Error, "Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Factor, tr("rep.tratamentos"), df_treat, ss_treat, ms_treat, f_calc, f5, f1, p_val, true));
+    res.table.push_back(make_row(RowKind::Error, tr("rep.residuo"), df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
     res.table.push_back(make_row(RowKind::Total, "Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
 
     return res;
@@ -135,7 +136,7 @@ AnovaResult AnovaEngine::run_rcbd(const std::vector<std::vector<double>>& data,
     AnovaResult res;
     res.design = DesignKind::RCBD;
     res.blocks = true;
-    res.design_name = "Experimento em Blocos ao Acaso (DBC)";
+    res.design_name = tr("rep.experimento_em_blocos_ao_acaso_dbc");
 
     int k = (int)data.size();
     if (k < 2) return res;
@@ -166,7 +167,7 @@ AnovaResult AnovaEngine::run_rcbd(const std::vector<std::vector<double>>& data,
         res.treatment_means[i].id = i + 1;
         res.treatment_means[i].label = (i < (int)treat_names.size() && !treat_names[i].empty())
                                       ? treat_names[i]
-                                      : ("Tratamento " + std::to_string(i + 1));
+                                      : (tr("rep.tratamento") + std::to_string(i + 1));
         res.treatment_means[i].sum = sum_i;
         res.treatment_means[i].n = b;
         res.treatment_means[i].mean = sum_i / b;
@@ -177,7 +178,7 @@ AnovaResult AnovaEngine::run_rcbd(const std::vector<std::vector<double>>& data,
         res.block_means[j].id = j + 1;
         res.block_means[j].label = (j < (int)block_names.size() && !block_names[j].empty())
                                    ? block_names[j]
-                                   : ("Bloco " + std::to_string(j + 1));
+                                   : (tr("rep.bloco") + std::to_string(j + 1));
         res.block_means[j].sum = block_sums[j];
         res.block_means[j].n = k;
         res.block_means[j].mean = block_sums[j] / k;
@@ -248,9 +249,9 @@ AnovaResult AnovaEngine::run_rcbd(const std::vector<std::vector<double>>& data,
         res.treatment_groups.push_back(g);
     }
 
-    res.table.push_back(make_row(RowKind::Factor, "Tratamentos", df_treat, ss_treat, ms_treat, f_treat, f5_t, f1_t, p_treat, true));
-    res.table.push_back(make_row(RowKind::Block, "Blocos", df_block, ss_block, ms_block, f_block, f5_b, f1_b, p_block, true));
-    res.table.push_back(make_row(RowKind::Error, "Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Factor, tr("rep.tratamentos"), df_treat, ss_treat, ms_treat, f_treat, f5_t, f1_t, p_treat, true));
+    res.table.push_back(make_row(RowKind::Block, tr("rep.blocos"), df_block, ss_block, ms_block, f_block, f5_b, f1_b, p_block, true));
+    res.table.push_back(make_row(RowKind::Error, tr("rep.residuo"), df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
     res.table.push_back(make_row(RowKind::Total, "Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
 
     return res;
@@ -262,7 +263,7 @@ AnovaResult AnovaEngine::run_latin_square(const std::vector<std::vector<double>>
     AnovaResult res;
     res.design = DesignKind::LatinSquare;
     res.blocks = false;
-    res.design_name = "Experimento em Quadrado Latino (DQL)";
+    res.design_name = tr("rep.experimento_em_quadrado_latino_dql");
 
     int t = (int)data.size();
     if (t < 3) return res;
@@ -276,11 +277,10 @@ AnovaResult AnovaEngine::run_latin_square(const std::vector<std::vector<double>>
     for (int r = 0; r < t; ++r) {
         std::vector<int> seen_row(t, 0), seen_col(t, 0);
         for (int c = 0; c < t; ++c) {
-            int tr = latin_treats[r][c];
+            int trt = latin_treats[r][c];
             int tc = latin_treats[c][r];
-            if (tr < 0 || tr >= t || tc < 0 || tc >= t || seen_row[tr]++ || seen_col[tc]++) {
-                res.error_message = "Croqui invalido para Quadrado Latino: cada tratamento deve aparecer exatamente "
-                                    "uma vez em cada linha e em cada coluna (linha/coluna " + std::to_string(r + 1) + ").";
+            if (trt < 0 || trt >= t || tc < 0 || tc >= t || seen_row[trt]++ || seen_col[tc]++) {
+                res.error_message = tr("rep.croqui_invalido_para_quadrado_latino_cada") + std::to_string(r + 1) + ").";
                 return res;
             }
         }
@@ -297,9 +297,9 @@ AnovaResult AnovaEngine::run_latin_square(const std::vector<std::vector<double>>
     for (int r = 0; r < t; ++r) {
         for (int c = 0; c < t; ++c) {
             double v = data[r][c];
-            int tr = latin_treats[r][c];
-            if (tr >= 0 && tr < t) {
-                treat_sums[tr] += v;
+            int trt = latin_treats[r][c];
+            if (trt >= 0 && trt < t) {
+                treat_sums[trt] += v;
             }
             row_sums[r] += v;
             col_sums[c] += v;
@@ -313,7 +313,7 @@ AnovaResult AnovaEngine::run_latin_square(const std::vector<std::vector<double>>
         res.treatment_means[i].id = i + 1;
         res.treatment_means[i].label = (i < (int)treat_names.size() && !treat_names[i].empty())
                                       ? treat_names[i]
-                                      : ("Tratamento " + std::to_string(i + 1));
+                                      : (tr("rep.tratamento") + std::to_string(i + 1));
         res.treatment_means[i].sum = treat_sums[i];
         res.treatment_means[i].n = t;
         res.treatment_means[i].mean = treat_sums[i] / t;
@@ -377,10 +377,10 @@ AnovaResult AnovaEngine::run_latin_square(const std::vector<std::vector<double>>
         for (int c = 0; c < t; ++c)
             if (latin_treats[r][c] >= 0 && latin_treats[r][c] < t) res.treatment_groups[latin_treats[r][c]].push_back(data[r][c]);
 
-    res.table.push_back(make_row(RowKind::Factor, "Tratamentos", df_treat, ss_treat, ms_treat, f_treat, f5, f1, f_p_value(f_treat, df_treat, df_error), true));
-    res.table.push_back(make_row(RowKind::Row, "Linhas", df_row, ss_row, ms_row, f_row, f5, f1, f_p_value(f_row, df_row, df_error), true));
-    res.table.push_back(make_row(RowKind::Column, "Colunas", df_col, ss_col, ms_col, f_col, f5, f1, f_p_value(f_col, df_col, df_error), true));
-    res.table.push_back(make_row(RowKind::Error, "Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Factor, tr("rep.tratamentos"), df_treat, ss_treat, ms_treat, f_treat, f5, f1, f_p_value(f_treat, df_treat, df_error), true));
+    res.table.push_back(make_row(RowKind::Row, tr("rep.linhas"), df_row, ss_row, ms_row, f_row, f5, f1, f_p_value(f_row, df_row, df_error), true));
+    res.table.push_back(make_row(RowKind::Column, tr("rep.colunas"), df_col, ss_col, ms_col, f_col, f5, f1, f_p_value(f_col, df_col, df_error), true));
+    res.table.push_back(make_row(RowKind::Error, tr("rep.residuo"), df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
     res.table.push_back(make_row(RowKind::Total, "Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
 
     return res;
@@ -395,7 +395,7 @@ AnovaResult AnovaEngine::run_factorial_2(const std::vector<std::vector<std::vect
     AnovaResult res;
     res.design = DesignKind::Factorial;
     res.blocks = is_blocks;
-    res.design_name = is_blocks ? "Experimento Fatorial em Blocos ao Acaso" : "Experimento Fatorial Inteiramente Casualizado";
+    res.design_name = is_blocks ? tr("rep.experimento_fatorial_em_blocos_ao_acaso") : tr("rep.experimento_fatorial_inteiramente");
 
     int a = (int)data.size();
     if (a < 2) return res;
@@ -419,13 +419,13 @@ AnovaResult AnovaEngine::run_factorial_2(const std::vector<std::vector<std::vect
     for (int i = 0; i < a; ++i) {
         res.names_a[i] = (i < (int)levels_a_names.size() && !levels_a_names[i].empty())
                          ? levels_a_names[i]
-                         : ("Nivel " + std::to_string(i + 1));
+                         : (tr("rep.nivel") + std::to_string(i + 1));
     }
     res.names_b.resize(b);
     for (int j = 0; j < b; ++j) {
         res.names_b[j] = (j < (int)levels_b_names.size() && !levels_b_names[j].empty())
                          ? levels_b_names[j]
-                         : ("Nivel " + std::to_string(j + 1));
+                         : (tr("rep.nivel") + std::to_string(j + 1));
     }
 
     std::vector<double> sum_a(a, 0.0);
@@ -510,7 +510,7 @@ AnovaResult AnovaEngine::run_factorial_2(const std::vector<std::vector<std::vect
     // Table rows
     if (is_blocks) {
         double f_bl = ms_error > 0.0 ? (ms_block / ms_error) : 0.0;
-        res.table.push_back(make_row(RowKind::Block, "Blocos", df_block, ss_block, ms_block, f_bl,
+        res.table.push_back(make_row(RowKind::Block, tr("rep.blocos"), df_block, ss_block, ms_block, f_bl,
                                      f_inv_cdf(0.95, df_block, df_error), f_inv_cdf(0.99, df_block, df_error),
                                      f_p_value(f_bl, df_block, df_error), true));
     }
@@ -528,7 +528,7 @@ AnovaResult AnovaEngine::run_factorial_2(const std::vector<std::vector<std::vect
     res.table.push_back(make_row(RowKind::Interaction, factor_a_name + " x " + factor_b_name, df_ab, ss_ab, ms_ab, f_ab,
                                  f_inv_cdf(0.95, df_ab, df_error), f_inv_cdf(0.99, df_ab, df_error),
                                  f_p_value(f_ab, df_ab, df_error), true));
-    res.table.push_back(make_row(RowKind::Error, "Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Error, tr("rep.residuo"), df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
     res.table.push_back(make_row(RowKind::Total, "Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
 
     // Means of Factor A
@@ -592,7 +592,7 @@ AnovaResult AnovaEngine::run_split_plot(const std::vector<std::vector<std::vecto
     AnovaResult res;
     res.design = DesignKind::SplitPlot;
     res.blocks = true;
-    res.design_name = "Experimento em Parcelas Subdivididas (Split-Plot)";
+    res.design_name = tr("rep.experimento_em_parcelas_subdivididas");
 
     int a = (int)data.size();
     if (a < 2) return res;
@@ -713,13 +713,13 @@ AnovaResult AnovaEngine::run_split_plot(const std::vector<std::vector<std::vecto
     double f_bl = ms_error_a > 0.0 ? (ms_block / ms_error_a) : 0.0;
     double f_a = ms_error_a > 0.0 ? (ms_a / ms_error_a) : 0.0;
 
-    res.table.push_back(make_row(RowKind::Block, "Blocos", df_block, ss_block, ms_block, f_bl,
+    res.table.push_back(make_row(RowKind::Block, tr("rep.blocos"), df_block, ss_block, ms_block, f_bl,
                                  f_inv_cdf(0.95, df_block, df_error_a), f_inv_cdf(0.99, df_block, df_error_a),
                                  f_p_value(f_bl, df_block, df_error_a), true));
     res.table.push_back(make_row(RowKind::Factor, plot_name, df_a, ss_a, ms_a, f_a,
                                  f_inv_cdf(0.95, df_a, df_error_a), f_inv_cdf(0.99, df_a, df_error_a),
                                  f_p_value(f_a, df_a, df_error_a), true));
-    res.table.push_back(make_row(RowKind::Error, "Erro A (Parcela)", df_error_a, ss_error_a, ms_error_a, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Error, tr("rep.erro_a_parcela"), df_error_a, ss_error_a, ms_error_a, 0.0, 0.0, 0.0, 1.0, false));
 
     // F tests for Subplot (tested against Error B)
     double f_b = ms_error_b > 0.0 ? (ms_b / ms_error_b) : 0.0;
@@ -731,7 +731,7 @@ AnovaResult AnovaEngine::run_split_plot(const std::vector<std::vector<std::vecto
     res.table.push_back(make_row(RowKind::Interaction, plot_name + " x " + subplot_name, df_ab, ss_ab, ms_ab, f_ab,
                                  f_inv_cdf(0.95, df_ab, df_error_b), f_inv_cdf(0.99, df_ab, df_error_b),
                                  f_p_value(f_ab, df_ab, df_error_b), true));
-    res.table.push_back(make_row(RowKind::Error, "Erro B (Subparcela)", df_error_b, ss_error_b, ms_error_b, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Error, tr("rep.erro_b_subparcela"), df_error_b, ss_error_b, ms_error_b, 0.0, 0.0, 0.0, 1.0, false));
     res.table.push_back(make_row(RowKind::Total, "Total", df_total, ss_total, ss_total / df_total, 0.0, 0.0, 0.0, 1.0, false));
 
     // Means: plots (A) are compared with Error A, subplots (B) with Error B
@@ -799,15 +799,14 @@ AnovaResult AnovaEngine::run_split_plot_time(const std::vector<std::vector<std::
                                              const std::vector<std::string>& time_names) {
     AnovaResult res = run_split_plot(data, plot_name, time_name, plot_names, time_names);
     if (res.table.size() < 7) {
-        res.error_message = "Parcelas subdivididas no tempo precisam de pelo menos 2 tratamentos, 2 tempos e 2 repeticoes, "
-                            "com todos os valores presentes.";
+        res.error_message = tr("rep.parcelas_subdivididas_no_tempo_precisam");
         return res;
     }
     int a = res.levels_a, t = res.levels_b, r = (int)data[0][0].size();
     res.design = DesignKind::SplitPlotTime;
     res.blocks = is_blocks;
-    res.design_name = is_blocks ? "Parcelas Subdivididas no Tempo, em Blocos ao Acaso (DBC)"
-                                : "Parcelas Subdivididas no Tempo, Inteiramente Casualizado (DIC)";
+    res.design_name = is_blocks ? tr("rep.parcelas_subdivididas_no_tempo_em_blocos")
+                                : tr("rep.parcelas_subdivididas_no_tempo");
     if (!is_blocks) {
         // Blocks are not a source of variation: pool them with Erro A (replicates within treatments)
         AnovaRow blk = res.table[0];
@@ -816,7 +815,7 @@ AnovaResult AnovaEngine::run_split_plot_time(const std::vector<std::vector<std::
         ea.ss += blk.ss;
         ea.df += blk.df;
         ea.ms = ea.df > 0 ? ea.ss / ea.df : 0.0;
-        ea.source = "Erro A (Parcela)";
+        ea.source = tr("rep.erro_a_parcela");
         res.ms_error_a = ea.ms;
         res.df_error_a = ea.df;
         AnovaRow& ra = res.table[0];
@@ -896,7 +895,7 @@ AnovaResult AnovaEngine::run_split_plot_time(const std::vector<std::vector<std::
 }
 
 static std::string fmt_p(double p) {
-    std::ostringstream o;
+    i18n::Out o;
     if (p < 0.0001) o << "<0.0001";
     else o << std::fixed << std::setprecision(4) << p;
     return o.str();
@@ -925,7 +924,7 @@ AnovaEngine::ContrastSet AnovaEngine::run_contrasts(const AnovaResult& res,
         L.name = c.first;
         L.coef = c.second;
         if ((int)L.coef.size() != t) {
-            L.error = "tem " + std::to_string(L.coef.size()) + " coeficientes; sao necessarios " + std::to_string(t) + " (um por tratamento)";
+            L.error = tr("rep.tem") + std::to_string(L.coef.size()) + tr("rep.coeficientes_sao_necessarios") + std::to_string(t) + tr("rep.um_por_tratamento");
         } else {
             double sum = 0.0, scale = 0.0, est = 0.0, q = 0.0;
             for (int i = 0; i < t; ++i) {
@@ -933,9 +932,9 @@ AnovaEngine::ContrastSet AnovaEngine::run_contrasts(const AnovaResult& res,
                 est += L.coef[i] * tm[i].mean;
                 q += L.coef[i] * L.coef[i] / std::max(1, tm[i].n);
             }
-            if (scale == 0.0) L.error = "todos os coeficientes sao zero";
-            else if (std::abs(sum) > 1e-9 * scale) L.error = "a soma dos coeficientes nao e zero";
-            else if (mse <= 0.0 || dfe <= 0) L.error = "a ANOVA nao tem residuo";
+            if (scale == 0.0) L.error = tr("rep.todos_os_coeficientes_sao_zero");
+            else if (std::abs(sum) > 1e-9 * scale) L.error = tr("rep.a_soma_dos_coeficientes_nao_e_zero");
+            else if (mse <= 0.0 || dfe <= 0) L.error = tr("rep.a_anova_nao_tem_residuo");
             else {
                 L.estimate = est;
                 L.std_error = std::sqrt(mse * q);
@@ -963,37 +962,37 @@ AnovaEngine::ContrastSet AnovaEngine::run_contrasts(const AnovaResult& res,
         }
     cs.complete = cs.all_orthogonal && (int)valid.size() == t - 1 && valid.size() == cs.lines.size();
 
-    std::ostringstream o;
+    i18n::Out o;
     std::string bar(89, '-');
-    o << bar << "\n                              CONTRASTES ENTRE MEDIAS DE TRATAMENTOS\n" << bar << "\n";
-    o << "Tratamentos (na ordem dos coeficientes): ";
+    o << bar << tr("rep.contrastes_entre_medias_de_tratamentos") << bar << "\n";
+    o << tr("rep.tratamentos_na_ordem_dos_coeficientes");
     for (int i = 0; i < t; ++i) o << (i ? ", " : "") << i + 1 << "=" << tm[i].label;
-    o << "\nResiduo usado: QM = " << std::fixed << std::setprecision(4) << mse << " com " << dfe << " GL\n\n";
+    o << tr("rep.residuo_usado_qm") << std::fixed << std::setprecision(4) << mse << tr("rep.com") << dfe << tr("rep.gl");
     for (size_t k = 0; k < cs.lines.size(); ++k) {
         const auto& L = cs.lines[k];
-        o << "Y" << k + 1 << ": " << L.name << "\n    coeficientes: ";
+        o << "Y" << k + 1 << ": " << L.name << tr("rep.coeficientes");
         for (size_t i = 0; i < L.coef.size(); ++i) { std::ostringstream c; c << L.coef[i]; o << (i ? " " : "") << c.str(); }
         o << "\n";
-        if (!L.error.empty()) { o << "    contraste invalido: " << L.error << ".\n\n"; continue; }
-        o << std::setprecision(4) << "    Estimativa = " << L.estimate << "   Erro padrao = " << L.std_error << "   SQ = " << L.ss
+        if (!L.error.empty()) { o << tr("rep.contraste_invalido") << L.error << ".\n\n"; continue; }
+        o << std::setprecision(4) << tr("rep.estimativa") << L.estimate << tr("rep.erro_padrao") << L.std_error << tr("rep.sq") << L.ss
           << "   F = " << L.f << (L.p < 0.0001 ? "   p " : "   p = ") << fmt_p(L.p) << "   " << (L.p < 0.01 ? "**" : (L.p < 0.05 ? "*" : "ns")) << "\n";
-        o << "    p de Scheffe (ajustado para contrastes escolhidos depois de ver os dados)" << (L.p_scheffe < 0.0001 ? " " : " = ") << fmt_p(L.p_scheffe) << "\n\n";
+        o << tr("rep.p_de_scheffe_ajustado_para_contrastes") << (L.p_scheffe < 0.0001 ? " " : " = ") << fmt_p(L.p_scheffe) << "\n\n";
     }
     if (!valid.empty()) {
         if (cs.all_orthogonal) {
-            o << "Os contrastes validos sao ortogonais entre si";
-            if (cs.complete) o << " e formam um conjunto completo (" << t - 1 << " = GL de tratamentos):\nsoma das SQ = " << cs.ss_sum
-                               << " = SQ Tratamentos (" << cs.ss_treatments << ").\n";
-            else o << ". Com " << t - 1 << " contrastes ortogonais a soma das SQ reproduziria a SQ de Tratamentos (" << cs.ss_treatments << ").\n";
+            o << tr("rep.os_contrastes_validos_sao_ortogonais");
+            if (cs.complete) o << tr("rep.e_formam_um_conjunto_completo") << t - 1 << tr("rep.gl_de_tratamentos_soma_das_sq") << cs.ss_sum
+                               << tr("rep.sq_tratamentos") << cs.ss_treatments << ").\n";
+            else o << tr("rep.com_2") << t - 1 << tr("rep.contrastes_ortogonais_a_soma_das_sq") << cs.ss_treatments << ").\n";
         } else {
-            o << "Atencao: ha contrastes NAO ortogonais (";
+            o << tr("rep.atencao_ha_contrastes_nao_ortogonais");
             for (size_t i = 0; i < cs.non_orthogonal.size(); ++i)
                 o << (i ? ", " : "") << "Y" << cs.non_orthogonal[i].first + 1 << " e Y" << cs.non_orthogonal[i].second + 1;
-            o << "): os testes nao sao independentes; prefira o p de Scheffe.\n";
+            o << tr("rep.os_testes_nao_sao_independentes_prefira_o");
         }
-        o << "F de cada contraste com 1 e " << dfe << " GL, a " << (alpha < 0.02 ? "1" : "5") << "% de probabilidade: F tabelado = "
+        o << tr("rep.f_de_cada_contraste_com_1_e") << dfe << tr("rep.gl_a") << (alpha < 0.02 ? "1" : "5") << tr("rep.de_probabilidade_f_tabelado")
           << f_inv_cdf(1.0 - alpha, 1, dfe) << ".\n";
-        o << "Contrastes planejados antes do experimento usam o p do teste F; os sugeridos pelos dados, o p de Scheffe.\n";
+        o << tr("rep.contrastes_planejados_antes_do");
     }
     cs.report = o.str();
     return cs;
@@ -1006,19 +1005,19 @@ AnovaEngine::JointAnalysis AnovaEngine::run_joint(const std::vector<std::vector<
                                                   const std::vector<std::string>& local_names,
                                                   const std::vector<std::string>& trt_names,
                                                   const std::string& local_name, const std::string& trt_name) {
-    const std::string local_label = local_name.empty() ? "Locais" : local_name;
-    const std::string trt_label = trt_name.empty() ? "Tratamentos" : trt_name;
+    const std::string local_label = local_name.empty() ? tr("rep.locais") : local_name;
+    const std::string trt_label = trt_name.empty() ? tr("rep.tratamentos") : trt_name;
     JointAnalysis ja;
     int L = (int)data.size();
-    if (L < 2) { ja.error = "A analise conjunta precisa de pelo menos 2 locais (ou anos)."; return ja; }
+    if (L < 2) { ja.error = tr("rep.a_analise_conjunta_precisa_de_pelo_menos"); return ja; }
     int t = (int)data[0].size();
     int r = t > 0 ? (int)data[0][0].size() : 0;
-    if (t < 2 || r < 2) { ja.error = "Cada local precisa de pelo menos 2 tratamentos e 2 " + std::string(is_blocks ? "blocos." : "repeticoes."); return ja; }
+    if (t < 2 || r < 2) { ja.error = tr("rep.cada_local_precisa_de_pelo_menos_2") + std::string(is_blocks ? tr("rep.blocos_2") : tr("rep.repeticoes")); return ja; }
     for (const auto& loc : data) {
-        if ((int)loc.size() != t) { ja.error = "Todos os locais precisam ter os mesmos tratamentos."; return ja; }
+        if ((int)loc.size() != t) { ja.error = tr("rep.todos_os_locais_precisam_ter_os_mesmos"); return ja; }
         for (const auto& cell : loc) {
-            if ((int)cell.size() != r) { ja.error = "Todos os locais precisam ter o mesmo numero de " + std::string(is_blocks ? "blocos." : "repeticoes."); return ja; }
-            for (double v : cell) if (std::isnan(v)) { ja.error = "Ha valores faltando: a analise conjunta exige experimentos completos."; return ja; }
+            if ((int)cell.size() != r) { ja.error = tr("rep.todos_os_locais_precisam_ter_o_mesmo") + std::string(is_blocks ? tr("rep.blocos_2") : tr("rep.repeticoes")); return ja; }
+            for (double v : cell) if (std::isnan(v)) { ja.error = tr("rep.ha_valores_faltando_a_analise_conjunta"); return ja; }
         }
     }
     for (int l = 0; l < L; ++l)
@@ -1028,7 +1027,7 @@ AnovaEngine::JointAnalysis AnovaEngine::run_joint(const std::vector<std::vector<
     double mse_min = 1e300, mse_max = 0.0, sum_nu = 0.0, sum_nu_ls = 0.0, sum_inv_nu = 0.0, sum_ss = 0.0;
     for (int l = 0; l < L; ++l) {
         AnovaResult ind = is_blocks ? run_rcbd(data[l], trt_names) : run_crd(data[l], trt_names);
-        if (ind.df_error <= 0 || !(ind.ms_error > 0.0)) { ja.error = "O local '" + ja.local_names[l] + "' nao tem variacao residual."; return ja; }
+        if (ind.df_error <= 0 || !(ind.ms_error > 0.0)) { ja.error = tr("rep.o_local") + ja.local_names[l] + tr("rep.nao_tem_variacao_residual"); return ja; }
         mse_min = std::min(mse_min, ind.ms_error);
         mse_max = std::max(mse_max, ind.ms_error);
         double nu = ind.df_error;
@@ -1044,11 +1043,11 @@ AnovaEngine::JointAnalysis AnovaEngine::run_joint(const std::vector<std::vector<
 
     // 2. Joint table: L x T factorial with replicates, then (DBC) blocks within locations split from the residual
     AnovaResult j = run_factorial_2(data, false, local_label, trt_label, ja.local_names, trt_names);
-    if (j.table.size() < 5) { ja.error = "Nao foi possivel calcular a analise conjunta com estes dados."; return ja; }
+    if (j.table.size() < 5) { ja.error = tr("rep.nao_foi_possivel_calcular_a_analise"); return ja; }
     j.design = DesignKind::Joint;
     j.blocks = is_blocks;
-    j.design_name = is_blocks ? "Analise Conjunta de Experimentos em Blocos ao Acaso (DBC)"
-                              : "Analise Conjunta de Experimentos Inteiramente Casualizados (DIC)";
+    j.design_name = is_blocks ? tr("rep.analise_conjunta_de_experimentos_em")
+                              : tr("rep.analise_conjunta_de_experimentos");
     AnovaRow rl = j.table[0], rt = j.table[1], rlt = j.table[2], re = j.table[3], rtot = j.table[4];
     double ss_blk = 0.0;
     int df_blk = 0;
@@ -1076,7 +1075,7 @@ AnovaEngine::JointAnalysis AnovaEngine::run_joint(const std::vector<std::vector<
     };
     j.table.clear();
     if (is_blocks) {
-        AnovaRow b = make_row(RowKind::Block, "Blocos/" + local_label, df_blk, ss_blk, ms_blk, ms_blk / ms_e, f_inv_cdf(0.95, df_blk, df_e),
+        AnovaRow b = make_row(RowKind::Block, tr("rep.blocos_3") + local_label, df_blk, ss_blk, ms_blk, ms_blk / ms_e, f_inv_cdf(0.95, df_blk, df_e),
                               f_inv_cdf(0.99, df_blk, df_e), f_p_value(ms_blk / ms_e, df_blk, df_e), true);
         j.table.push_back(b);
         j.table.push_back(test(rl, ms_blk, df_blk));      // Locais against blocks within locations
@@ -1085,7 +1084,7 @@ AnovaEngine::JointAnalysis AnovaEngine::run_joint(const std::vector<std::vector<
     }
     j.table.push_back(test(rt, ms_e, df_e));
     j.table.push_back(test(rlt, ms_e, df_e));
-    j.table.push_back(make_row(RowKind::Error, "Residuo", df_e, ss_e, ms_e, 0.0, 0.0, 0.0, 1.0, false));
+    j.table.push_back(make_row(RowKind::Error, tr("rep.residuo"), df_e, ss_e, ms_e, 0.0, 0.0, 0.0, 1.0, false));
     j.table.push_back(rtot);
     j.ms_error = ms_e;
     j.df_error = df_e;
@@ -1121,29 +1120,29 @@ AnovaEngine::JointAnalysis AnovaEngine::run_joint(const std::vector<std::vector<
     ja.joint = j;
 
     // 3. Report of the individual analyses and of the homogeneity of the residual variances
-    std::ostringstream o;
+    i18n::Out o;
     std::string bar(89, '-');
-    o << bar << "\n                         ANALISES INDIVIDUAIS (uma ANOVA por " << (local_name.empty() ? "local" : local_label) << ")\n" << bar << "\n";
-    o << std::left << std::setw(18) << local_label << std::right << std::setw(12) << "Media" << std::setw(12) << "QM Trat"
-      << std::setw(10) << "F" << std::setw(10) << "p" << std::setw(14) << "QM Residuo" << std::setw(6) << "GL" << std::setw(9) << "CV(%)" << "\n";
+    o << bar << tr("rep.analises_individuais_uma_anova_por") << (local_name.empty() ? tr("rep.local") : local_label) << ")\n" << bar << "\n";
+    o << std::left << std::setw(18) << local_label << std::right << std::setw(12) << tr("rep.media") << std::setw(12) << tr("rep.qm_trat")
+      << std::setw(10) << "F" << std::setw(10) << "p" << std::setw(14) << tr("rep.qm_residuo") << std::setw(6) << tr("rep.gl_2") << std::setw(9) << tr("rep.cv") << "\n";
     for (int l = 0; l < L; ++l) {
         const AnovaResult& ind = ja.individual[l];
         const AnovaRow* tr = nullptr;
         for (const auto& row : ind.table) if (row.kind == RowKind::Factor) tr = &row;
         std::string nm = ja.local_names[l];
-        if (nm.size() > 17) nm = nm.substr(0, 17);
+        nm = i18n::clip(nm, 17);
         o << std::left << std::setw(18) << nm << std::right << std::fixed << std::setprecision(4) << std::setw(12) << ind.grand_mean
           << std::setw(12) << (tr ? tr->ms : 0.0) << std::setw(10) << (tr ? tr->f_calc : 0.0) << std::setw(10) << fmt_p(tr ? tr->p_value : 1.0)
           << std::setw(14) << ind.ms_error << std::setw(6) << ind.df_error << std::setprecision(2) << std::setw(9) << ind.cv_percent << "\n";
     }
-    o << bar << "\n\nHOMOGENEIDADE DAS VARIANCIAS RESIDUAIS\n";
-    o << "Razao entre o maior e o menor QM Residuo = " << std::setprecision(4) << ja.mse_ratio
-      << (ja.mse_ratio <= 7.0 ? "  (ate 7: residuos homogeneos, a analise conjunta e valida)\n"
-                              : "  (acima de 7: residuos heterogeneos; interprete a analise conjunta com cautela)\n");
-    o << "Teste de Bartlett: qui-quadrado = " << ja.bartlett_chi2 << "   GL = " << ja.bartlett_df << "   p = " << fmt_p(ja.bartlett_p)
-      << (ja.bartlett_p < 0.05 ? "  -> variancias diferentes entre os locais.\n" : "  -> variancias homogeneas.\n");
+    o << bar << tr("rep.homogeneidade_das_variancias_residuais");
+    o << tr("rep.razao_entre_o_maior_e_o_menor_qm_residuo") << std::setprecision(4) << ja.mse_ratio
+      << (ja.mse_ratio <= 7.0 ? tr("rep.ate_7_residuos_homogeneos_a_analise")
+                              : tr("rep.acima_de_7_residuos_heterogeneos"));
+    o << tr("rep.teste_de_bartlett_qui_quadrado") << ja.bartlett_chi2 << tr("rep.gl_3") << ja.bartlett_df << "   p = " << fmt_p(ja.bartlett_p)
+      << (ja.bartlett_p < 0.05 ? tr("rep.variancias_diferentes_entre_os_locais") : tr("rep.variancias_homogeneas"));
     if (ja.mse_ratio > 7.0)
-        o << "Sugestao: analise os locais separadamente, ou agrupe os de QM Residuo parecido.\n";
+        o << tr("rep.sugestao_analise_os_locais_separadamente");
     o << "\n";
     ja.header_report = o.str();
     return ja;
@@ -1153,24 +1152,24 @@ AnovaEngine::JointAnalysis AnovaEngine::run_joint(const std::vector<std::vector<
 // Box-Cox (profile log-likelihood of the ANOVA model)
 // =============================================================
 std::string AnovaEngine::box_cox_name(double l) {
-    if (std::abs(l - 1.0) < 1e-9) return "sem transformacao (y)";
-    if (std::abs(l - 0.5) < 1e-9) return "raiz quadrada (raiz de y)";
-    if (std::abs(l) < 1e-9) return "logaritmo (log y)";
-    if (std::abs(l + 0.5) < 1e-9) return "inversa da raiz (1 / raiz de y)";
-    if (std::abs(l + 1.0) < 1e-9) return "inversa (1 / y)";
-    if (std::abs(l - 2.0) < 1e-9) return "quadrado (y^2)";
-    std::ostringstream o;
-    o << "potencia y^" << l;
+    if (std::abs(l - 1.0) < 1e-9) return tr("rep.sem_transformacao_y");
+    if (std::abs(l - 0.5) < 1e-9) return tr("rep.raiz_quadrada_raiz_de_y");
+    if (std::abs(l) < 1e-9) return tr("rep.logaritmo_log_y");
+    if (std::abs(l + 0.5) < 1e-9) return tr("rep.inversa_da_raiz_1_raiz_de_y");
+    if (std::abs(l + 1.0) < 1e-9) return tr("rep.inversa_1_y");
+    if (std::abs(l - 2.0) < 1e-9) return tr("rep.quadrado_y_2");
+    i18n::Out o;
+    o << tr("rep.potencia_y") << l;
     return o.str();
 }
 
 AnovaEngine::BoxCoxResult AnovaEngine::box_cox(const std::vector<double>& y, const std::function<double(double)>& sse_of_power,
                                                double lmin, double lmax) {
     BoxCoxResult bc;
-    if (y.size() < 4) { bc.error = "poucas observacoes"; return bc; }
+    if (y.size() < 4) { bc.error = tr("rep.poucas_observacoes"); return bc; }
     double slog = 0.0;
     for (double v : y) {
-        if (!(v > 0.0) || !std::isfinite(v)) { bc.error = "a Box-Cox exige todos os valores maiores que zero"; return bc; }
+        if (!(v > 0.0) || !std::isfinite(v)) { bc.error = tr("rep.a_box_cox_exige_todos_os_valores_maiores"); return bc; }
         slog += std::log(v);
     }
     double n = (double)y.size();
@@ -1191,7 +1190,7 @@ AnovaEngine::BoxCoxResult AnovaEngine::box_cox(const std::vector<double>& y, con
         bc.loglik.push_back(loglik(l));
         if (bc.loglik.back() > bc.loglik[best]) best = (int)bc.grid.size() - 1;
     }
-    if (!std::isfinite(bc.loglik[best])) { bc.error = "nao foi possivel calcular a verossimilhanca"; return bc; }
+    if (!std::isfinite(bc.loglik[best])) { bc.error = tr("rep.nao_foi_possivel_calcular_a"); return bc; }
     double a = std::max(lmin, bc.grid[best] - step), b = std::min(lmax, bc.grid[best] + step);
     const double gr = 0.6180339887498949;
     double c = b - gr * (b - a), d = a + gr * (b - a);
@@ -1248,28 +1247,28 @@ AnovaResult AnovaEngine::run_factorial_2_additional(const std::vector<std::vecto
     int b = a > 0 ? (int)data[0].size() : 0;
     int r = (int)additional.size();
     if (a < 2 || b < 2 || r < 2) {
-        res.error_message = "O fatorial com tratamento adicional precisa de pelo menos 2 niveis em cada fator e 2 repeticoes (ou blocos).";
+        res.error_message = tr("rep.o_fatorial_com_tratamento_adicional");
         return res;
     }
     for (const auto& row : data) {
-        if ((int)row.size() != b) { res.error_message = "Dados do fatorial incompletos."; return res; }
+        if ((int)row.size() != b) { res.error_message = tr("rep.dados_do_fatorial_incompletos"); return res; }
         for (const auto& cell : row) {
             if ((int)cell.size() != r) {
-                res.error_message = "O tratamento adicional e todas as combinacoes do fatorial precisam do mesmo numero de repeticoes (ou blocos).";
+                res.error_message = tr("rep.o_tratamento_adicional_e_todas_as");
                 return res;
             }
-            for (double v : cell) if (std::isnan(v)) { res.error_message = "O fatorial com tratamento adicional precisa estar completo (sem parcelas perdidas)."; return res; }
+            for (double v : cell) if (std::isnan(v)) { res.error_message = tr("rep.o_fatorial_com_tratamento_adicional_2"); return res; }
         }
     }
-    for (double v : additional) if (std::isnan(v)) { res.error_message = "O tratamento adicional tem valor ausente: o experimento precisa estar completo."; return res; }
+    for (double v : additional) if (std::isnan(v)) { res.error_message = tr("rep.o_tratamento_adicional_tem_valor_ausente"); return res; }
 
     // Factorial part on its own gives A, B and A x B (and the layout of the means)
     res = run_factorial_2(data, is_blocks, fa, fb, na, nb);
     if (!res.error_message.empty() || res.table.empty()) return res;
     res.design = DesignKind::FactorialAdditional;
     res.blocks = is_blocks;
-    res.design_name = is_blocks ? "Fatorial com Tratamento Adicional em Blocos ao Acaso"
-                                : "Fatorial com Tratamento Adicional Inteiramente Casualizado";
+    res.design_name = is_blocks ? tr("rep.fatorial_com_tratamento_adicional_em")
+                                : tr("rep.fatorial_com_tratamento_adicional");
 
     int t = a * b + 1;
     int N = t * r;
@@ -1306,10 +1305,10 @@ AnovaResult AnovaEngine::run_factorial_2_additional(const std::vector<std::vecto
         res.table.push_back(make_row(kind, name, df, ss, ms, f, f_inv_cdf(0.95, df, df_error), f_inv_cdf(0.99, df, df_error),
                                      f_p_value(f, df, df_error), true));
     };
-    if (is_blocks) add_row(RowKind::Block, "Blocos", r - 1, ss_blk);
+    if (is_blocks) add_row(RowKind::Block, tr("rep.blocos"), r - 1, ss_blk);
     for (const auto& row : fact_rows) add_row(row.kind, row.source, row.df, row.ss);
-    add_row(RowKind::Contrast, "Fatorial vs Adicional", 1, ss_contrast);
-    res.table.push_back(make_row(RowKind::Error, "Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
+    add_row(RowKind::Contrast, tr("rep.fatorial_vs_adicional"), 1, ss_contrast);
+    res.table.push_back(make_row(RowKind::Error, tr("rep.residuo"), df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
     res.table.push_back(make_row(RowKind::Total, "Total", N - 1, ss_total, ss_total / (N - 1), 0.0, 0.0, 0.0, 1.0, false));
 
     res.ms_error = ms_error;
@@ -1355,7 +1354,7 @@ AnovaResult AnovaEngine::run_factorial_2_additional(const std::vector<std::vecto
         res.block_means.clear();
         for (int k = 0; k < r; ++k) {
             TreatmentMean m;
-            m.id = k + 1; m.label = "Bloco " + std::to_string(k + 1); m.sum = blk[k]; m.n = t; m.mean = blk[k] / t;
+            m.id = k + 1; m.label = tr("rep.bloco") + std::to_string(k + 1); m.sum = blk[k]; m.n = t; m.mean = blk[k] / t;
             m.std_dev = 0.0; m.std_error = std::sqrt(ms_error / t);
             res.block_means.push_back(m);
         }
@@ -1375,31 +1374,31 @@ AnovaResult AnovaEngine::run_factorial_3(const std::vector<std::vector<std::vect
     AnovaResult res;
     res.design = DesignKind::FactorialTriple;
     res.blocks = is_blocks;
-    res.design_name = is_blocks ? "Experimento Fatorial Triplo em Blocos ao Acaso" : "Experimento Fatorial Triplo Inteiramente Casualizado";
+    res.design_name = is_blocks ? tr("rep.experimento_fatorial_triplo_em_blocos_ao") : tr("rep.experimento_fatorial_triplo_inteiramente");
     int a = (int)data.size();
     int b = a > 0 ? (int)data[0].size() : 0;
     int c = b > 0 ? (int)data[0][0].size() : 0;
     int r = c > 0 ? (int)data[0][0][0].size() : 0;
     if (a < 2 || b < 2 || c < 2 || r < 2) {
-        res.error_message = "O fatorial triplo precisa de pelo menos 2 niveis em cada fator e 2 repeticoes (ou blocos).";
+        res.error_message = tr("rep.o_fatorial_triplo_precisa_de_pelo_menos_2");
         return res;
     }
     for (int i = 0; i < a; ++i) {
-        if ((int)data[i].size() != b) { res.error_message = "Dados do fatorial triplo incompletos."; return res; }
+        if ((int)data[i].size() != b) { res.error_message = tr("rep.dados_do_fatorial_triplo_incompletos"); return res; }
         for (int j = 0; j < b; ++j) {
-            if ((int)data[i][j].size() != c) { res.error_message = "Dados do fatorial triplo incompletos."; return res; }
+            if ((int)data[i][j].size() != c) { res.error_message = tr("rep.dados_do_fatorial_triplo_incompletos"); return res; }
             for (int k = 0; k < c; ++k) {
-                if ((int)data[i][j][k].size() != r) { res.error_message = "Dados do fatorial triplo incompletos."; return res; }
+                if ((int)data[i][j][k].size() != r) { res.error_message = tr("rep.dados_do_fatorial_triplo_incompletos"); return res; }
                 for (double v : data[i][j][k])
                     if (std::isnan(v)) {
-                        res.error_message = "O fatorial triplo precisa estar completo (sem parcelas perdidas) e balanceado.";
+                        res.error_message = tr("rep.o_fatorial_triplo_precisa_estar_completo");
                         return res;
                     }
             }
         }
     }
     auto name_of = [](const std::vector<std::string>& names, int i) {
-        return (i < (int)names.size() && !names[i].empty()) ? names[i] : "Nivel " + std::to_string(i + 1);
+        return (i < (int)names.size() && !names[i].empty()) ? names[i] : tr("rep.nivel") + std::to_string(i + 1);
     };
     res.levels_a = a; res.levels_b = b; res.levels_c = c;
     for (int i = 0; i < a; ++i) res.names_a.push_back(name_of(na, i));
@@ -1463,7 +1462,7 @@ AnovaResult AnovaEngine::run_factorial_3(const std::vector<std::vector<std::vect
         res.table.push_back(make_row(kind, name, df, ss, ms, f, f_inv_cdf(0.95, df, df_error), f_inv_cdf(0.99, df, df_error),
                                      f_p_value(f, df, df_error), true));
     };
-    if (is_blocks) add(RowKind::Block, "Blocos", df_blk, ss_blk);
+    if (is_blocks) add(RowKind::Block, tr("rep.blocos"), df_blk, ss_blk);
     add(RowKind::Factor, fa, df_a, ss_a);
     add(RowKind::Factor, fb, df_b, ss_b);
     add(RowKind::Factor, fc, df_c, ss_c);
@@ -1471,7 +1470,7 @@ AnovaResult AnovaEngine::run_factorial_3(const std::vector<std::vector<std::vect
     add(RowKind::Interaction, fa + " x " + fc, df_a * df_c, ss_ac);
     add(RowKind::Interaction, fb + " x " + fc, df_b * df_c, ss_bc);
     add(RowKind::Interaction, fa + " x " + fb + " x " + fc, df_a * df_b * df_c, ss_abc);
-    res.table.push_back(make_row(RowKind::Error, "Residuo", df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
+    res.table.push_back(make_row(RowKind::Error, tr("rep.residuo"), df_error, ss_error, ms_error, 0.0, 0.0, 0.0, 1.0, false));
     res.table.push_back(make_row(RowKind::Total, "Total", N - 1, ss_total, ss_total / (N - 1), 0.0, 0.0, 0.0, 1.0, false));
 
     auto mean_entry = [&](int id, const std::string& label, double sum, int n) {
@@ -1484,7 +1483,7 @@ AnovaResult AnovaEngine::run_factorial_3(const std::vector<std::vector<std::vect
     for (int j = 0; j < b; ++j) res.factor_b_means.push_back(mean_entry(j + 1, res.names_b[j], sb[j], a * c * r));
     for (int k = 0; k < c; ++k) res.factor_c_means.push_back(mean_entry(k + 1, res.names_c[k], sc[k], a * b * r));
     if (is_blocks)
-        for (int l = 0; l < r; ++l) res.block_means.push_back(mean_entry(l + 1, "Bloco " + std::to_string(l + 1), sk[l], a * b * c));
+        for (int l = 0; l < r; ++l) res.block_means.push_back(mean_entry(l + 1, tr("rep.bloco") + std::to_string(l + 1), sk[l], a * b * c));
     std::vector<double> kmean(r, 0.0);
     for (int l = 0; l < r; ++l) kmean[l] = sk[l] / (a * b * c);
     for (int i = 0; i < a; ++i)
@@ -1529,11 +1528,11 @@ bool em_fit(const MissGrid& g, const std::vector<int>& model, std::vector<double
     double obs_sum = 0.0;
     int n_obs = 0;
     for (double v : g.y) if (!std::isnan(v)) { obs_sum += v; ++n_obs; }
-    if (n_obs == 0) { err = "Nao ha observacoes."; return false; }
+    if (n_obs == 0) { err = tr("rep.nao_ha_observacoes"); return false; }
     for (int fi : model) {
         std::vector<int> seen(g.nlev[fi], 0);
         for (size_t i = 0; i < N; ++i) if (!std::isnan(g.y[i])) seen[g.f[fi][i]] = 1;
-        for (int l = 0; l < g.nlev[fi]; ++l) if (!seen[l]) { err = "nivel sem observacoes"; return false; }
+        for (int l = 0; l < g.nlev[fi]; ++l) if (!seen[l]) { err = tr("rep.nivel_sem_observacoes"); return false; }
     }
     double m0 = obs_sum / n_obs;
     double scale = 0.0;
@@ -1566,7 +1565,7 @@ bool em_fit(const MissGrid& g, const std::vector<int>& model, std::vector<double
         }
         if (change <= 1e-12 * (1.0 + scale)) { converged = true; break; }
     }
-    if (!converged) { err = "a estimacao das parcelas perdidas nao convergiu (delineamento desconexo?)"; return false; }
+    if (!converged) { err = tr("rep.a_estimacao_das_parcelas_perdidas_nao"); return false; }
     sse = 0.0;
     for (size_t i = 0; i < N; ++i)
         if (!std::isnan(g.y[i])) sse += (g.y[i] - fitted[i]) * (g.y[i] - fitted[i]);
@@ -1614,7 +1613,7 @@ void apply_missing(AnovaResult& res, const MissGrid& g, int n_missing, const std
     res.grand_total = obs_sum;
     res.cv_percent = mean_obs != 0.0 ? std::sqrt(ms_error) / mean_obs * 100.0 : 0.0;
     res.n_missing = n_missing;
-    res.design_name += " - com parcelas perdidas estimadas";
+    res.design_name += tr("rep.com_parcelas_perdidas_estimadas");
     res.residuals.clear();
     res.fitted.clear();
     for (size_t i = 0; i < g.y.size(); ++i)
@@ -1633,7 +1632,7 @@ void set_observed_n(std::vector<TreatmentMean>& means, const MissGrid& g, int fi
 }
 
 std::string plot_value(double v) {
-    std::ostringstream o;
+    i18n::Out o;
     o << std::fixed << std::setprecision(4) << v;
     return o.str();
 }
@@ -1667,12 +1666,12 @@ AnovaResult AnovaEngine::run_rcbd_missing(const std::vector<std::vector<double>>
     if (!em_fit(g, { 0, 1 }, filled, fit_full, sse_full, err) ||
         !em_fit(g, { 1 }, tmp, fit_red, sse_blk, err) ||
         !em_fit(g, { 0 }, tmp, fit_red, sse_trt, err)) {
-        res.error_message = "Nao foi possivel estimar as parcelas perdidas: " + err +
-                            ".\nCada tratamento e cada bloco precisam de pelo menos uma parcela observada.";
+        res.error_message = tr("rep.nao_foi_possivel_estimar_as_parcelas") + err +
+                            tr("rep.cada_tratamento_e_cada_bloco_precisam_de");
         return res;
     }
     if ((k - 1) * (b - 1) - m < 1) {
-        res.error_message = "Ha parcelas perdidas demais: nao sobram graus de liberdade para o residuo.";
+        res.error_message = tr("rep.ha_parcelas_perdidas_demais_nao_sobram");
         return res;
     }
     std::vector<std::vector<double>> comp(k, std::vector<double>(b));
@@ -1685,7 +1684,7 @@ AnovaResult AnovaEngine::run_rcbd_missing(const std::vector<std::vector<double>>
     res.treatment_groups.assign(k, {});
     for (int i = 0; i < k; ++i)
         for (int j = 0; j < b; ++j) {
-            if (std::isnan(data[i][j])) res.estimated_plots.push_back(level_name(treat_names, i, "T") + " / bloco " +
+            if (std::isnan(data[i][j])) res.estimated_plots.push_back(level_name(treat_names, i, "T") + tr("rep.bloco_2") +
                                                                       level_name(block_names, j, "B") + " = " + plot_value(comp[i][j]));
             else res.treatment_groups[i].push_back(data[i][j]);
         }
@@ -1716,12 +1715,12 @@ AnovaResult AnovaEngine::run_latin_square_missing(const std::vector<std::vector<
         !em_fit(g, { 1, 2 }, tmp, fit_red, s_no_trt, err) ||
         !em_fit(g, { 0, 2 }, tmp, fit_red, s_no_row, err) ||
         !em_fit(g, { 0, 1 }, tmp, fit_red, s_no_col, err)) {
-        res.error_message = "Nao foi possivel estimar as parcelas perdidas: " + err +
-                            ".\nCada tratamento, linha e coluna precisam de pelo menos uma parcela observada.";
+        res.error_message = tr("rep.nao_foi_possivel_estimar_as_parcelas") + err +
+                            tr("rep.cada_tratamento_linha_e_coluna_precisam");
         return res;
     }
     if ((t - 1) * (t - 2) - m < 1) {
-        res.error_message = "Ha parcelas perdidas demais: nao sobram graus de liberdade para o residuo.";
+        res.error_message = tr("rep.ha_parcelas_perdidas_demais_nao_sobram");
         return res;
     }
     std::vector<std::vector<double>> comp(t, std::vector<double>(t));
@@ -1734,7 +1733,7 @@ AnovaResult AnovaEngine::run_latin_square_missing(const std::vector<std::vector<
     res.treatment_groups.assign(t, {});
     for (int r = 0; r < t; ++r)
         for (int c = 0; c < t; ++c) {
-            if (std::isnan(data[r][c])) res.estimated_plots.push_back("linha " + std::to_string(r + 1) + ", coluna " + std::to_string(c + 1) +
+            if (std::isnan(data[r][c])) res.estimated_plots.push_back(tr("rep.linha") + std::to_string(r + 1) + tr("rep.coluna") + std::to_string(c + 1) +
                                                                       " (" + level_name(treat_names, latin_treats[r][c], "T") + ") = " + plot_value(comp[r][c]));
             else res.treatment_groups[latin_treats[r][c]].push_back(data[r][c]);
         }
@@ -1781,14 +1780,14 @@ AnovaResult AnovaEngine::run_factorial_2_missing(const std::vector<std::vector<s
               em_fit(g, with({ 0 }), tmp, fit_red, s_no_b, err);
     if (ok && is_blocks) ok = em_fit(g, { 2 }, tmp, fit_red, s_no_blk, err);
     if (!ok) {
-        res.error_message = "Nao foi possivel estimar as parcelas perdidas: " + err +
-                            ".\nCada combinacao " + factor_a_name + " x " + factor_b_name +
-                            (is_blocks ? " e cada bloco precisam" : " precisa") + " de pelo menos uma parcela observada.";
+        res.error_message = tr("rep.nao_foi_possivel_estimar_as_parcelas") + err +
+                            tr("rep.cada_combinacao") + factor_a_name + " x " + factor_b_name +
+                            (is_blocks ? tr("rep.e_cada_bloco_precisam") : tr("rep.precisa")) + tr("rep.de_pelo_menos_uma_parcela_observada");
         return res;
     }
     int df_err_full = is_blocks ? (a * b - 1) * (r - 1) : a * b * (r - 1);
     if (df_err_full - m < 1) {
-        res.error_message = "Ha parcelas perdidas demais: nao sobram graus de liberdade para o residuo.";
+        res.error_message = tr("rep.ha_parcelas_perdidas_demais_nao_sobram");
         return res;
     }
     std::vector<std::vector<std::vector<double>>> comp(a, std::vector<std::vector<double>>(b, std::vector<double>(r)));
@@ -1805,8 +1804,8 @@ AnovaResult AnovaEngine::run_factorial_2_missing(const std::vector<std::vector<s
     apply_missing(res, g, m, adj, sse_full, fit_full);
     if (!is_blocks) {
         // Unequal replication rather than lost plots
-        const std::string tag = " - com parcelas perdidas estimadas";
-        res.design_name = res.design_name.substr(0, res.design_name.size() - tag.size()) + " - desbalanceado (SQ ajustadas)";
+        const std::string tag = tr("rep.com_parcelas_perdidas_estimadas");
+        res.design_name = res.design_name.substr(0, res.design_name.size() - tag.size()) + tr("rep.desbalanceado_sq_ajustadas");
     }
     set_observed_n(res.factor_a_means, g, 0, res.ms_error);
     set_observed_n(res.factor_b_means, g, 1, res.ms_error);
@@ -1820,7 +1819,7 @@ AnovaResult AnovaEngine::run_factorial_2_missing(const std::vector<std::vector<s
                 if (!std::isnan(v)) { res.treatment_groups[i * b + j].push_back(v); continue; }
                 if (is_blocks)
                     res.estimated_plots.push_back(level_name(levels_a_names, i, "A") + " x " + level_name(levels_b_names, j, "B") +
-                                                  " / bloco " + std::to_string(k + 1) + " = " + plot_value(comp[i][j][k]));
+                                                  tr("rep.bloco_2") + std::to_string(k + 1) + " = " + plot_value(comp[i][j][k]));
             }
     return res;
 }
@@ -1872,19 +1871,19 @@ std::vector<double> AnovaEngine::standardized_residuals(const AnovaResult& res) 
 }
 
 std::string AnovaEngine::format_assumptions(const AnovaResult& res) {
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                     VERIFICACAO DAS PRESSUPOSICOES DA ANOVA                             \n";
+    oss << tr("rep.verificacao_das_pressuposicoes_da_anova");
     oss << "-----------------------------------------------------------------------------------------\n";
     if (res.residuals.size() >= 3 && res.residuals.size() <= 5000) {
         auto sw = NormalityEngine::run_shapiro_wilk(res.residuals);
         if (!sw.ok) {
-            oss << "Normalidade dos residuos (Shapiro-Wilk): nao aplicavel (residuos constantes).\n";
+            oss << tr("rep.normalidade_dos_residuos_shapiro_wilk_nao");
         } else {
-            oss << "Normalidade dos residuos (Shapiro-Wilk): W = " << std::fixed << std::setprecision(4) << sw.statistic
+            oss << tr("rep.normalidade_dos_residuos_shapiro_wilk_w") << std::fixed << std::setprecision(4) << sw.statistic
                 << "   p = " << fmt_p(sw.p_value)
-                << (sw.p_value >= 0.05 ? "   -> nao se rejeita a normalidade\n"
-                                       : "   -> ATENCAO: residuos nao normais; considere transformar os dados\n");
+                << (sw.p_value >= 0.05 ? tr("rep.nao_se_rejeita_a_normalidade")
+                                       : tr("rep.atencao_residuos_nao_normais_considere"));
         }
     }
     if (res.treatment_groups.size() >= 2) {
@@ -1893,20 +1892,20 @@ std::string AnovaEngine::format_assumptions(const AnovaResult& res) {
         if (ok) {
             auto bt = NonParametricEngine::run_bartlett(res.treatment_groups);
             if (bt.statistic >= 1e98) {
-                oss << "Homogeneidade de variancias (Bartlett): ha tratamentos com variancia nula -> variancias heterogeneas\n";
+                oss << tr("rep.homogeneidade_de_variancias_bartlett_ha");
             } else if (bt.ok) {
-                oss << "Homogeneidade de variancias (Bartlett): X2 = " << std::fixed << std::setprecision(4) << bt.statistic
+                oss << tr("rep.homogeneidade_de_variancias_bartlett_x2") << std::fixed << std::setprecision(4) << bt.statistic
                     << "   p = " << fmt_p(bt.p_value)
-                    << (bt.p_value >= 0.05 ? "   -> variancias homogeneas\n"
-                                           : "   -> ATENCAO: variancias heterogeneas\n");
+                    << (bt.p_value >= 0.05 ? tr("rep.variancias_homogeneas_2")
+                                           : tr("rep.atencao_variancias_heterogeneas"));
             }
             auto lv = levene_test(res.treatment_groups);
             if (lv.ok) {
-                oss << "Homogeneidade de variancias (Levene, mediana): F = " << std::fixed << std::setprecision(4) << lv.f
-                    << " (GL " << lv.df1 << " e " << lv.df2 << ")   p = " << fmt_p(lv.p)
-                    << (lv.p >= 0.05 ? "   -> variancias homogeneas\n" : "   -> ATENCAO: variancias heterogeneas\n");
+                oss << tr("rep.homogeneidade_de_variancias_levene") << std::fixed << std::setprecision(4) << lv.f
+                    << tr("rep.gl_4") << lv.df1 << tr("rep.e") << lv.df2 << ")   p = " << fmt_p(lv.p)
+                    << (lv.p >= 0.05 ? tr("rep.variancias_homogeneas_2") : tr("rep.atencao_variancias_heterogeneas"));
             }
-            oss << "(Bartlett e sensivel a falta de normalidade; o Levene e mais robusto.)\n";
+            oss << tr("rep.bartlett_e_sensivel_a_falta_de");
         }
     }
     // Outliers: standardized residuals beyond +-3
@@ -1915,52 +1914,51 @@ std::string AnovaEngine::format_assumptions(const AnovaResult& res) {
         std::vector<size_t> out;
         for (size_t i = 0; i < z.size(); ++i) if (std::abs(z[i]) > 3.0) out.push_back(i);
         if (out.empty()) {
-            oss << "Valores discrepantes: nenhum residuo padronizado fora de -3 a +3.\n";
+            oss << tr("rep.valores_discrepantes_nenhum_residuo");
         } else {
-            oss << "ATENCAO, possiveis valores discrepantes (|residuo padronizado| > 3):\n";
+            oss << tr("rep.atencao_possiveis_valores_discrepantes");
             for (size_t i : out) {
                 double fit = i < res.fitted.size() ? res.fitted[i] : 0.0;
-                oss << "   observado = " << std::fixed << std::setprecision(4) << fit + res.residuals[i]
-                    << "   ajustado = " << fit << "   residuo padronizado = " << std::setprecision(2) << z[i] << "\n";
+                oss << tr("rep.observado") << std::fixed << std::setprecision(4) << fit + res.residuals[i]
+                    << tr("rep.ajustado") << fit << tr("rep.residuo_padronizado") << std::setprecision(2) << z[i] << "\n";
             }
-            oss << "   Confira se nao ha erro de digitacao ou de anotacao antes de descartar qualquer dado.\n";
+            oss << tr("rep.confira_se_nao_ha_erro_de_digitacao_ou_de");
         }
-        oss << "Graficos de diagnostico: secao Graficos -> 'Residuos x Ajustados' e 'QQ-plot dos residuos'.\n";
+        oss << tr("rep.graficos_de_diagnostico_secao_graficos");
     }
     return oss.str();
 }
 
 std::string AnovaEngine::format_datavance_report(const AnovaResult& res, const std::string& before_assumptions) {
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "=========================================================================================\n";
-    oss << "                            DataVance - Estatistica Experimental\n";
-    oss << "                              Relatorio de Analise de Variancia                          \n";
+    oss << tr("rep.datavance_estatistica_experimental");
+    oss << tr("rep.relatorio_de_analise_de_variancia");
     oss << "=========================================================================================\n\n";
 
-    oss << "DELINEAMENTO: " << res.design_name << "\n";
-    oss << "Numero de observacoes: " << res.total_n << "\n";
+    oss << tr("rep.delineamento") << res.design_name << "\n";
+    oss << tr("rep.numero_de_observacoes") << res.total_n << "\n";
     if (res.n_missing > 0) {
         if (!res.estimated_plots.empty()) {
-            oss << "Parcelas perdidas: " << res.n_missing << " (estimadas por minimos quadrados; o residuo e o total perderam "
-                << res.n_missing << " GL)\n";
+            oss << tr("rep.parcelas_perdidas") << res.n_missing << tr("rep.estimadas_por_minimos_quadrados_o_residuo")
+                << res.n_missing << tr("rep.gl_5");
             for (const auto& e : res.estimated_plots) oss << "   " << e << "\n";
         } else {
-            oss << "Repeticoes desiguais: faltam " << res.n_missing << " parcelas em relacao ao fatorial completo.\n";
+            oss << tr("rep.repeticoes_desiguais_faltam") << res.n_missing << tr("rep.parcelas_em_relacao_ao_fatorial_completo");
         }
-        oss << "As SQ dos efeitos sao ajustadas (tipo II): cada efeito e testado descontando os demais.\n"
-               "As medias sao as estimadas pelo modelo (minimos quadrados) e os testes de medias usam o n observado.\n";
+        oss << tr("rep.as_sq_dos_efeitos_sao_ajustadas_tipo_ii");
     }
     oss << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                               QUADRO DA ANALISE DE VARIANCIA (ANOVA)                    \n";
+    oss << tr("rep.quadro_da_analise_de_variancia_anova");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << std::left << std::setw(28) << "Fonte de Variacao"
-        << std::right << std::setw(5) << "GL"
-        << std::setw(14) << "SQ"
-        << std::setw(13) << "QM"
-        << std::setw(11) << "F calc"
-        << std::setw(10) << "p-valor"
-        << "  Signif" << "\n";
+    oss << std::left << std::setw(28) << tr("rep.fonte_de_variacao")
+        << std::right << std::setw(5) << tr("rep.gl_2")
+        << std::setw(14) << tr("rep.sq_2")
+        << std::setw(13) << tr("rep.qm")
+        << std::setw(11) << tr("rep.f_calc")
+        << std::setw(10) << tr("rep.p_valor")
+        << tr("rep.signif") << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
 
     for (const auto& row : res.table) {
@@ -1977,52 +1975,52 @@ std::string AnovaEngine::format_datavance_report(const AnovaResult& res, const s
     }
 
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "** significativo ao nivel de 1% de probabilidade (p < .01)\n";
-    oss << "*  significativo ao nivel de 5% de probabilidade (.01 <= p < .05)\n";
-    oss << "ns nao significativo (p >= .05)\n";
+    oss << tr("rep.significativo_ao_nivel_de_1_de");
+    oss << tr("rep.significativo_ao_nivel_de_5_de");
+    oss << tr("rep.ns_nao_significativo_p_05");
     bool first_ftab = true;
     for (const auto& row : res.table) {
         if (!row.has_f) continue;
-        if (first_ftab) { oss << "F tabelado (5% / 1%): "; first_ftab = false; }
+        if (first_ftab) { oss << tr("rep.f_tabelado_5_1"); first_ftab = false; }
         else oss << "; ";
         oss << row.source << " = " << std::fixed << std::setprecision(2) << row.f_tab_5 << " / " << row.f_tab_1;
     }
     if (!first_ftab) oss << "\n";
     oss << "\n";
 
-    oss << "Media geral = " << std::fixed << std::setprecision(4) << res.grand_mean << "\n";
+    oss << tr("rep.media_geral") << std::fixed << std::setprecision(4) << res.grand_mean << "\n";
     if (res.cv_percent_b > 0.0) {
-        oss << "Coeficiente de variacao da parcela (C.V. a) = " << std::fixed << std::setprecision(2) << res.cv_percent << " %\n";
-        oss << "Coeficiente de variacao da subparcela (C.V. b) = " << std::fixed << std::setprecision(2) << res.cv_percent_b << " %\n";
+        oss << tr("rep.coeficiente_de_variacao_da_parcela_c_v_a") << std::fixed << std::setprecision(2) << res.cv_percent << " %\n";
+        oss << tr("rep.coeficiente_de_variacao_da_subparcela_c_v") << std::fixed << std::setprecision(2) << res.cv_percent_b << " %\n";
     } else {
-        oss << "Coeficiente de variacao (C.V.) = " << std::fixed << std::setprecision(2) << res.cv_percent << " %\n";
+        oss << tr("rep.coeficiente_de_variacao_c_v") << std::fixed << std::setprecision(2) << res.cv_percent << " %\n";
     }
     oss << "\n";
     if (res.has_sphericity) {
         std::string bar(89, '-');
         const AnovaRow* rb = res.table.size() > 3 ? &res.table[res.table.size() - 4] : nullptr;
         const AnovaRow* rab = res.table.size() > 3 ? &res.table[res.table.size() - 3] : nullptr;
-        oss << bar << "\n                 ESFERICIDADE (medidas repetidas no tempo na mesma parcela)\n" << bar << "\n";
+        oss << bar << tr("rep.esfericidade_medidas_repetidas_no_tempo") << bar << "\n";
         if (res.sphericity_testable) {
-            oss << "Teste de Mauchly: W = " << std::fixed << std::setprecision(4) << res.mauchly_w << "   Qui-quadrado = " << res.mauchly_chi2
-                << "   GL = " << res.mauchly_df << "   p = " << fmt_p(res.mauchly_p) << "\n";
-            oss << (res.mauchly_p < 0.05 ? "A esfericidade e rejeitada (p < 0.05): use os p-valores corrigidos abaixo para o tempo e a interacao.\n"
-                                         : "A esfericidade nao e rejeitada (p >= 0.05): os p-valores do quadro valem; os corrigidos ficam como conferencia.\n");
+            oss << tr("rep.teste_de_mauchly_w") << std::fixed << std::setprecision(4) << res.mauchly_w << tr("rep.qui_quadrado") << res.mauchly_chi2
+                << tr("rep.gl_3") << res.mauchly_df << "   p = " << fmt_p(res.mauchly_p) << "\n";
+            oss << (res.mauchly_p < 0.05 ? tr("rep.a_esfericidade_e_rejeitada_p_0_05_use_os")
+                                         : tr("rep.a_esfericidade_nao_e_rejeitada_p_0_05_os"));
         } else if (res.levels_b == 2) {
-            oss << "Com 2 tempos a esfericidade vale sempre (um so contraste): os p-valores do quadro valem.\n";
+            oss << tr("rep.com_2_tempos_a_esfericidade_vale_sempre");
         } else {
-            oss << "Teste de Mauchly nao calculado: poucas parcelas para o numero de tempos. Prefira os p-valores corrigidos.\n";
+            oss << tr("rep.teste_de_mauchly_nao_calculado_poucas");
         }
-        oss << "Epsilon de Greenhouse-Geisser = " << std::setprecision(4) << res.gg_eps << "   Epsilon de Huynh-Feldt = " << res.hf_eps
-            << (res.hf_eps > 1.0 ? " (usado 1)" : "") << "\n\n";
+        oss << tr("rep.epsilon_de_greenhouse_geisser") << std::setprecision(4) << res.gg_eps << tr("rep.epsilon_de_huynh_feldt") << res.hf_eps
+            << (res.hf_eps > 1.0 ? tr("rep.usado_1") : "") << "\n\n";
         if (rb && rab) {
-            oss << std::left << std::setw(30) << "Fonte" << std::right << std::setw(12) << "p (quadro)" << std::setw(16) << "p (G-G)" << std::setw(16) << "p (H-F)" << "\n";
+            oss << std::left << std::setw(30) << tr("rep.fonte") << std::right << std::setw(12) << tr("rep.p_quadro") << std::setw(16) << "p (G-G)" << std::setw(16) << "p (H-F)" << "\n";
             oss << std::left << std::setw(30) << rb->source << std::right << std::setw(12) << fmt_p(rb->p_value) << std::setw(16) << fmt_p(res.p_gg_b)
                 << std::setw(16) << fmt_p(res.p_hf_b) << "\n";
             oss << std::left << std::setw(30) << rab->source << std::right << std::setw(12) << fmt_p(rab->p_value) << std::setw(16) << fmt_p(res.p_gg_ab)
                 << std::setw(16) << fmt_p(res.p_hf_ab) << "\n" << std::right;
         }
-        oss << "Greenhouse-Geisser e mais conservador; Huynh-Feldt e indicado quando epsilon > 0.75.\n\n";
+        oss << tr("rep.greenhouse_geisser_e_mais_conservador");
     }
 
     if (!before_assumptions.empty()) oss << before_assumptions << "\n";    // repeated measures, right after the sphericity section
@@ -2030,14 +2028,14 @@ std::string AnovaEngine::format_datavance_report(const AnovaResult& res, const s
 
     if (!res.treatment_means.empty()) {
         oss << "-----------------------------------------------------------------------------------------\n";
-        oss << "                         TABELA DE MEDIAS DOS TRATAMENTOS                                \n";
+        oss << tr("rep.tabela_de_medias_dos_tratamentos");
         oss << "-----------------------------------------------------------------------------------------\n";
-        oss << std::left << std::setw(6) << "ID"
-            << std::setw(30) << "Tratamento"
-            << std::right << std::setw(6) << "Rep"
-            << std::setw(14) << "Soma"
-            << std::setw(14) << "Media"
-            << std::setw(12) << "Erro Padrao" << "\n";
+        oss << std::left << std::setw(6) << tr("rep.id")
+            << std::setw(30) << tr("rep.tratamento_2")
+            << std::right << std::setw(6) << tr("rep.rep")
+            << std::setw(14) << tr("rep.soma")
+            << std::setw(14) << tr("rep.media")
+            << std::setw(12) << tr("rep.erro_padrao_2") << "\n";
         oss << "-----------------------------------------------------------------------------------------\n";
 
         for (const auto& tm : res.treatment_means) {
@@ -2055,12 +2053,12 @@ std::string AnovaEngine::format_datavance_report(const AnovaResult& res, const s
             int nf = 0;
             for (const auto& tm : res.treatment_means) { mf += tm.sum; nf += tm.n; }
             mf = nf > 0 ? mf / nf : 0.0;
-            oss << std::left << std::setw(6) << "Ad" << std::setw(30) << am.label << std::right << std::setw(6) << am.n
+            oss << std::left << std::setw(6) << tr("rep.ad") << std::setw(30) << am.label << std::right << std::setw(6) << am.n
                 << std::setw(14) << std::fixed << std::setprecision(3) << am.sum << std::setw(14) << std::setprecision(4) << am.mean
-                << std::setw(12) << am.std_error << "   (tratamento adicional)\n";
-            oss << "Media do fatorial = " << std::fixed << std::setprecision(4) << mf << "   Media do adicional = " << am.mean << "\n";
+                << std::setw(12) << am.std_error << tr("rep.tratamento_adicional");
+            oss << tr("rep.media_do_fatorial") << std::fixed << std::setprecision(4) << mf << tr("rep.media_do_adicional") << am.mean << "\n";
         }
-        oss << "Erro padrao da media = raiz(QM Residuo / repeticoes).\n";
+        oss << tr("rep.erro_padrao_da_media_raiz_qm_residuo");
     }
 
     return oss.str();

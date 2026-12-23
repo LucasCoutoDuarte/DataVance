@@ -1,3 +1,4 @@
+#include "i18n.h"
 #include "regression.h"
 #include "distributions.h"
 #include "nonlinear.h"
@@ -17,7 +18,7 @@ std::string RegressionEngine::format_number(double v, int sig) {
     if (!std::isfinite(v)) return std::isnan(v) ? "NaN" : (v > 0 ? "Inf" : "-Inf");
     if (v == 0.0) return "0";
     double av = std::abs(v);
-    std::ostringstream o;
+    i18n::Out o;
     if (av >= 1e-4 && av < 1e7) {
         int mag = (int)std::floor(std::log10(av));
         int dec = std::max(0, std::min(10, sig - 1 - mag));
@@ -54,13 +55,13 @@ RegressionResult RegressionEngine::fit_polynomial(const std::vector<double>& x,
     int n = (int)x.size();
     res.n_obs = n;
     if (degree < 1 || degree > 4) {
-        res.error_message = "Grau do polinomio deve estar entre 1 e 4.";
-        res.formatted_report = "ERRO: " + res.error_message + "\n";
+        res.error_message = tr("rep.grau_do_polinomio_deve_estar_entre_1_e_4");
+        res.formatted_report = tr("rep.erro") + res.error_message + "\n";
         return res;
     }
     if (n != (int)y.size()) {
-        res.error_message = "X e Y possuem quantidades diferentes de observacoes.";
-        res.formatted_report = "ERRO: " + res.error_message + "\n";
+        res.error_message = tr("rep.x_e_y_possuem_quantidades_diferentes_de");
+        res.formatted_report = tr("rep.erro") + res.error_message + "\n";
         return res;
     }
     // distinct X levels
@@ -70,18 +71,18 @@ RegressionResult RegressionEngine::fit_polynomial(const std::vector<double>& x,
     for (size_t i = 1; i < xs.size(); ++i) if (xs[i] != xs[i - 1]) distinct++;
     if (n <= degree + 1 || distinct <= degree) {
         std::ostringstream e;
-        e << "Dados insuficientes para o modelo de grau " << degree << ": sao necessarios pelo menos "
-          << (degree + 2) << " observacoes e " << (degree + 1) << " valores distintos de X (recebidos: "
-          << n << " observacoes, " << distinct << " valores distintos de X).";
+        e << tr("rep.dados_insuficientes_para_o_modelo_de_grau") << degree << tr("rep.sao_necessarios_pelo_menos")
+          << (degree + 2) << tr("rep.observacoes_e") << (degree + 1) << tr("rep.valores_distintos_de_x_recebidos")
+          << n << tr("rep.observacoes") << distinct << tr("rep.valores_distintos_de_x");
         res.error_message = e.str();
-        res.formatted_report = "ERRO: " + res.error_message + "\n";
+        res.formatted_report = tr("rep.erro") + res.error_message + "\n";
         return res;
     }
 
-    if (degree == 1) res.model_name = "Regressao Linear (1o Grau)";
-    else if (degree == 2) res.model_name = "Regressao Quadratica (2o Grau)";
-    else if (degree == 3) res.model_name = "Regressao Cubica (3o Grau)";
-    else res.model_name = "Regressao Polinomial (4o Grau)";
+    if (degree == 1) res.model_name = tr("rep.regressao_linear_1o_grau");
+    else if (degree == 2) res.model_name = tr("rep.regressao_quadratica_2o_grau");
+    else if (degree == 3) res.model_name = tr("rep.regressao_cubica_3o_grau");
+    else res.model_name = tr("rep.regressao_polinomial_4o_grau");
 
     int p = degree + 1;
     res.x_min = xs.front();
@@ -108,8 +109,8 @@ RegressionResult RegressionEngine::fit_polynomial(const std::vector<double>& x,
         for (int i = k; i < n; ++i) norm += A[i][k] * A[i][k];
         norm = std::sqrt(norm);
         if (norm == 0.0) {
-            res.error_message = "Matriz do modelo singular (colinearidade entre potencias de X).";
-            res.formatted_report = "ERRO: " + res.error_message + "\n";
+            res.error_message = tr("rep.matriz_do_modelo_singular_colinearidade");
+            res.formatted_report = tr("rep.erro") + res.error_message + "\n";
             return res;
         }
         double alpha = (A[k][k] > 0) ? -norm : norm;
@@ -136,8 +137,8 @@ RegressionResult RegressionEngine::fit_polynomial(const std::vector<double>& x,
     for (double r : rdiag) rmax = std::max(rmax, std::abs(r));
     for (double r : rdiag) {
         if (std::abs(r) < 1e-10 * rmax) {
-            res.error_message = "Matriz do modelo numericamente singular: reduza o grau do polinomio ou verifique os valores de X.";
-            res.formatted_report = "ERRO: " + res.error_message + "\n";
+            res.error_message = tr("rep.matriz_do_modelo_numericamente_singular");
+            res.formatted_report = tr("rep.erro") + res.error_message + "\n";
             return res;
         }
     }
@@ -219,11 +220,11 @@ RegressionResult RegressionEngine::fit_polynomial(const std::vector<double>& x,
     for (int deg = 0; deg < p; ++deg) {
         auto& c = res.coefficients[deg];
         c.degree = deg;
-        if (deg == 0) c.name = "b0 (Constante)";
-        else if (deg == 1) c.name = "b1 (Linear)";
-        else if (deg == 2) c.name = "b2 (Quadratico)";
-        else if (deg == 3) c.name = "b3 (Cubico)";
-        else c.name = "b4 (Quartico)";
+        if (deg == 0) c.name = tr("rep.b0_constante");
+        else if (deg == 1) c.name = tr("rep.b1_linear");
+        else if (deg == 2) c.name = tr("rep.b2_quadratico");
+        else if (deg == 3) c.name = tr("rep.b3_cubico");
+        else c.name = tr("rep.b4_quartico");
         c.estimate = beta[deg];
         // var(beta_i) = sigma2 * (T C T^T)_ii
         double v = 0.0;
@@ -237,7 +238,7 @@ RegressionResult RegressionEngine::fit_polynomial(const std::vector<double>& x,
         c.significance = significance_code(c.p_value);
     }
 
-    std::ostringstream eq;
+    i18n::Out eq;
     eq << "Y = " << format_number(beta[0]);
     for (int deg = 1; deg < p; ++deg) {
         eq << (beta[deg] >= 0.0 ? " + " : " - ") << format_number(std::abs(beta[deg])) << "*X";
@@ -249,7 +250,7 @@ RegressionResult RegressionEngine::fit_polynomial(const std::vector<double>& x,
         res.has_critical_point = true;
         res.x_critical = -beta[1] / (2.0 * beta[2]);
         res.y_critical = predict(res, res.x_critical);
-        res.critical_point_type = (beta[2] < 0.0) ? "Ponto de Maximo" : "Ponto de Minimo";
+        res.critical_point_type = (beta[2] < 0.0) ? tr("rep.ponto_de_maximo") : tr("rep.ponto_de_minimo");
         res.critical_point_in_range = (res.x_critical >= res.x_min && res.x_critical <= res.x_max);
     }
 
@@ -298,52 +299,52 @@ void RegressionEngine::compute_correlation(const std::vector<double>& x,
 }
 
 std::string RegressionEngine::format_report(const RegressionResult& res) {
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "=========================================================================================\n";
-    oss << "                               ANALISE DE REGRESSAO POLINOMIAL                           \n";
+    oss << tr("rep.analise_de_regressao_polinomial");
     oss << "=========================================================================================\n\n";
     if (!res.error_message.empty()) {
-        oss << "ERRO: " << res.error_message << "\n";
+        oss << tr("rep.erro") << res.error_message << "\n";
         return oss.str();
     }
 
-    oss << "Modelo: " << res.model_name << "   (n = " << res.n_obs << " observacoes)\n";
-    oss << "Equacao Ajustada: " << res.equation_str << "\n\n";
-    oss << "Coeficiente de Determinacao (R2) = " << std::fixed << std::setprecision(4) << res.r_squared
+    oss << tr("rep.modelo") << res.model_name << "   (n = " << res.n_obs << tr("rep.observacoes_2");
+    oss << tr("rep.equacao_ajustada") << res.equation_str << "\n\n";
+    oss << tr("rep.coeficiente_de_determinacao_r2") << std::fixed << std::setprecision(4) << res.r_squared
         << " (" << std::fixed << std::setprecision(2) << (res.r_squared * 100.0) << " %)\n";
-    oss << "R2 Ajustado = " << std::fixed << std::setprecision(4) << res.r_squared_adj << "\n";
-    oss << "Erro Padrao da Estimativa = " << format_number(res.standard_error_est) << "\n\n";
+    oss << tr("rep.r2_ajustado") << std::fixed << std::setprecision(4) << res.r_squared_adj << "\n";
+    oss << tr("rep.erro_padrao_da_estimativa") << format_number(res.standard_error_est) << "\n\n";
 
     if (res.has_critical_point) {
         oss << res.critical_point_type << ": X = " << format_number(res.x_critical)
-            << "  |  Y estimado = " << format_number(res.y_critical) << "\n";
+            << tr("rep.y_estimado") << format_number(res.y_critical) << "\n";
         if (!res.critical_point_in_range) {
-            oss << "  ATENCAO: o ponto critico esta FORA do intervalo observado de X ["
+            oss << tr("rep.atencao_o_ponto_critico_esta_fora_do")
                 << format_number(res.x_min) << " ; " << format_number(res.x_max)
-                << "] (extrapolacao - interpretar com cautela).\n";
+                << tr("rep.extrapolacao_interpretar_com_cautela");
         }
         oss << "\n";
     }
 
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                           QUADRO DA ANALISE DE VARIANCIA DA REGRESSAO                   \n";
+    oss << tr("rep.quadro_da_analise_de_variancia_da");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << std::left << std::setw(14) << "Fonte"
-        << std::right << std::setw(5) << "GL"
-        << std::setw(16) << "SQ"
-        << std::setw(15) << "QM"
-        << std::setw(12) << "F calc"
-        << std::setw(12) << "p-valor"
-        << "  Signif" << "\n";
+    oss << std::left << std::setw(14) << tr("rep.fonte")
+        << std::right << std::setw(5) << tr("rep.gl_2")
+        << std::setw(16) << tr("rep.sq_2")
+        << std::setw(15) << tr("rep.qm")
+        << std::setw(12) << tr("rep.f_calc")
+        << std::setw(12) << tr("rep.p_valor")
+        << tr("rep.signif") << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << std::left << std::setw(14) << "Regressao"
+    oss << std::left << std::setw(14) << tr("rep.regressao")
         << std::right << std::setw(5) << res.df_regression
         << std::setw(16) << std::fixed << std::setprecision(4) << res.ss_regression
         << std::setw(15) << std::fixed << std::setprecision(4) << res.ms_regression
         << std::setw(12) << std::fixed << std::setprecision(4) << res.f_calc
         << std::setw(12) << (res.p_value < 0.0001 ? std::string("<0.0001") : format_number(res.p_value, 4))
         << "  " << res.significance << "\n";
-    oss << std::left << std::setw(14) << "Residuo"
+    oss << std::left << std::setw(14) << tr("rep.residuo")
         << std::right << std::setw(5) << res.df_residual
         << std::setw(16) << std::fixed << std::setprecision(4) << res.ss_residual
         << std::setw(15) << std::fixed << std::setprecision(4) << res.ms_residual << "\n";
@@ -351,18 +352,18 @@ std::string RegressionEngine::format_report(const RegressionResult& res) {
         << std::right << std::setw(5) << res.df_total
         << std::setw(16) << std::fixed << std::setprecision(4) << res.ss_total << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "F tabelado (5%) = " << std::fixed << std::setprecision(2) << res.f_tab_5
-        << "   F tabelado (1%) = " << res.f_tab_1 << "\n\n";
+    oss << tr("rep.f_tabelado_5") << std::fixed << std::setprecision(2) << res.f_tab_5
+        << tr("rep.f_tabelado_1") << res.f_tab_1 << "\n\n";
 
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                             TESTE t DOS COEFICIENTES DA REGRESSAO                       \n";
+    oss << tr("rep.teste_t_dos_coeficientes_da_regressao");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << std::left << std::setw(18) << "Coeficiente"
-        << std::right << std::setw(16) << "Estimativa"
-        << std::setw(15) << "Erro Padrao"
-        << std::setw(12) << "t calc"
-        << std::setw(12) << "p-valor"
-        << "  Signif" << "\n";
+    oss << std::left << std::setw(18) << tr("rep.coeficiente")
+        << std::right << std::setw(16) << tr("rep.estimativa_2")
+        << std::setw(15) << tr("rep.erro_padrao_2")
+        << std::setw(12) << tr("rep.t_calc")
+        << std::setw(12) << tr("rep.p_valor")
+        << tr("rep.signif") << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
     for (const auto& c : res.coefficients) {
         oss << std::left << std::setw(18) << c.name
@@ -374,8 +375,8 @@ std::string RegressionEngine::format_report(const RegressionResult& res) {
     }
     oss << "-----------------------------------------------------------------------------------------\n";
     oss << "** p < 0.01   * p < 0.05   ns p >= 0.05\n";
-    oss << "Dica: escolha o menor grau cujo coeficiente de maior grau seja significativo e que tenha\n";
-    oss << "interpretacao biologica; R2 alto por si so nao justifica um polinomio de grau elevado.\n";
+    oss << tr("rep.dica_escolha_o_menor_grau_cujo");
+    oss << tr("rep.interpretacao_biologica_r2_alto_por_si_so");
     return oss.str();
 }
 
@@ -401,13 +402,13 @@ std::string sig_code(double p, double alpha) {
 std::string fmt_p(double p) {
     if (!std::isfinite(p)) return "-";
     if (p < 0.0001) return "<0.0001";
-    std::ostringstream o;
+    i18n::Out o;
     o << std::fixed << std::setprecision(4) << p;
     return o.str();
 }
 
 std::string equation_text(const std::vector<double>& b) {
-    std::ostringstream o;
+    i18n::Out o;
     o << "Y = " << RegressionEngine::format_number(b[0]);
     for (size_t k = 1; k < b.size(); ++k) {
         o << (b[k] < 0 ? " - " : " + ") << RegressionEngine::format_number(std::abs(b[k])) << "*X";
@@ -436,7 +437,7 @@ TreatmentRegressionResult RegressionEngine::treatment_regression(const std::vect
 
     size_t k = levels_in.size();
     if (k != means_in.size() || k != n_in.size()) {
-        res.error_message = "Dados inconsistentes para a regressao nos tratamentos.";
+        res.error_message = tr("rep.dados_inconsistentes_para_a_regressao_nos");
         return res;
     }
     // Sort by level
@@ -450,20 +451,20 @@ TreatmentRegressionResult RegressionEngine::treatment_regression(const std::vect
     }
     for (size_t i = 0; i < k; ++i) {
         if (!std::isfinite(res.levels[i]) || !std::isfinite(res.means[i]) || res.n[i] <= 0) {
-            res.error_message = "Ha niveis sem valor numerico ou sem observacoes.";
+            res.error_message = tr("rep.ha_niveis_sem_valor_numerico_ou_sem");
             return res;
         }
         if (i > 0 && res.levels[i] == res.levels[i - 1]) {
-            res.error_message = "Ha niveis repetidos: cada tratamento deve ter um valor de X diferente.";
+            res.error_message = tr("rep.ha_niveis_repetidos_cada_tratamento_deve");
             return res;
         }
     }
     if (k < 3) {
-        res.error_message = "A regressao nos tratamentos precisa de pelo menos 3 niveis quantitativos.";
+        res.error_message = tr("rep.a_regressao_nos_tratamentos_precisa_de");
         return res;
     }
     if (df_error <= 0 || !(ms_error > 0.0)) {
-        res.error_message = "Quadrado medio do residuo invalido para a regressao nos tratamentos.";
+        res.error_message = tr("rep.quadrado_medio_do_residuo_invalido_para_a");
         return res;
     }
 
@@ -569,21 +570,21 @@ TreatmentRegressionResult RegressionEngine::treatment_regression(const std::vect
     res.ok = true;
 
     // ---------------- Report ----------------
-    const char* names[] = { "", "linear", "quadratico", "cubico" };
-    const char* model_names[] = { "", "Linear", "Quadratico", "Cubico" };
-    std::ostringstream o;
+    const std::string names[] = { "", tr("rep.linear"), tr("rep.quadratico"), tr("rep.cubico") };
+    const std::string model_names[] = { "", tr("rep.linear_2"), tr("rep.quadratico_2"), tr("rep.cubico_2") };
+    i18n::Out o;
     std::string bar(84, '-');
     o << bar << "\n";
-    o << "REGRESSAO NOS NIVEIS QUANTITATIVOS: " << title << "\n";
+    o << tr("rep.regressao_nos_niveis_quantitativos") << title << "\n";
     o << bar << "\n";
-    o << "Nivel (X)        Media          n\n";
+    o << tr("rep.nivel_x_media_n");
     for (size_t i = 0; i < k; ++i) {
         o << std::left << std::setw(17) << format_number(res.levels[i]) << std::setw(15) << format_number(res.means[i])
           << res.n[i] << "\n";
     }
     o << std::right << "\n";
-    o << std::left << std::setw(32) << "Fonte de variacao" << std::right << std::setw(5) << "GL" << std::setw(14) << "SQ"
-      << std::setw(14) << "QM" << std::setw(10) << "F" << std::setw(10) << "p-valor" << "  Signif\n";
+    o << std::left << std::setw(32) << tr("rep.fonte_de_variacao_2") << std::right << std::setw(5) << tr("rep.gl_2") << std::setw(14) << tr("rep.sq_2")
+      << std::setw(14) << tr("rep.qm") << std::setw(10) << "F" << std::setw(10) << tr("rep.p_valor") << tr("rep.signif_2");
     o << bar << "\n";
     auto row = [&](const std::string& name, int df, double ss, double f, double p) {
         o << std::left << std::setw(32) << name << std::right << std::setw(5) << df
@@ -592,28 +593,28 @@ TreatmentRegressionResult RegressionEngine::treatment_regression(const std::vect
         if (df > 0 && std::isfinite(f)) o << std::setw(10) << std::setprecision(3) << f << std::setw(10) << fmt_p(p) << "  " << sig_code(p, alpha);
         o << "\n";
     };
-    for (int d = 1; d <= D; ++d) row(std::string("Efeito ") + names[d], 1, res.ss_effect[d - 1], res.f_effect[d - 1], res.p_effect[d - 1]);
-    if (res.df_dev[D - 1] > 0) row("Desvios da regressao", res.df_dev[D - 1], res.ss_dev[D - 1], res.f_dev[D - 1], res.p_dev[D - 1]);
-    row("(Tratamentos)", res.df_treatments, res.ss_treatments, (res.ss_treatments / res.df_treatments) / ms_error,
+    for (int d = 1; d <= D; ++d) row(std::string(tr("rep.efeito")) + names[d], 1, res.ss_effect[d - 1], res.f_effect[d - 1], res.p_effect[d - 1]);
+    if (res.df_dev[D - 1] > 0) row(tr("rep.desvios_da_regressao"), res.df_dev[D - 1], res.ss_dev[D - 1], res.f_dev[D - 1], res.p_dev[D - 1]);
+    row(tr("rep.tratamentos_2"), res.df_treatments, res.ss_treatments, (res.ss_treatments / res.df_treatments) / ms_error,
         f_p_value((res.ss_treatments / res.df_treatments) / ms_error, (double)res.df_treatments, (double)df_error));
-    o << std::left << std::setw(32) << "Residuo" << std::right << std::setw(5) << df_error << std::setw(14) << ""
+    o << std::left << std::setw(32) << tr("rep.residuo") << std::right << std::setw(5) << df_error << std::setw(14) << ""
       << std::setw(14) << std::fixed << std::setprecision(4) << ms_error << "\n";
     o << bar << "\n";
-    o << "Cada efeito (1 GL) e os desvios sao testados contra o quadrado medio do residuo da ANOVA.\n\n";
+    o << tr("rep.cada_efeito_1_gl_e_os_desvios_sao");
 
-    o << "MODELOS AJUSTADOS AS MEDIAS\n";
+    o << tr("rep.modelos_ajustados_as_medias");
     for (int d = 1; d <= D; ++d) {
         o << "  " << std::left << std::setw(11) << model_names[d] << std::right << equation_text(res.coef[d - 1])
           << "\n             R2 = " << std::fixed << std::setprecision(4) << res.r2[d - 1]
-          << "   efeito de grau " << d << ": p = " << fmt_p(res.p_effect[d - 1]) << " (" << sig_code(res.p_effect[d - 1], alpha) << ")";
-        if (res.df_dev[d - 1] > 0) o << "   desvios: p = " << fmt_p(res.p_dev[d - 1]) << " (" << sig_code(res.p_dev[d - 1], alpha) << ")";
+          << tr("rep.efeito_de_grau") << d << ": p = " << fmt_p(res.p_effect[d - 1]) << " (" << sig_code(res.p_effect[d - 1], alpha) << ")";
+        if (res.df_dev[d - 1] > 0) o << tr("rep.desvios_p") << fmt_p(res.p_dev[d - 1]) << " (" << sig_code(res.p_dev[d - 1], alpha) << ")";
         o << "\n";
         if (d == 2 && res.coef[1][2] != 0.0) {
             const auto& b = res.coef[1];
             double xs = -b[1] / (2.0 * b[2]);
             double ys = poly_eval(b, xs);
-            o << "             Ponto de " << (b[2] < 0 ? "maximo" : "minimo") << ": X = " << format_number(xs) << ", Y = " << format_number(ys);
-            if (xs < res.levels.front() || xs > res.levels.back()) o << "  (fora da faixa estudada: nao extrapole)";
+            o << tr("rep.ponto_de") << (b[2] < 0 ? tr("rep.maximo") : tr("rep.minimo")) << ": X = " << format_number(xs) << ", Y = " << format_number(ys);
+            if (xs < res.levels.front() || xs > res.levels.back()) o << tr("rep.fora_da_faixa_estudada_nao_extrapole");
             o << "\n";
         }
     }
@@ -621,15 +622,15 @@ TreatmentRegressionResult RegressionEngine::treatment_regression(const std::vect
     if (res.suggested_degree > 0) {
         int d = res.suggested_degree;
         bool dev_ok = res.df_dev[d - 1] == 0 || res.p_dev[d - 1] >= alpha;
-        o << "Modelo indicado: " << model_names[d] << " (" << equation_text(res.coef[d - 1]) << ", R2 = "
+        o << tr("rep.modelo_indicado") << model_names[d] << " (" << equation_text(res.coef[d - 1]) << ", R2 = "
           << std::fixed << std::setprecision(4) << res.r2[d - 1] << ").\n";
-        if (dev_ok) o << "Criterio: menor grau com efeito significativo e desvios da regressao nao significativos.\n";
-        else o << "Atencao: os desvios continuam significativos; nenhum polinomio ate o grau " << D
-               << " descreve bem as medias (considere outro modelo ou comparar as medias por teste).\n";
+        if (dev_ok) o << tr("rep.criterio_menor_grau_com_efeito");
+        else o << tr("rep.atencao_os_desvios_continuam") << D
+               << tr("rep.descreve_bem_as_medias_considere_outro");
     } else {
-        o << "Nenhum efeito de regressao foi significativo: a resposta nao varia de forma polinomial com X neste intervalo.\n";
+        o << tr("rep.nenhum_efeito_de_regressao_foi");
     }
-    o << "Escolha o modelo final tambem pelo sentido biologico; evite o grau 3 quando so ha 4 niveis.\n";
+    o << tr("rep.escolha_o_modelo_final_tambem_pelo");
     res.formatted_report = o.str();
     return res;
 }

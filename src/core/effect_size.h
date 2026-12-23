@@ -9,6 +9,7 @@
 // (the others at the general mean: the least favourable configuration), lambda = r D^2 / (2 s^2), as in
 // R's power.anova.test; and the Tukey DMS = q(1-alpha, t, GLr) raiz(QMr / r).
 
+#include "i18n.h"
 #include "anova.h"
 #include "distributions.h"
 #include <algorithm>
@@ -69,10 +70,10 @@ struct EffectRow {
 };
 
 inline std::string magnitude_of(double f) {
-    if (f < 0.10) return "desprezivel";
-    if (f < 0.25) return "pequeno";
-    if (f < 0.40) return "medio";
-    return "grande";
+    if (f < 0.10) return tr("rep.desprezivel");
+    if (f < 0.25) return tr("rep.pequeno");
+    if (f < 0.40) return tr("rep.medio");
+    return tr("rep.grande");
 }
 
 inline std::vector<EffectRow> effects(const AnovaResult& res, double alpha = 0.05) {
@@ -136,7 +137,7 @@ struct Plan {
 };
 
 inline std::string num(double v, int dec = 4) {
-    std::ostringstream o;
+    i18n::Out o;
     o << std::fixed << std::setprecision(dec) << v;
     std::string s = o.str();
     for (auto& c : s) if (c == '.') c = ',';
@@ -153,12 +154,11 @@ inline Plan plan_replications(const AnovaResult& res, double delta_pct, double t
     p.target = target;
     p.alpha = alpha;
     if (p.kind == 0) {
-        p.error = "O planejamento de repeticoes cobre DIC e DBC (simples ou fatorial). Para parcelas subdivididas, quadrado latino "
-                  "e analise conjunta o numero de graus de liberdade nao depende so das repeticoes.";
+        p.error = tr("rep.o_planejamento_de_repeticoes_cobre_dic_e");
         return p;
     }
     if (p.t < 2 || !(p.mse > 0.0) || p.mean == 0.0 || !(delta_pct > 0.0)) {
-        p.error = "Planejamento: rode uma ANOVA com pelo menos 2 tratamentos e informe uma diferenca maior que zero.";
+        p.error = tr("rep.planejamento_rode_uma_anova_com_pelo");
         return p;
     }
     double nsum = 0.0;
@@ -183,34 +183,32 @@ inline Plan plan_replications(const AnovaResult& res, double delta_pct, double t
     for (int r = r_max + 1; p.r_needed == 0 && r <= 1000; ++r)
         if (power_f(p.t - 1, df_error_for(p.kind, p.t, r), r * p.delta * p.delta / (2.0 * p.mse), alpha) >= target) { r_far = r; break; }
 
-    std::ostringstream o;
+    i18n::Out o;
     std::string bar(89, '-');
-    o << bar << "\n" << std::string(22, ' ') << "PLANEJAMENTO: NUMERO DE REPETICOES E PODER\n" << bar << "\n";
-    o << "Delineamento: " << (p.kind == 1 ? "DIC" : "DBC") << " com " << p.t << " tratamentos   QM Residuo (variancia) = " << num(p.mse)
-      << "   Media geral = " << num(p.mean) << "\n";
-    o << "Diferenca a detectar: " << num(delta_pct, 1) << "% da media = " << num(p.delta) << "   alfa = " << num(alpha, 2)
-      << "   poder desejado = " << num(100 * target, 0) << "%\n\n";
-    o << std::right << std::setw(6) << "Rep." << std::setw(10) << "GL res." << std::setw(13) << "Poder (F)" << std::setw(14) << "DMS Tukey"
-      << std::setw(14) << "DMS (% med)" << std::setw(26) << ("Dif. detectavel " + num(100 * target, 0) + "%") << "\n" << bar << "\n";
+    o << bar << "\n" << std::string(22, ' ') << tr("rep.planejamento_numero_de_repeticoes_e_poder") << bar << "\n";
+    o << tr("rep.delineamento_2") << tr(p.kind == 1 ? "rep.dic" : "rep.dbc") << tr("rep.com") << p.t << tr("rep.tratamentos_qm_residuo_variancia") << num(p.mse)
+      << tr("rep.media_geral_2") << num(p.mean) << "\n";
+    o << tr("rep.diferenca_a_detectar") << num(delta_pct, 1) << tr("rep.da_media") << num(p.delta) << tr("rep.alfa") << num(alpha, 2)
+      << tr("rep.poder_desejado") << num(100 * target, 0) << "%\n\n";
+    o << std::right << std::setw(6) << tr("rep.rep_2") << std::setw(10) << tr("rep.gl_res") << std::setw(13) << tr("rep.poder_f") << std::setw(14) << tr("rep.dms_tukey")
+      << std::setw(14) << tr("rep.dms_med") << std::setw(26) << (tr("rep.dif_detectavel") + num(100 * target, 0) + "%") << "\n" << bar << "\n";
     for (const auto& x : p.rows) {
-        std::string mark = x.r == p.r_now ? "  <- atual" : (x.r == p.r_needed ? "  <- minimo" : "");
-        if (x.r == p.r_now && x.r == p.r_needed) mark = "  <- atual (= minimo)";
+        std::string mark = x.r == p.r_now ? tr("rep.atual") : (x.r == p.r_needed ? tr("rep.minimo_2") : "");
+        if (x.r == p.r_now && x.r == p.r_needed) mark = tr("rep.atual_minimo");
         o << std::setw(6) << x.r << std::setw(10) << x.df_e << std::setw(12) << num(100 * x.power, 1) << "%" << std::setw(14) << num(x.dms)
           << std::setw(13) << num(x.dms_pct, 1) << "%" << std::setw(17) << num(x.detectable) << " (" << num(100 * x.detectable / std::abs(p.mean), 1)
           << "%)" << mark << "\n";
     }
     o << bar << "\n";
     if (p.r_needed > 0)
-        o << "Para detectar " << num(delta_pct, 1) << "% de diferenca entre dois tratamentos com " << num(100 * target, 0) << "% de poder sao necessarias "
-          << p.r_needed << " repeticoes por tratamento.\n";
+        o << tr("rep.para_detectar") << num(delta_pct, 1) << tr("rep.de_diferenca_entre_dois_tratamentos_com") << num(100 * target, 0) << tr("rep.de_poder_sao_necessarias")
+          << p.r_needed << tr("rep.repeticoes_por_tratamento");
     else
-        o << "Com ate " << r_max << " repeticoes o poder nao chega a " << num(100 * target, 0) << "%"
-          << (r_far > 0 ? " (seriam necessarias " + std::to_string(r_far) + " repeticoes)" : std::string(" (nem com 1000 repeticoes)"))
-          << ".\nA variabilidade (CV = " << num(res.cv_percent, 1)
-          << "%) e alta para a diferenca pedida: reduza o erro (blocagem, parcelas maiores) ou aceite uma diferenca maior.\n";
-    o << "Poder (F): chance de o teste F de tratamentos dar significativo se os dois tratamentos extremos diferirem nesse valor e os\n"
-         "demais ficarem na media (situacao menos favoravel). DMS Tukey: diferenca minima significativa entre duas medias.\n"
-         "A variancia usada e o QM Residuo desta ANOVA; o planejamento vale para um novo experimento em condicoes parecidas.\n";
+        o << tr("rep.com_ate") << r_max << tr("rep.repeticoes_o_poder_nao_chega_a") << num(100 * target, 0) << "%"
+          << (r_far > 0 ? tr("rep.seriam_necessarias") + std::to_string(r_far) + tr("rep.repeticoes_2") : std::string(tr("rep.nem_com_1000_repeticoes")))
+          << tr("rep.a_variabilidade_cv") << num(res.cv_percent, 1)
+          << tr("rep.e_alta_para_a_diferenca_pedida_reduza_o");
+    o << tr("rep.poder_f_chance_de_o_teste_f_de");
     p.report = o.str();
     return p;
 }
@@ -218,28 +216,24 @@ inline Plan plan_replications(const AnovaResult& res, double delta_pct, double t
 inline std::string effects_report(const AnovaResult& res, double alpha = 0.05) {
     auto ef = effects(res, alpha);
     if (ef.empty()) return "";
-    std::ostringstream o;
+    i18n::Out o;
     std::string bar(89, '-');
-    o << bar << "\n" << std::string(30, ' ') << "TAMANHO DE EFEITO E PODER\n" << bar << "\n";
-    o << std::left << std::setw(24) << "FV" << std::right << std::setw(5) << "GL" << std::setw(8) << "eta2" << std::setw(12) << "eta2 parc."
-      << std::setw(14) << "omega2 parc." << std::setw(9) << "f Cohen" << std::setw(13) << "Magnitude" << std::setw(7) << "Poder" << "\n" << bar << "\n";
+    o << bar << "\n" << std::string(30, ' ') << tr("rep.tamanho_de_efeito_e_poder") << bar << "\n";
+    o << std::left << std::setw(24) << tr("rep.fv") << std::right << std::setw(5) << tr("rep.gl_2") << std::setw(8) << tr("rep.eta2") << std::setw(12) << tr("rep.eta2_parc")
+      << std::setw(14) << tr("rep.omega2_parc") << std::setw(9) << tr("rep.f_cohen") << std::setw(13) << tr("rep.magnitude") << std::setw(7) << tr("rep.poder") << "\n" << bar << "\n";
     for (const auto& x : ef) {
-        std::string name = x.source.size() > 23 ? x.source.substr(0, 23) : x.source;
+        std::string name = i18n::clip(x.source, 23);
         o << std::left << std::setw(24) << name << std::right << std::setw(5) << x.df << std::setw(8) << num(x.eta2, 3) << std::setw(12) << num(x.eta2p, 3)
           << std::setw(14) << num(x.omega2p, 3) << std::setw(9) << num(x.cohen_f, 3) << std::setw(13) << x.magnitude << std::setw(6)
           << num(100 * x.power, 0) << "%\n";
     }
     o << bar << "\n";
-    o << "eta2 = fracao da variacao total explicada; eta2 e omega2 parciais = em relacao ao residuo que testa o efeito\n"
-         "(omega2 corrige o vies do eta2 e e o mais indicado para publicar). f de Cohen: 0,10 pequeno; 0,25 medio; 0,40 grande.\n"
-         "Poder = poder observado (alfa = " << num(alpha, 2) << "), calculado com o proprio efeito estimado: acompanha o p-valor e nao\n"
-         "prova ausencia de efeito quando o F e ns. Para planejar experimentos use a secao Testes de Medias -> 'Planejar repeticoes'.\n";
+    o << tr("rep.eta2_fracao_da_variacao_total_explicada") << num(alpha, 2) << tr("rep.calculado_com_o_proprio_efeito_estimado");
     Plan pl = plan_replications(res, 10.0, 0.8, alpha, 20);
     if (pl.ok && pl.r_now >= 2) {
         for (const auto& x : pl.rows)
             if (x.r == pl.r_now)
-                o << "Com as " << pl.r_now << " repeticoes deste ensaio, a menor diferenca entre dois tratamentos detectada com 80% de poder\n"
-                     "e " << num(x.detectable) << " (" << num(100 * x.detectable / std::abs(pl.mean), 1) << "% da media); a DMS de Tukey e "
+                o << tr("rep.com_as") << pl.r_now << tr("rep.repeticoes_deste_ensaio_a_menor_diferenca") << num(x.detectable) << " (" << num(100 * x.detectable / std::abs(pl.mean), 1) << tr("rep.da_media_a_dms_de_tukey_e")
                   << num(x.dms) << " (" << num(x.dms_pct, 1) << "%).\n";
     }
     return o.str();

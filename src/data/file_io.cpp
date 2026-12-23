@@ -1,3 +1,4 @@
+#include "../core/i18n.h"
 #include "file_io.h"
 #include "rio.h"
 #include <fstream>
@@ -72,7 +73,7 @@ DataMatrix FileIO::load_table_file(const std::string& filepath, char delimiter) 
     auto ds = rio::Rio::import_data(filepath, opts);
     DataMatrix mat = ds.to_data_matrix();
     mat.source_path = filepath;
-    mat.detected_format = ds.info.format_name;
+    mat.detected_format = tr(ds.info.format_name.c_str());
     mat.detected_extension = ds.info.input;
     mat.raw_cells = ds.raw_cells;
     return mat;
@@ -186,7 +187,7 @@ DataMatrix FileIO::parse_table_text(const std::string& text) {
     mat.col_names.resize(max_cols);
     for (int c = 0; c < max_cols; ++c) {
         if (has_header && c < (int)raw_cells[0].size() && !raw_cells[0][c].empty()) mat.col_names[c] = raw_cells[0][c];
-        else mat.col_names[c] = "Col " + std::to_string(c + 1);
+        else mat.col_names[c] = tr("dat.col") + std::to_string(c + 1);
     }
 
     for (size_t r = start_row; r < raw_cells.size(); ++r) {
@@ -237,7 +238,7 @@ bool FileIO::export_html_report(const std::string& filepath, const std::string& 
     std::ofstream file(filepath);
     if (!file.is_open()) return false;
 
-    file << "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n";
+    file << "<!DOCTYPE html>\n<html lang=\"" << i18n::language_code(i18n::get_language()) << "\">\n<head>\n";
     file << "<meta charset=\"UTF-8\">\n";
     auto esc = [](const std::string& in) {
         std::string o;
@@ -258,9 +259,9 @@ bool FileIO::export_html_report(const std::string& filepath, const std::string& 
     file << ".footer { margin-top: 20px; font-size: 12px; color: #64748b; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 10px; }\n";
     file << "</style>\n</head>\n<body>\n";
     file << "<div class=\"container\">\n";
-    file << "<h1>DataVance - Relatorio Estatistico</h1>\n";
+    file << tr("dat.h1_datavance_relatorio_estatistico_h1");
     file << "<pre>" << esc(text_content) << "</pre>\n";
-    file << "<div class=\"footer\">Gerado por DataVance para Windows 11 (C++)</div>\n";
+    file << tr("dat.div_class_footer_gerado_por_datavance");
     file << "</div>\n</body>\n</html>\n";
 
     return true;
@@ -310,18 +311,18 @@ std::vector<double> FileIO::apply_transformation(const std::vector<double>& inpu
 
 std::string FileIO::transformation_name(DataTransformation transform) {
     switch (transform) {
-        case DataTransformation::None: return "Nenhuma (Dados Originais)";
-        case DataTransformation::Sqrt: return "Raiz Quadrada: sqrt(x)";
-        case DataTransformation::SqrtPlusHalf: return "Raiz Quadrada com Constante: sqrt(x + 0.5)";
-        case DataTransformation::Log10: return "Logaritmo na Base 10: log10(x)";
-        case DataTransformation::Log10PlusOne: return "Logaritmo com Constante: log10(x + 1)";
-        case DataTransformation::NaturalLog: return "Logaritmo Natural: ln(x)";
-        case DataTransformation::ArcSinSqrtPerc: return "Arco Seno da Raiz de %: arcsin(sqrt(x/100)), em graus";
-        case DataTransformation::Inverse: return "Inversa: 1 / x";
-        case DataTransformation::Square: return "Quadratica: x^2";
-        case DataTransformation::InverseSqrt: return "Inversa da Raiz: 1 / sqrt(x)";
+        case DataTransformation::None: return tr("dat.nenhuma_dados_originais");
+        case DataTransformation::Sqrt: return tr("dat.raiz_quadrada_sqrt_x");
+        case DataTransformation::SqrtPlusHalf: return tr("dat.raiz_quadrada_com_constante_sqrt_x_0_5");
+        case DataTransformation::Log10: return tr("dat.logaritmo_na_base_10_log10_x");
+        case DataTransformation::Log10PlusOne: return tr("dat.logaritmo_com_constante_log10_x_1");
+        case DataTransformation::NaturalLog: return tr("dat.logaritmo_natural_ln_x");
+        case DataTransformation::ArcSinSqrtPerc: return tr("dat.arco_seno_da_raiz_de_arcsin_sqrt_x_100_em");
+        case DataTransformation::Inverse: return tr("dat.inversa_1_x");
+        case DataTransformation::Square: return tr("dat.quadratica_x_2");
+        case DataTransformation::InverseSqrt: return tr("dat.inversa_da_raiz_1_sqrt_x");
     }
-    return "Nenhuma";
+    return tr("dat.nenhuma");
 }
 
 } // namespace data

@@ -1,3 +1,4 @@
+#include "../core/i18n.h"
 #include "rio.h"
 #include <limits>
 #include <cmath>
@@ -110,12 +111,12 @@ RioFileInfo Rio::get_info(const std::string& file_path_or_url) {
 
     if (ext == "clipboard") {
         info.format = "clipboard";
-        info.format_name = "Area de Transferencia (Windows Clipboard)";
+        info.format_name = "dat.area_de_transferencia_windows_clipboard";
         info.import_function = "utils::read.table() / rio::import('clipboard')";
         info.export_function = "utils::write.table() / clipr::write_clip()";
     } else if (ext == "gsheet" || ext == "url") {
         info.format = "url";
-        info.format_name = "Base de Dados Web / Google Sheets (HTTPS)";
+        info.format_name = "dat.base_de_dados_web_google_sheets_https";
         info.import_function = "curl::curl() / rio::import(url)";
         info.export_function = "rio::export()";
     } else if (ext == "csv") {
@@ -150,7 +151,7 @@ RioFileInfo Rio::get_info(const std::string& file_path_or_url) {
         info.export_function = "xml2::write_xml()";
     } else if (ext == "html" || ext == "htm") {
         info.format = "html";
-        info.format_name = "Tabela de Documento HTML (.html)";
+        info.format_name = "dat.tabela_de_documento_html_html";
         info.import_function = "xml2::read_html()";
         info.export_function = "xml2::write_xml()";
     } else if (ext == "yaml" || ext == "yml") {
@@ -210,19 +211,19 @@ RioFileInfo Rio::get_info(const std::string& file_path_or_url) {
         info.export_function = "arrow::write_feather()";
     } else if (ext == "rds" || ext == "rda" || ext == "rdata" || ext == "r") {
         info.format = "rdata";
-        info.format_name = "Objeto R Serializado (.rds, .RData, .R)";
+        info.format_name = "dat.objeto_r_serializado_rds_rdata_r";
         info.import_function = "base::readRDS() / base::load()";
         info.export_function = "base::saveRDS() / base::save()";
     } else if (ext == "zip" || ext == "csv.zip" || ext == "tar" || ext == "gz" || ext == "bz2") {
         info.format = "archive";
         info.is_compressed = true;
         info.compression_type = ext;
-        info.format_name = "Arquivo Compactado / Pacote Rio (.zip, .tar, .gz)";
+        info.format_name = "dat.arquivo_compactado_pacote_rio_zip_tar_gz";
         info.import_function = "R.utils::decompressFile() / rio::import()";
         info.export_function = "rio::export_list(..., archive = TRUE)";
     } else {
         info.format = ext.empty() ? "unknown" : ext;
-        info.format_name = "Formato Generico de Dados (." + ext + ")";
+        info.format_name = tr("dat.formato_generico_de_dados") + ext + ")";
         info.import_function = "rio::import()";
         info.export_function = "rio::export()";
     }
@@ -248,7 +249,7 @@ bool Rio::download_url_to_string(const std::string& url, std::string& out_conten
 
     HINTERNET hInternet = InternetOpenA("DataVance-Rio/1.3.0", INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0);
     if (!hInternet) {
-        error_msg = "Falha ao inicializar o subsistema de rede Windows (WinINet).";
+        error_msg = tr("dat.falha_ao_inicializar_o_subsistema_de_rede");
         return false;
     }
 
@@ -261,7 +262,7 @@ bool Rio::download_url_to_string(const std::string& url, std::string& out_conten
     if (!hUrl) {
         DWORD err = GetLastError();
         InternetCloseHandle(hInternet);
-        error_msg = "Nao foi possivel acessar o endereco URL (Codigo Win32: " + std::to_string(err) + ").";
+        error_msg = tr("dat.nao_foi_possivel_acessar_o_endereco_url") + std::to_string(err) + ").";
         return false;
     }
 
@@ -277,7 +278,7 @@ bool Rio::download_url_to_string(const std::string& url, std::string& out_conten
     InternetCloseHandle(hInternet);
 
     if (out_content.empty()) {
-        error_msg = "O servidor retornou uma resposta vazia.";
+        error_msg = tr("dat.o_servidor_retornou_uma_resposta_vazia");
         return false;
     }
 
@@ -753,7 +754,7 @@ RioDataset Rio::parse_html(const std::string& content) {
         if (c < (int)headers.size() && !headers[c].empty()) {
             ds.col_names[c] = headers[c];
         } else {
-            ds.col_names[c] = "Col " + std::to_string(c + 1);
+            ds.col_names[c] = tr("dat.col") + std::to_string(c + 1);
         }
     }
 
@@ -907,7 +908,6 @@ RioDataset Rio::parse_dif(const std::string& content) {
     std::string line;
 
     int n_vectors = 0;
-    int n_tuples = 0;
 
     while (std::getline(stream, line)) {
         std::string t = trim(line);
@@ -920,7 +920,6 @@ RioDataset Rio::parse_dif(const std::string& content) {
             std::string code, count;
             std::getline(stream, code);
             std::getline(stream, count);
-            n_tuples = std::atoi(trim(count).c_str());
         } else if (t == "DATA") {
             std::string code, count;
             std::getline(stream, code);
@@ -1277,13 +1276,12 @@ RioDataset Rio::import_via_r(const std::string& filepath, const RioImportOptions
 
     std::string rscript = get_rscript_path();
     if (rscript.empty()) {
-        ds.error_message = "Ambiente R nao encontrado no sistema. Para importar formatos como Excel (.xlsx), SPSS (.sav), SAS ou Stata, instale o R.";
+        ds.error_message = tr("dat.ambiente_r_nao_encontrado_no_sistema_para");
         return ds;
     }
 
     if (!has_r_package("rio")) {
-        ds.error_message = "O pacote R 'rio' nao esta instalado no ambiente R detectado.\n"
-                           "Procedimento: Execute no console do R:\ninstall.packages('rio')";
+        ds.error_message = tr("dat.o_pacote_r_rio_nao_esta_instalado_no");
         return ds;
     }
 
@@ -1339,7 +1337,7 @@ RioDataset Rio::import_via_r(const std::string& filepath, const RioImportOptions
 
     if (!CreateProcessA(NULL, cmdVec.data(), NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) {
         DeleteFileA(tempFile);
-        ds.error_message = "Falha ao inicializar o processo do Rscript.";
+        ds.error_message = tr("dat.falha_ao_inicializar_o_processo_do");
         return ds;
     }
 
@@ -1349,7 +1347,7 @@ RioDataset Rio::import_via_r(const std::string& filepath, const RioImportOptions
         CloseHandle(pi.hProcess);
         CloseHandle(pi.hThread);
         DeleteFileA(tempFile);
-        ds.error_message = "Tempo limite excedido ao processar o arquivo no R rio::import.";
+        ds.error_message = tr("dat.tempo_limite_excedido_ao_processar_o");
         return ds;
     }
 
@@ -1361,11 +1359,11 @@ RioDataset Rio::import_via_r(const std::string& filepath, const RioImportOptions
     if (exitCode != 0) {
         DeleteFileA(tempFile);
         if (exitCode == 2) {
-            ds.error_message = "Dependencia ausente: O pacote 'rio' nao esta instalado no ambiente R.";
+            ds.error_message = tr("dat.dependencia_ausente_o_pacote_rio_nao_esta");
         } else if (exitCode == 3) {
-            ds.error_message = "Arquivo vazio ou sem registros estruturados utilizaveis.";
+            ds.error_message = tr("dat.arquivo_vazio_ou_sem_registros");
         } else {
-            ds.error_message = "Erro ao processar arquivo com o pacote R 'rio'. O arquivo pode estar corrompido ou requerer pacote adicional.";
+            ds.error_message = tr("dat.erro_ao_processar_arquivo_com_o_pacote_r");
         }
         return ds;
     }
@@ -1379,14 +1377,14 @@ RioDataset Rio::import_via_r(const std::string& filepath, const RioImportOptions
     DeleteFileA(tempFile);
 
     if (content.empty()) {
-        ds.error_message = "Arquivo vazio ou sem dados utilizaveis apos conversao pelo rio.";
+        ds.error_message = tr("dat.arquivo_vazio_ou_sem_dados_utilizaveis");
         return ds;
     }
 
     ds = parse_delimited(content, '\t', true);
     ds.info = info;
     ds.source_path = filepath;
-    ds.import_status = "Sucesso";
+    ds.import_status = "dat.sucesso";
     ds.import_timestamp = get_current_timestamp_str();
     return ds;
 }
@@ -1425,14 +1423,14 @@ RioDataset Rio::import_data(const std::string& source, const RioImportOptions& o
             CloseClipboard();
         }
         if (content.empty()) {
-            ds.error_message = "A area de transferencia nao contem texto utilizavel.";
+            ds.error_message = tr("dat.a_area_de_transferencia_nao_contem_texto");
             return ds;
         }
     } else {
         // Local file validation
         DWORD attrs = GetFileAttributesA(source.c_str());
         if (attrs == INVALID_FILE_ATTRIBUTES) {
-            ds.error_message = "Arquivo inexistente ou inacessivel: O caminho especificado nao foi encontrado.";
+            ds.error_message = tr("dat.arquivo_inexistente_ou_inacessivel_o");
             return ds;
         }
 
@@ -1451,15 +1449,9 @@ RioDataset Rio::import_data(const std::string& source, const RioImportOptions& o
                 return ds;
             } else {
                 if (!has_r_environment()) {
-                    ds.error_message = "Dependencia ausente para formato '." + ext + "':\n"
-                                       "O ambiente R nao foi encontrado no sistema.\n\n"
-                                       "Procedimento:\n1. Baixe e instale o R oficial (https://cran.r-project.org)\n"
-                                       "2. Execute no console do R: install.packages(c('rio', 'readxl', 'haven'))";
+                    ds.error_message = tr("dat.dependencia_ausente_para_formato") + ext + tr("dat.o_ambiente_r_nao_foi_encontrado_no");
                 } else {
-                    ds.error_message = "Dependencia ausente para formato '." + ext + "':\n"
-                                       "O pacote 'rio' (ou suas dependencias como 'readxl'/'haven') nao esta instalado no ambiente R.\n\n"
-                                       "Procedimento:\nAbra o console do R e instale os pacotes executando:\n"
-                                       "install.packages(c('rio', 'readxl', 'haven'))";
+                    ds.error_message = tr("dat.dependencia_ausente_para_formato") + ext + tr("dat.o_pacote_rio_ou_suas_dependencias_como");
                 }
                 return ds;
             }
@@ -1471,9 +1463,9 @@ RioDataset Rio::import_data(const std::string& source, const RioImportOptions& o
             ds.info = info;
             ds.source_path = source;
             if (ds.rows == 0 && ds.cols == 0) {
-                ds.error_message = "Arquivo DBF vazio ou corrompido.";
+                ds.error_message = tr("dat.arquivo_dbf_vazio_ou_corrompido");
             } else {
-                ds.import_status = "Sucesso";
+                ds.import_status = "dat.sucesso";
                 ds.import_timestamp = get_current_timestamp_str();
             }
             return ds;
@@ -1485,13 +1477,13 @@ RioDataset Rio::import_data(const std::string& source, const RioImportOptions& o
             content.assign((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
             file.close();
         } else {
-            ds.error_message = "Nao foi possivel abrir o arquivo para leitura. Verifique se ele esta em uso por outro programa.";
+            ds.error_message = tr("dat.nao_foi_possivel_abrir_o_arquivo_para");
             return ds;
         }
     }
 
     if (content.empty()) {
-        ds.error_message = "Arquivo vazio: O arquivo selecionado nao contem dados utilizaveis.";
+        ds.error_message = tr("dat.arquivo_vazio_o_arquivo_selecionado_nao");
         return ds;
     }
 
@@ -1528,9 +1520,9 @@ RioDataset Rio::import_data(const std::string& source, const RioImportOptions& o
     ds.name = (last_slash != std::string::npos) ? source.substr(last_slash + 1) : source;
 
     if (ds.rows == 0 && ds.cols == 0) {
-        ds.error_message = "Arquivo sem dados utilizaveis ou formato incompativel.";
+        ds.error_message = tr("dat.arquivo_sem_dados_utilizaveis_ou_formato");
     } else {
-        ds.import_status = "Sucesso";
+        ds.import_status = "dat.sucesso";
         ds.import_timestamp = get_current_timestamp_str();
     }
 
@@ -1769,51 +1761,51 @@ RioDataset Rio::factorize(const RioDataset& ds) {
 // -------------------------------------------------------------
 
 std::string Rio::generate_dashboard_report(const RioDataset& ds) {
-    std::ostringstream oss;
+    i18n::Out oss;
 
     oss << "=========================================================================================\n";
-    oss << "            PACOTE RIO (R) - IMPORTACAO AUTOMATICA DE BANCO DE DADOS                     \n";
-    oss << "           DataVance Swiss-Army Knife for Data I/O (Versao 1.3.0 Engine)                 \n";
+    oss << tr("dat.pacote_rio_r_importacao_automatica_de");
+    oss << tr("dat.datavance_swiss_army_knife_for_data_i_o");
     oss << "=========================================================================================\n\n";
 
     // 1. File Metadata & Diagnostics (rio::get_info)
-    oss << "[DIAGNOSTICO E METADADOS DO ARQUIVO (rio::get_info)]\n";
+    oss << tr("dat.diagnostico_e_metadados_do_arquivo_rio");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "  Arquivo / Origem:       " << ds.info.file << "\n";
-    oss << "  Extensao Detectada:     " << (ds.info.input.empty() ? "(Sem extensao explicita)" : ds.info.input) << "\n";
-    oss << "  Formato Identificado:   " << ds.info.format_name << " [Codigo Rio: " << ds.info.format << "]\n";
-    oss << "  Classificacao R/Rio:    data.frame (" << ds.rows << " linhas x " << ds.cols << " colunas)\n";
-    oss << "  Tipo de Suporte:        " << ds.info.type_str << " (Motor nativo C++ de alta precisao)\n";
-    oss << "  Funcao de Leitura Rio:  " << ds.info.import_function << "\n";
-    oss << "  Funcao de Escrita Rio:  " << ds.info.export_function << "\n";
+    oss << tr("dat.arquivo_origem") << ds.info.file << "\n";
+    oss << tr("dat.extensao_detectada") << (ds.info.input.empty() ? tr("dat.sem_extensao_explicita") : ds.info.input) << "\n";
+    oss << tr("dat.formato_identificado") << tr(ds.info.format_name.c_str()) << tr("dat.codigo_rio") << ds.info.format << "]\n";
+    oss << tr("dat.classificacao_r_rio_data_frame") << ds.rows << tr("dat.linhas_x") << ds.cols << tr("dat.colunas");
+    oss << tr("dat.tipo_de_suporte") << ds.info.type_str << tr("dat.motor_nativo_c_de_alta_precisao");
+    oss << tr("dat.funcao_de_leitura_rio") << ds.info.import_function << "\n";
+    oss << tr("dat.funcao_de_escrita_rio") << ds.info.export_function << "\n";
     if (!ds.info.file_size_formatted.empty()) {
-        oss << "  Tamanho do Arquivo:     " << ds.info.file_size_formatted << " (" << ds.info.file_size_bytes << " bytes)\n";
+        oss << tr("dat.tamanho_do_arquivo") << ds.info.file_size_formatted << " (" << ds.info.file_size_bytes << " bytes)\n";
     }
     if (!ds.import_timestamp.empty()) {
-        oss << "  Data/Hora Importacao:   " << ds.import_timestamp << "\n";
+        oss << tr("dat.data_hora_importacao") << ds.import_timestamp << "\n";
     }
-    oss << "  Status da Importacao:   " << (ds.import_status.empty() ? "Concluida com sucesso" : ds.import_status) << "\n";
-    oss << "  Status de Integracao:   Base carregada e sincronizada com o Dashboard de Analise\n\n";
+    oss << tr("dat.status_da_importacao") << (ds.import_status.empty() ? tr("dat.concluida_com_sucesso") : tr(ds.import_status.c_str())) << "\n";
+    oss << tr("dat.status_de_integracao_base_carregada_e");
 
     // 2. Variable Summary (rio::str & summary)
-    oss << "[ESTRUTURA DAS VARIAVEIS (rio::str & summary)]\n";
+    oss << tr("dat.estrutura_das_variaveis_rio_str_summary");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << std::left << std::setw(6)  << "No"
-        << std::left << std::setw(20) << "Variavel"
-        << std::left << std::setw(18) << "Tipo"
-        << std::right << std::setw(8) << "Validos"
+    oss << std::left << std::setw(6)  << tr("dat.no")
+        << std::left << std::setw(20) << tr("dat.variavel")
+        << std::left << std::setw(18) << tr("dat.tipo")
+        << std::right << std::setw(8) << tr("dat.validos")
         << std::right << std::setw(8) << "NAs"
-        << std::right << std::setw(11) << "Minimo"
-        << std::right << std::setw(11) << "Media"
-        << std::right << std::setw(11) << "Maximo"
-        << std::right << std::setw(11) << "Desv.Pad."
+        << std::right << std::setw(11) << tr("dat.minimo")
+        << std::right << std::setw(11) << tr("dat.media")
+        << std::right << std::setw(11) << tr("dat.maximo")
+        << std::right << std::setw(11) << tr("dat.desv_pad")
         << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
 
     for (int c = 0; c < ds.cols; ++c) {
         const auto& cs = ds.summaries[c];
         oss << std::left << std::setw(6)  << (c + 1)
-            << std::left << std::setw(20) << (cs.name.size() > 18 ? cs.name.substr(0, 15) + "..." : cs.name)
+            << std::left << std::setw(20) << i18n::clip(cs.name, 18, "...")
             << std::left << std::setw(18) << cs.type_name
             << std::right << std::setw(8) << cs.valid_count
             << std::right << std::setw(8) << cs.missing_count;
@@ -1834,15 +1826,15 @@ std::string Rio::generate_dashboard_report(const RioDataset& ds) {
     oss << "-----------------------------------------------------------------------------------------\n\n";
 
     // 3. Head Preview (Primeiras 10 linhas)
-    oss << "[PREVIA DOS DADOS (Primeiras " << std::min(10, ds.rows) << " linhas / head)]\n";
+    oss << tr("dat.previa_dos_dados_primeiras") << std::min(10, ds.rows) << tr("dat.linhas_head");
     oss << "-----------------------------------------------------------------------------------------\n";
     oss << std::left << std::setw(6) << "Obs";
     for (int c = 0; c < std::min(8, ds.cols); ++c) {
         std::string n = ds.col_names[c];
-        if (n.size() > 11) n = n.substr(0, 8) + "...";
+        n = i18n::clip(n, 11, "...");
         oss << std::right << std::setw(12) << n;
     }
-    if (ds.cols > 8) oss << "   [+" << (ds.cols - 8) << " colunas...]";
+    if (ds.cols > 8) oss << "   [+" << (ds.cols - 8) << tr("dat.colunas_2");
     oss << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
 
@@ -1851,24 +1843,24 @@ std::string Rio::generate_dashboard_report(const RioDataset& ds) {
         oss << std::left << std::setw(6) << (r + 1);
         for (int c = 0; c < std::min(8, ds.cols); ++c) {
             std::string cell = (c < (int)ds.raw_cells[r].size()) ? ds.raw_cells[r][c] : "";
-            if (cell.size() > 10) cell = cell.substr(0, 7) + "...";
+            cell = i18n::clip(cell, 10, "...");
             oss << std::right << std::setw(12) << cell;
         }
         oss << "\n";
     }
     if (ds.rows > preview_rows) {
-        oss << "... (" << (ds.rows - preview_rows) << " observacoes restantes omitidas na previa)\n";
+        oss << "... (" << (ds.rows - preview_rows) << tr("dat.observacoes_restantes_omitidas_na_previa");
     }
     oss << "-----------------------------------------------------------------------------------------\n\n";
 
     // 4. Instructions for dashboard analysis
-    oss << "[SINCRONIZACAO COM MODULOS DE ANALISE DO DATAVANCE]\n";
+    oss << tr("dat.sincronizacao_com_modulos_de_analise_do");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "* ANOVA e Delineamentos:  Parametros pre-ajustados (K=" << ds.cols << " tratamentos, R=" << ds.rows << " repeticoes).\n";
-    oss << "* Estatistica Descritiva: Execute na aba '4. Descritiva e Normalidade' para testes completos.\n";
-    oss << "* Regressao e Curvas:     Primeira coluna (X) e segunda (Y) disponiveis para ajuste polinomial.\n";
-    oss << "* Analise Multivariada:   " << ds.cols << " variaveis numericas preparadas para ACP / PCA.\n";
-    oss << "* Graficos Visuais:       Prontos para renderizacao de medias e curvas na aba '8. Graficos'.\n";
+    oss << tr("dat.anova_e_delineamentos_parametros_pre") << ds.cols << tr("dat.tratamentos_r") << ds.rows << tr("dat.repeticoes");
+    oss << tr("dat.estatistica_descritiva_execute_na_aba_4");
+    oss << tr("dat.regressao_e_curvas_primeira_coluna_x_e");
+    oss << tr("dat.analise_multivariada") << ds.cols << tr("dat.variaveis_numericas_preparadas_para_acp");
+    oss << tr("dat.graficos_visuais_prontos_para");
     oss << "=========================================================================================\n";
 
     return oss.str();

@@ -1,3 +1,4 @@
+#include "i18n.h"
 #include "nonparametric.h"
 #include "distributions.h"
 #include <algorithm>
@@ -50,7 +51,7 @@ NonParametricResult NonParametricEngine::run_mann_whitney(const std::vector<doub
                                                          const std::string& name1,
                                                          const std::string& name2) {
     NonParametricResult res;
-    res.test_name = "Teste de Mann-Whitney (Teste U)";
+    res.test_name = tr("rep.teste_de_mann_whitney_teste_u");
     res.statistic_name = "U";
 
     int n1 = (int)sample1.size();
@@ -97,25 +98,25 @@ NonParametricResult NonParametricEngine::run_mann_whitney(const std::vector<doub
     res.rank_sums = {r1, r2};
     res.mean_ranks = {r1 / n1, r2 / n2};
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "=========================================================================================\n";
-    oss << "                              TESTE DE MANN-WHITNEY (TESTE U)                            \n";
+    oss << tr("rep.teste_de_mann_whitney_teste_u_2");
     oss << "=========================================================================================\n\n";
-    oss << "Amostra 1 (" << name1 << "): n = " << n1 << ", Soma de Postos = " << r1 << ", Posto Medio = " << std::fixed << std::setprecision(2) << (r1/n1) << "\n";
-    oss << "Amostra 2 (" << name2 << "): n = " << n2 << ", Soma de Postos = " << r2 << ", Posto Medio = " << std::fixed << std::setprecision(2) << (r2/n2) << "\n\n";
-    oss << "Estatistica U1 = " << std::fixed << std::setprecision(2) << u1 << "\n";
-    oss << "Estatistica U2 = " << std::fixed << std::setprecision(2) << u2 << "\n";
-    oss << "Estatistica U = min(U1, U2) = " << std::fixed << std::setprecision(2) << u << "\n";
-    oss << "Media esperada de U = " << std::fixed << std::setprecision(2) << mean_u << "\n";
-    oss << "Desvio padrao de U = " << std::fixed << std::setprecision(4) << sigma_u << "\n";
-    oss << "Estatistica Z (aproximacao normal) = " << std::fixed << std::setprecision(4) << z << "\n";
-    oss << "p-valor (bicaudal) = " << std::fixed << std::setprecision(5) << res.p_value
+    oss << tr("rep.amostra_1") << name1 << "): n = " << n1 << tr("rep.soma_de_postos") << r1 << tr("rep.posto_medio") << std::fixed << std::setprecision(2) << (r1/n1) << "\n";
+    oss << tr("rep.amostra_2") << name2 << "): n = " << n2 << tr("rep.soma_de_postos") << r2 << tr("rep.posto_medio") << std::fixed << std::setprecision(2) << (r2/n2) << "\n\n";
+    oss << tr("rep.estatistica_u1") << std::fixed << std::setprecision(2) << u1 << "\n";
+    oss << tr("rep.estatistica_u2") << std::fixed << std::setprecision(2) << u2 << "\n";
+    oss << tr("rep.estatistica_u_min_u1_u2") << std::fixed << std::setprecision(2) << u << "\n";
+    oss << tr("rep.media_esperada_de_u") << std::fixed << std::setprecision(2) << mean_u << "\n";
+    oss << tr("rep.desvio_padrao_de_u") << std::fixed << std::setprecision(4) << sigma_u << "\n";
+    oss << tr("rep.estatistica_z_aproximacao_normal") << std::fixed << std::setprecision(4) << z << "\n";
+    oss << tr("rep.p_valor_bicaudal") << std::fixed << std::setprecision(5) << res.p_value
         << " (" << res.significance << ")\n\n";
 
     if (res.p_value < 0.05) {
-        oss << "Conclusao: Existe diferenca estatisticamente significativa entre as duas amostras (p < 0.05).\n";
+        oss << tr("rep.conclusao_existe_diferenca");
     } else {
-        oss << "Conclusao: Nao existe diferenca estatisticamente significativa entre as duas amostras (p >= 0.05).\n";
+        oss << tr("rep.conclusao_nao_existe_diferenca");
     }
     res.formatted_report = oss.str();
 
@@ -126,7 +127,7 @@ NonParametricResult NonParametricEngine::run_kruskal_wallis(const std::vector<st
                                                            const std::vector<std::string>& group_names,
                                                            double alpha) {
     NonParametricResult res;
-    res.test_name = "Teste de Kruskal-Wallis";
+    res.test_name = tr("rep.teste_de_kruskal_wallis");
     res.statistic_name = "H";
 
     int k = (int)groups.size();
@@ -143,7 +144,7 @@ NonParametricResult NonParametricEngine::run_kruskal_wallis(const std::vector<st
     if (N <= k) return res;
     for (int g = 0; g < k; ++g) {
         if (groups[g].empty()) {
-            res.formatted_report = "ERRO: o grupo " + std::to_string(g + 1) + " nao possui observacoes.\n";
+            res.formatted_report = tr("rep.erro_o_grupo") + std::to_string(g + 1) + tr("rep.nao_possui_observacoes");
             return res;
         }
     }
@@ -158,7 +159,7 @@ NonParametricResult NonParametricEngine::run_kruskal_wallis(const std::vector<st
     for (int g = 0; g < k; ++g) {
         res.group_names[g] = (g < (int)group_names.size() && !group_names[g].empty())
                              ? group_names[g]
-                             : ("Tratamento " + std::to_string(g + 1));
+                             : (tr("rep.tratamento") + std::to_string(g + 1));
         res.sample_sizes[g] = (int)groups[g].size();
     }
 
@@ -210,25 +211,25 @@ NonParametricResult NonParametricEngine::run_kruskal_wallis(const std::vector<st
         }
     }
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "=========================================================================================\n";
-    oss << "                              TESTE DE KRUSKAL-WALLIS (H)                                \n";
+    oss << tr("rep.teste_de_kruskal_wallis_h");
     oss << "=========================================================================================\n\n";
-    oss << "Numero total de observacoes (N) = " << N << "\n";
-    oss << "Estatistica H (sem correcao) = " << std::fixed << std::setprecision(4) << h << "\n";
-    oss << "Fator de correcao de empates = " << std::fixed << std::setprecision(6) << tie_corr << "\n";
-    oss << "Estatistica H (ajustada para empates) = " << std::fixed << std::setprecision(4) << h_adj << "\n";
-    oss << "Graus de liberdade = " << res.df << "\n";
-    oss << "p-valor (Qui-quadrado) = " << std::fixed << std::setprecision(5) << res.p_value
+    oss << tr("rep.numero_total_de_observacoes_n") << N << "\n";
+    oss << tr("rep.estatistica_h_sem_correcao") << std::fixed << std::setprecision(4) << h << "\n";
+    oss << tr("rep.fator_de_correcao_de_empates") << std::fixed << std::setprecision(6) << tie_corr << "\n";
+    oss << tr("rep.estatistica_h_ajustada_para_empates") << std::fixed << std::setprecision(4) << h_adj << "\n";
+    oss << tr("rep.graus_de_liberdade") << res.df << "\n";
+    oss << tr("rep.p_valor_qui_quadrado") << std::fixed << std::setprecision(5) << res.p_value
         << " (" << res.significance << ")\n\n";
 
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                         TABELA DE POSTOS POR TRATAMENTO                                 \n";
+    oss << tr("rep.tabela_de_postos_por_tratamento");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << std::left << std::setw(28) << "Tratamento"
+    oss << std::left << std::setw(28) << tr("rep.tratamento_2")
         << std::right << std::setw(8) << "n"
-        << std::setw(18) << "Soma de Postos"
-        << std::setw(16) << "Posto Medio" << "\n";
+        << std::setw(18) << tr("rep.soma_de_postos_2")
+        << std::setw(16) << tr("rep.posto_medio_2") << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
     for (int g = 0; g < k; ++g) {
         oss << std::left << std::setw(28) << res.group_names[g]
@@ -240,16 +241,16 @@ NonParametricResult NonParametricEngine::run_kruskal_wallis(const std::vector<st
 
     if (!res.pairwise.empty()) {
         oss << "-----------------------------------------------------------------------------------------\n";
-        oss << "          COMPARACOES MULTIPLAS PAREADAS (METODO DE DUNN - SIEGEL & CASTELLAN)          \n";
+        oss << tr("rep.comparacoes_multiplas_pareadas_metodo_de");
         oss << "-----------------------------------------------------------------------------------------\n";
-        oss << std::left << std::setw(24) << "Comparacao"
-            << std::right << std::setw(16) << "Dif. Postos"
-            << std::setw(14) << "Z calc"
-            << std::setw(14) << "p ajust."
-            << std::setw(10) << "Signif." << "\n";
+        oss << std::left << std::setw(24) << tr("rep.comparacao")
+            << std::right << std::setw(16) << tr("rep.dif_postos")
+            << std::setw(14) << tr("rep.z_calc")
+            << std::setw(14) << tr("rep.p_ajust")
+            << std::setw(10) << tr("rep.signif_3") << "\n";
         oss << "-----------------------------------------------------------------------------------------\n";
         for (const auto& pw : res.pairwise) {
-            std::string comp_label = pw.group1 + " vs " + pw.group2;
+            std::string comp_label = pw.group1 + tr("rep.vs") + pw.group2;
             oss << std::left << std::setw(24) << comp_label
                 << std::right << std::setw(16) << std::fixed << std::setprecision(2) << pw.diff
                 << std::setw(14) << std::fixed << std::setprecision(4) << pw.z_calc
@@ -257,7 +258,7 @@ NonParametricResult NonParametricEngine::run_kruskal_wallis(const std::vector<st
                 << "   " << std::left << std::setw(6) << pw.significance << "\n";
         }
         oss << "-----------------------------------------------------------------------------------------\n";
-        oss << "p ajust. = p-valor corrigido por Bonferroni para " << res.pairwise.size() << " comparacoes.\n";
+        oss << tr("rep.p_ajust_p_valor_corrigido_por_bonferroni") << res.pairwise.size() << tr("rep.comparacoes");
     }
     res.formatted_report = oss.str();
 
@@ -268,8 +269,8 @@ NonParametricResult NonParametricEngine::run_friedman(const std::vector<std::vec
                                                      const std::vector<std::string>& treat_names,
                                                      double alpha) {
     NonParametricResult res;
-    res.test_name = "Teste de Friedman";
-    res.statistic_name = "Qui-Quadrado (Fr)";
+    res.test_name = tr("rep.teste_de_friedman");
+    res.statistic_name = tr("rep.qui_quadrado_fr");
 
     int k = (int)data.size();
     if (k < 2) return res;
@@ -277,7 +278,7 @@ NonParametricResult NonParametricEngine::run_friedman(const std::vector<std::vec
     if (b < 2) return res;
     for (int i = 0; i < k; ++i) {
         if ((int)data[i].size() != b) {
-            res.formatted_report = "ERRO: todos os tratamentos devem ter o mesmo numero de blocos no teste de Friedman.\n";
+            res.formatted_report = tr("rep.erro_todos_os_tratamentos_devem_ter_o");
             return res;
         }
     }
@@ -290,7 +291,7 @@ NonParametricResult NonParametricEngine::run_friedman(const std::vector<std::vec
     for (int i = 0; i < k; ++i) {
         res.group_names[i] = (i < (int)treat_names.size() && !treat_names[i].empty())
                              ? treat_names[i]
-                             : ("Tratamento " + std::to_string(i + 1));
+                             : (tr("rep.tratamento") + std::to_string(i + 1));
     }
 
     // Rank treatments within each block
@@ -341,23 +342,23 @@ NonParametricResult NonParametricEngine::run_friedman(const std::vector<std::vec
         }
     }
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "=========================================================================================\n";
-    oss << "                                  TESTE DE FRIEDMAN                                      \n";
+    oss << tr("rep.teste_de_friedman_2");
     oss << "=========================================================================================\n\n";
-    oss << "Numero de Tratamentos (k) = " << k << ", Numero de Blocos (b) = " << b << "\n";
-    oss << "Estatistica de Friedman (Fr, corrigida para empates) = " << std::fixed << std::setprecision(4) << fr << "\n";
-    oss << "Graus de liberdade = " << res.df << "\n";
-    oss << "p-valor = " << std::fixed << std::setprecision(5) << res.p_value
+    oss << tr("rep.numero_de_tratamentos_k") << k << tr("rep.numero_de_blocos_b") << b << "\n";
+    oss << tr("rep.estatistica_de_friedman_fr_corrigida_para") << std::fixed << std::setprecision(4) << fr << "\n";
+    oss << tr("rep.graus_de_liberdade") << res.df << "\n";
+    oss << tr("rep.p_valor_2") << std::fixed << std::setprecision(5) << res.p_value
         << " (" << res.significance << ")\n\n";
 
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << "                            TABELA DE POSTOS DE FRIEDMAN                                 \n";
+    oss << tr("rep.tabela_de_postos_de_friedman");
     oss << "-----------------------------------------------------------------------------------------\n";
-    oss << std::left << std::setw(28) << "Tratamento"
-        << std::right << std::setw(8) << "Blocos"
-        << std::setw(18) << "Soma de Postos"
-        << std::setw(16) << "Posto Medio" << "\n";
+    oss << std::left << std::setw(28) << tr("rep.tratamento_2")
+        << std::right << std::setw(8) << tr("rep.blocos")
+        << std::setw(18) << tr("rep.soma_de_postos_2")
+        << std::setw(16) << tr("rep.posto_medio_2") << "\n";
     oss << "-----------------------------------------------------------------------------------------\n";
     for (int i = 0; i < k; ++i) {
         oss << std::left << std::setw(28) << res.group_names[i]
@@ -370,16 +371,16 @@ NonParametricResult NonParametricEngine::run_friedman(const std::vector<std::vec
     if (!res.pairwise.empty()) {
         oss << "\n";
         oss << "-----------------------------------------------------------------------------------------\n";
-        oss << "          COMPARACOES MULTIPLAS PAREADAS (METODO DE DUNN - SIEGEL & CASTELLAN)          \n";
+        oss << tr("rep.comparacoes_multiplas_pareadas_metodo_de");
         oss << "-----------------------------------------------------------------------------------------\n";
-        oss << std::left << std::setw(24) << "Comparacao"
-            << std::right << std::setw(16) << "Dif. Postos"
-            << std::setw(14) << "Z calc"
-            << std::setw(14) << "p ajust."
-            << std::setw(10) << "Signif." << "\n";
+        oss << std::left << std::setw(24) << tr("rep.comparacao")
+            << std::right << std::setw(16) << tr("rep.dif_postos")
+            << std::setw(14) << tr("rep.z_calc")
+            << std::setw(14) << tr("rep.p_ajust")
+            << std::setw(10) << tr("rep.signif_3") << "\n";
         oss << "-----------------------------------------------------------------------------------------\n";
         for (const auto& pw : res.pairwise) {
-            std::string comp_label = pw.group1 + " vs " + pw.group2;
+            std::string comp_label = pw.group1 + tr("rep.vs") + pw.group2;
             oss << std::left << std::setw(24) << comp_label
                 << std::right << std::setw(16) << std::fixed << std::setprecision(2) << pw.diff
                 << std::setw(14) << std::fixed << std::setprecision(4) << pw.z_calc
@@ -387,7 +388,7 @@ NonParametricResult NonParametricEngine::run_friedman(const std::vector<std::vec
                 << "   " << std::left << std::setw(6) << pw.significance << "\n";
         }
         oss << "-----------------------------------------------------------------------------------------\n";
-        oss << "p ajust. = p-valor corrigido por Bonferroni para " << res.pairwise.size() << " comparacoes.\n";
+        oss << tr("rep.p_ajust_p_valor_corrigido_por_bonferroni") << res.pairwise.size() << tr("rep.comparacoes");
     }
 
     res.formatted_report = oss.str();
@@ -398,7 +399,7 @@ NonParametricResult NonParametricEngine::run_friedman(const std::vector<std::vec
 NonParametricResult NonParametricEngine::run_cochran(const std::vector<std::vector<int>>& data,
                                                     const std::vector<std::string>& treat_names) {
     NonParametricResult res;
-    res.test_name = "Teste Q de Cochran";
+    res.test_name = tr("rep.teste_q_de_cochran");
     res.statistic_name = "Q";
 
     int k = (int)data.size();
@@ -408,7 +409,7 @@ NonParametricResult NonParametricEngine::run_cochran(const std::vector<std::vect
 
     for (int i = 0; i < k; ++i) {
         if ((int)data[i].size() != b) {
-            res.formatted_report = "ERRO: todos os tratamentos devem ter o mesmo numero de blocos no teste Q de Cochran.\n";
+            res.formatted_report = tr("rep.erro_todos_os_tratamentos_devem_ter_o_2");
             return res;
         }
     }
@@ -445,13 +446,13 @@ NonParametricResult NonParametricEngine::run_cochran(const std::vector<std::vect
     res.p_value = chi_square_p_value(q, res.df);
     res.significance = significance_code(res.p_value);
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "=========================================================================================\n";
-    oss << "                                 TESTE Q DE COCHRAN                                      \n";
+    oss << tr("rep.teste_q_de_cochran_2");
     oss << "=========================================================================================\n\n";
-    oss << "Estatistica Q = " << std::fixed << std::setprecision(4) << q << "\n";
-    oss << "Graus de liberdade = " << res.df << "\n";
-    oss << "p-valor = " << std::fixed << std::setprecision(5) << res.p_value
+    oss << tr("rep.estatistica_q") << std::fixed << std::setprecision(4) << q << "\n";
+    oss << tr("rep.graus_de_liberdade") << res.df << "\n";
+    oss << tr("rep.p_valor_2") << std::fixed << std::setprecision(5) << res.p_value
         << " (" << res.significance << ")\n\n";
     res.formatted_report = oss.str();
 
@@ -461,8 +462,8 @@ NonParametricResult NonParametricEngine::run_cochran(const std::vector<std::vect
 NonParametricResult NonParametricEngine::run_bartlett(const std::vector<std::vector<double>>& groups,
                                                      const std::vector<std::string>& group_names) {
     NonParametricResult res;
-    res.test_name = "Teste de Bartlett (Homogeneidade de Variancias)";
-    res.statistic_name = "Qui-Quadrado";
+    res.test_name = tr("rep.teste_de_bartlett_homogeneidade_de");
+    res.statistic_name = tr("rep.qui_quadrado_2");
 
     int k = (int)groups.size();
     if (k < 2) return res;
@@ -473,8 +474,8 @@ NonParametricResult NonParametricEngine::run_bartlett(const std::vector<std::vec
             res.p_value = 1.0;
             res.significance = "";
             res.ok = false;
-            res.formatted_report = "ERRO: o teste de Bartlett exige pelo menos 2 observacoes em cada grupo (grupo "
-                                   + std::to_string(i + 1) + " possui " + std::to_string(groups[i].size()) + ").\n";
+            res.formatted_report = tr("rep.erro_o_teste_de_bartlett_exige_pelo_menos")
+                                   + std::to_string(i + 1) + tr("rep.possui") + std::to_string(groups[i].size()) + ").\n";
             return res;
         }
     }
@@ -518,12 +519,12 @@ NonParametricResult NonParametricEngine::run_bartlett(const std::vector<std::vec
         res.df = k - 1;
         res.p_value = 1.0;
         res.significance = "ns";
-        std::ostringstream oss;
+        i18n::Out oss;
         oss << "=========================================================================================\n";
-        oss << "                   TESTE DE BARTLETT (HOMOGENEIDADE DE VARIANCIAS)                       \n";
+        oss << tr("rep.teste_de_bartlett_homogeneidade_de_2");
         oss << "=========================================================================================\n\n";
-        oss << "Aviso: Todas as amostras possuem variancia nula (dados constantes).\n";
-        oss << "Teste de Bartlett nao aplicavel.\n";
+        oss << tr("rep.aviso_todas_as_amostras_possuem_variancia");
+        oss << tr("rep.teste_de_bartlett_nao_aplicavel");
         res.formatted_report = oss.str();
         return res;
     }
@@ -534,16 +535,16 @@ NonParametricResult NonParametricEngine::run_bartlett(const std::vector<std::vec
         res.df = k - 1;
         res.p_value = 0.0;
         res.significance = "**";
-        std::ostringstream oss;
+        i18n::Out oss;
         oss << "=========================================================================================\n";
-        oss << "                   TESTE DE BARTLETT (HOMOGENEIDADE DE VARIANCIAS)                       \n";
+        oss << tr("rep.teste_de_bartlett_homogeneidade_de_2");
         oss << "=========================================================================================\n\n";
-        oss << "Aviso: Pelo menos um dos tratamentos possui variancia nula (dados identicos),\n";
-        oss << "enquanto outros possuem variancia positiva. A estatistica de Bartlett diverge (M -> Inf).\n\n";
-        oss << "Qui-Quadrado Calculado = Infinito\n";
-        oss << "Graus de liberdade = " << res.df << "\n";
-        oss << "p-valor < 0.00001 (**)\n\n";
-        oss << "Conclusao: As variancias sao HETEROGENEAS (heterocedasticidade extrema, p < 0.01).\n";
+        oss << tr("rep.aviso_pelo_menos_um_dos_tratamentos");
+        oss << tr("rep.enquanto_outros_possuem_variancia");
+        oss << tr("rep.qui_quadrado_calculado_infinito");
+        oss << tr("rep.graus_de_liberdade") << res.df << "\n";
+        oss << tr("rep.p_valor_0_00001");
+        oss << tr("rep.conclusao_as_variancias_sao_heterogeneas");
         res.formatted_report = oss.str();
         return res;
     }
@@ -568,23 +569,23 @@ NonParametricResult NonParametricEngine::run_bartlett(const std::vector<std::vec
     res.p_value = chi_square_p_value(chi_sq, res.df);
     res.significance = significance_code(res.p_value);
 
-    std::ostringstream oss;
+    i18n::Out oss;
     oss << "=========================================================================================\n";
-    oss << "                   TESTE DE BARTLETT (HOMOGENEIDADE DE VARIANCIAS)                       \n";
+    oss << tr("rep.teste_de_bartlett_homogeneidade_de_2");
     oss << "=========================================================================================\n\n";
-    oss << "Variancia Combinada (Pooled) = " << std::fixed << std::setprecision(4) << s2_pooled << "\n";
-    oss << "Estatistica M = " << std::fixed << std::setprecision(4) << M << "\n";
-    oss << "Fator de Correcao C = " << std::fixed << std::setprecision(5) << C << "\n";
-    oss << "Qui-Quadrado Calculado = " << std::fixed << std::setprecision(4) << chi_sq << "\n";
-    oss << "Graus de liberdade = " << res.df << "\n";
-    oss << "p-valor = " << std::fixed << std::setprecision(5) << res.p_value
+    oss << tr("rep.variancia_combinada_pooled") << std::fixed << std::setprecision(4) << s2_pooled << "\n";
+    oss << tr("rep.estatistica_m") << std::fixed << std::setprecision(4) << M << "\n";
+    oss << tr("rep.fator_de_correcao_c") << std::fixed << std::setprecision(5) << C << "\n";
+    oss << tr("rep.qui_quadrado_calculado") << std::fixed << std::setprecision(4) << chi_sq << "\n";
+    oss << tr("rep.graus_de_liberdade") << res.df << "\n";
+    oss << tr("rep.p_valor_2") << std::fixed << std::setprecision(5) << res.p_value
         << " (" << res.significance << ")\n\n";
 
     if (res.p_value >= 0.05) {
-        oss << "Conclusao: Nao ha evidencia de heterogeneidade de variancias (p >= 0.05);\n";
-        oss << "           a pressuposicao de homocedasticidade da ANOVA pode ser mantida.\n";
+        oss << tr("rep.conclusao_nao_ha_evidencia_de");
+        oss << tr("rep.a_pressuposicao_de_homocedasticidade_da");
     } else {
-        oss << "Conclusao: As variancias sao HETEROGENEAS (heterocedasticidade detectada, p < 0.05).\n";
+        oss << tr("rep.conclusao_as_variancias_sao_heterogeneas_2");
     }
     res.formatted_report = oss.str();
 

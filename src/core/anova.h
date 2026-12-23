@@ -1,5 +1,6 @@
 #pragma once
 
+#include "i18n.h"
 #include <string>
 #include <vector>
 #include <map>
@@ -118,8 +119,8 @@ public:
     // data[a][b][rep]: observation for level a of Factor A, level b of Factor B, replicate rep
     static AnovaResult run_factorial_2(const std::vector<std::vector<std::vector<double>>>& data,
                                        bool is_blocks = false,
-                                       const std::string& factor_a_name = "Fator A",
-                                       const std::string& factor_b_name = "Fator B",
+                                       const std::string& factor_a_name = tr("rep.fator_a"),
+                                       const std::string& factor_b_name = tr("rep.fator_b"),
                                        const std::vector<std::string>& levels_a_names = {},
                                        const std::vector<std::string>& levels_b_names = {});
 
@@ -130,7 +131,7 @@ public:
     // Adds Mauchly's sphericity test and the Greenhouse-Geisser and Huynh-Feldt corrections
     // (as stats::mauchly.test and anova.mlm(..., X = ~1, test = "Spherical") in R).
     static AnovaResult run_split_plot_time(const std::vector<std::vector<std::vector<double>>>& data, bool is_blocks,
-                                           const std::string& plot_name = "Tratamento", const std::string& time_name = "Tempo",
+                                           const std::string& plot_name = tr("rep.tratamento_2"), const std::string& time_name = tr("rep.tempo"),
                                            const std::vector<std::string>& plot_names = {},
                                            const std::vector<std::string>& time_names = {});
 
@@ -172,8 +173,8 @@ public:
                                    const std::string& local_name = "", const std::string& trt_name = "");   // empty: default names
 
     static AnovaResult run_split_plot(const std::vector<std::vector<std::vector<double>>>& data,
-                                      const std::string& plot_name = "Parcela (A)",
-                                      const std::string& subplot_name = "Subparcela (B)",
+                                      const std::string& plot_name = tr("rep.parcela_a"),
+                                      const std::string& subplot_name = tr("rep.subparcela_b"),
                                       const std::vector<std::string>& plot_names = {},
                                       const std::vector<std::string>& subplot_names = {});
 
@@ -198,7 +199,7 @@ public:
                                                   const std::string& factor_b_name,
                                                   const std::vector<std::string>& levels_a_names,
                                                   const std::vector<std::string>& levels_b_names,
-                                                  const std::string& additional_name = "Adicional");
+                                                  const std::string& additional_name = tr("rep.adicional"));
 
     // Same designs with missing plots (NaN). The missing values are estimated by least
     // squares (iterative Yates/EM method), the residual and total lose one degree of
@@ -213,8 +214,8 @@ public:
                                                 const std::vector<std::string>& treat_names = {});
     static AnovaResult run_factorial_2_missing(const std::vector<std::vector<std::vector<double>>>& data,
                                                bool is_blocks = false,
-                                               const std::string& factor_a_name = "Fator A",
-                                               const std::string& factor_b_name = "Fator B",
+                                               const std::string& factor_a_name = tr("rep.fator_a"),
+                                               const std::string& factor_b_name = tr("rep.fator_b"),
                                                const std::vector<std::string>& levels_a_names = {},
                                                const std::vector<std::string>& levels_b_names = {});
 

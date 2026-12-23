@@ -8,6 +8,7 @@
 //   3. Means and standard errors per treatment and time for the profile chart.
 // data[a][t][r]: a treatments, t times, r replicates (DIC: plots within the treatment) or blocks (DBC).
 
+#include "i18n.h"
 #include "distributions.h"
 #include <algorithm>
 #include <cmath>
@@ -174,7 +175,7 @@ struct Result {
     std::string report;
 };
 
-inline std::string f4(double v) { std::ostringstream o; o << std::fixed << std::setprecision(4) << v; return o.str(); }
+inline std::string f4(double v) { i18n::Out o; o << std::fixed << std::setprecision(4) << v; return o.str(); }
 inline std::string ps(double p) { return p < 0.0001 ? std::string("<0.0001") : f4(p); }
 
 inline bool parse_number(const std::string& s, double& v) {
@@ -186,12 +187,12 @@ inline bool parse_number(const std::string& s, double& v) {
 }
 
 inline Result analyze(const std::vector<std::vector<std::vector<double>>>& data, bool blocks, const std::vector<std::string>& trt_names,
-                      const std::vector<std::string>& time_names, const std::string& trt_label = "Tratamento",
-                      const std::string& time_label = "Tempo", double alpha = 0.05) {
+                      const std::vector<std::string>& time_names, const std::string& trt_label = tr("rep.tratamento_2"),
+                      const std::string& time_label = tr("rep.tempo"), double alpha = 0.05) {
     Result R;
     int a = (int)data.size(), t = a ? (int)data[0].size() : 0, r = t ? (int)data[0][0].size() : 0;
     R.a = a; R.t = t; R.r = r;
-    if (a < 2 || t < 2 || r < 2) { R.error = "Sao necessarios 2 tratamentos, 2 tempos e 2 repeticoes."; return R; }
+    if (a < 2 || t < 2 || r < 2) { R.error = tr("rep.sao_necessarios_2_tratamentos_2_tempos_e"); return R; }
     // time scores: numeric names when every name is a number
     R.numeric_times = (int)time_names.size() == t;
     std::vector<double> sc(t);
@@ -238,10 +239,10 @@ inline Result analyze(const std::vector<std::vector<std::vector<double>>>& data,
         }
     R.df_err = blocks ? (a - 1) * (r - 1) : a * (r - 1);
     // polynomial contrasts (univariate, each with its own error)
-    const char* deg_names[] = { "Linear", "Quadratico", "Cubico", "4o grau", "5o grau", "6o grau", "7o grau", "8o grau", "9o grau" };
+    const std::string deg_names[] = { tr("rep.linear_2"), tr("rep.quadratico_2"), tr("rep.cubico_2"), tr("rep.4o_grau"), tr("rep.5o_grau"), tr("rep.6o_grau"), tr("rep.7o_grau"), tr("rep.8o_grau"), tr("rep.9o_grau") };
     for (int d = 0; d < p; ++d) {
         ContrastRow c;
-        c.name = d < 9 ? deg_names[d] : std::to_string(d + 1) + "o grau";
+        c.name = d < 9 ? deg_names[d] : std::to_string(d + 1) + tr("rep.o_grau");
         c.ms_err = E[d][d] / R.df_err;
         c.ss_time = Ht[d][d];
         c.ss_int = Hi[d][d];
@@ -272,17 +273,17 @@ inline Result analyze(const std::vector<std::vector<std::vector<double>>>& data,
     R.ok = true;
 
     // ---------------------------------------------------------------- report
-    std::ostringstream o;
+    i18n::Out o;
     std::string bar(89, '-');
-    o << bar << "\n" << std::string(18, ' ') << "MEDIDAS REPETIDAS: ANALISE MULTIVARIADA E CONTRASTES NO TEMPO\n" << bar << "\n";
+    o << bar << "\n" << std::string(18, ' ') << tr("rep.medidas_repetidas_analise_multivariada_e") << bar << "\n";
     if (!multi || R.time_tests.empty()) {
-        o << "Testes multivariados nao calculados: sao necessarios pelo menos " << p << " GL no residuo dos perfis (ha " << R.df_err
-          << "). Com poucas parcelas e muitos tempos, use os p-valores corrigidos (Greenhouse-Geisser / Huynh-Feldt).\n";
+        o << tr("rep.testes_multivariados_nao_calculados_sao") << p << tr("rep.gl_no_residuo_dos_perfis_ha") << R.df_err
+          << tr("rep.com_poucas_parcelas_e_muitos_tempos_use");
     } else {
-        o << "Testes multivariados (nao exigem esfericidade; perfis de " << (blocks ? "cada parcela, modelo com blocos" : "cada parcela")
-          << ", residuo com " << R.df_err << " GL):\n\n";
-        o << std::left << std::setw(26) << "Efeito / estatistica" << std::right << std::setw(12) << "Valor" << std::setw(12) << "F aprox."
-          << std::setw(9) << "GL num" << std::setw(10) << "GL den" << std::setw(11) << "p-valor" << "\n" << bar << "\n";
+        o << tr("rep.testes_multivariados_nao_exigem") << (blocks ? tr("rep.cada_parcela_modelo_com_blocos") : tr("rep.cada_parcela"))
+          << tr("rep.residuo_com") << R.df_err << tr("rep.gl_6");
+        o << std::left << std::setw(26) << tr("rep.efeito_estatistica") << std::right << std::setw(12) << tr("rep.valor") << std::setw(12) << tr("rep.f_aprox")
+          << std::setw(9) << tr("rep.gl_num") << std::setw(10) << tr("rep.gl_den") << std::setw(11) << tr("rep.p_valor") << "\n" << bar << "\n";
         auto block = [&](const std::string& title, const std::vector<MultiTest>& v) {
             o << title << "\n";
             for (const auto& x : v) {
@@ -296,26 +297,24 @@ inline Result analyze(const std::vector<std::vector<std::vector<double>>>& data,
         block(time_label, R.time_tests);
         block(trt_label + " x " + time_label, R.inter_tests);
         o << bar << "\n";
-        o << "Use estes testes quando o teste de Mauchly rejeitar a esfericidade; o de Pillai e o mais robusto.\n"
-             "O F de Roy e um limite superior (tende a dar p menor que o real); prefira Pillai ou Wilks.\n"
-          << (a == 2 ? std::string("Com 2 tratamentos (1 GL de hipotese) as quatro estatisticas dao o mesmo F.\n")
-                     : "Em " + time_label + " (1 GL de hipotese) as quatro estatisticas dao o mesmo F.\n");
+        o << tr("rep.use_estes_testes_quando_o_teste_de")
+          << (a == 2 ? std::string(tr("rep.com_2_tratamentos_1_gl_de_hipotese_as"))
+                     : tr("rep.em") + time_label + tr("rep.1_gl_de_hipotese_as_quatro_estatisticas"));
     }
-    o << "\nContrastes polinomiais no tempo (cada um com o seu proprio erro; nao exigem esfericidade):\n";
-    o << (R.numeric_times ? "  Tempos numericos: os polinomios usam os valores reais (" : "  Tempos nao numericos: supostos igualmente espacados, na ordem (");
+    o << tr("rep.contrastes_polinomiais_no_tempo_cada_um");
+    o << (R.numeric_times ? tr("rep.tempos_numericos_os_polinomios_usam_os") : tr("rep.tempos_nao_numericos_supostos_igualmente"));
     for (int j = 0; j < t; ++j) o << (j ? ", " : "") << (j < (int)time_names.size() ? time_names[j] : std::to_string(j + 1));
     o << ").\n\n";
-    o << std::left << std::setw(14) << "Componente" << std::right << std::setw(15) << "SQ Tempo" << std::setw(11) << "F" << std::setw(10) << "p"
-      << std::setw(15) << "SQ Trat x T" << std::setw(11) << "F" << std::setw(10) << "p" << std::setw(15) << "QM erro" << "\n" << bar << "\n";
+    o << std::left << std::setw(14) << tr("rep.componente") << std::right << std::setw(15) << tr("rep.sq_tempo") << std::setw(11) << "F" << std::setw(10) << "p"
+      << std::setw(15) << tr("rep.sq_trat_x_t") << std::setw(11) << "F" << std::setw(10) << "p" << std::setw(15) << tr("rep.qm_erro") << "\n" << bar << "\n";
     for (const auto& c : R.contrasts)
         o << std::left << std::setw(14) << c.name << std::right << std::setw(15) << f4(c.ss_time) << std::setw(11) << f4(c.f_time) << std::setw(10)
           << ps(c.p_time) << std::setw(15) << f4(c.ss_int) << std::setw(11) << f4(c.f_int) << std::setw(10) << ps(c.p_int) << std::setw(15)
           << f4(c.ms_err) << "\n";
     o << bar << "\n";
-    o << "GL: 1 para o Tempo, " << (a - 1) << " para a interacao, " << R.df_err << " para cada erro. As SQ de cada coluna somam as SQ do Tempo"
-      << " e da interacao\nno quadro univariado. Componente linear significativo = tendencia de subir ou descer ao longo do tempo;\n"
-         "quadratico = curvatura (pico ou estabilizacao). Interacao num componente = os tratamentos diferem nessa forma.\n";
-    o << "O grafico 'Perfis no tempo' (secao Graficos) mostra as medias de cada tratamento em cada tempo.\n";
+    o << tr("rep.gl_1_para_o_tempo") << (a - 1) << tr("rep.para_a_interacao") << R.df_err << tr("rep.para_cada_erro_as_sq_de_cada_coluna_somam")
+      << tr("rep.e_da_interacao_no_quadro_univariado");
+    o << tr("rep.o_grafico_perfis_no_tempo_secao_graficos");
     R.report = o.str();
     return R;
 }

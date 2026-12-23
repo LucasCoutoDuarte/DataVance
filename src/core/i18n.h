@@ -41,6 +41,7 @@ bool save_language(Language lang, const std::wstring& dir = config_dir());
 std::wstring widen(const std::string& utf8);
 std::string narrow(const std::wstring& w);
 size_t text_width(std::string_view utf8);                                   // characters, not bytes
+std::string clip(const std::string& utf8, size_t max_chars, const char* tail = "");      // cuts by character; tail ends a cut text
 
 // ostringstream whose setw() counts characters, so accented text keeps the columns aligned
 class Out : public std::ostringstream {

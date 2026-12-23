@@ -9,6 +9,7 @@
 // nonlinear parameter(s) the linear ones are solved exactly, and the best point of a grid starts the fit
 // (no starting values are asked from the user). Standard errors from s^2 (J'J)^-1, as in R's nls.
 
+#include "i18n.h"
 #include "regression.h"
 #include "distributions.h"
 #include <algorithm>
@@ -25,13 +26,13 @@ namespace nl {
 
 enum Model { Mitscherlich = 1, Logistic = 2, Gompertz = 3, LinearPlateau = 4, QuadraticPlateau = 5 };
 
-inline const char* model_name(int m) {
+inline std::string model_name(int m) {
     switch (m) {
         case Mitscherlich: return "Mitscherlich";
-        case Logistic: return "Logistico";
+        case Logistic: return tr("rep.logistico");
         case Gompertz: return "Gompertz";
-        case LinearPlateau: return "Linear-plato";
-        case QuadraticPlateau: return "Quadratico-plato";
+        case LinearPlateau: return tr("rep.linear_plato");
+        case QuadraticPlateau: return tr("rep.quadratico_plato");
         default: return "?";
     }
 }
@@ -252,14 +253,14 @@ inline RegressionResult fit(const std::vector<double>& x, const std::vector<doub
     size_t n = x.size();
     const int k = 3;
     res.n_obs = (int)n;
-    if (n < (size_t)k + 2) { res.error_message = std::string("O modelo ") + model_name(m) + " precisa de pelo menos 5 pares (X, Y)."; return res; }
+    if (n < (size_t)k + 2) { res.error_message = std::string(tr("rep.o_modelo")) + model_name(m) + tr("rep.precisa_de_pelo_menos_5_pares_x_y"); return res; }
     res.x_min = *std::min_element(x.begin(), x.end());
     res.x_max = *std::max_element(x.begin(), x.end());
     double range = std::max(res.x_max - res.x_min, 1e-9);
     std::vector<double> p = start_values(m, x, y);
     if (p.size() != (size_t)k) {
-        res.error_message = std::string("Nao foi possivel achar valores iniciais para o modelo ") + model_name(m) +
-                            ": os dados nao tem a forma esperada (ex.: Mitscherlich precisa de resposta que cresce e estabiliza).";
+        res.error_message = std::string(tr("rep.nao_foi_possivel_achar_valores_iniciais")) + model_name(m) +
+                            tr("rep.os_dados_nao_tem_a_forma_esperada_ex");
         return res;
     }
     double ymax = 0.0;
@@ -271,7 +272,7 @@ inline RegressionResult fit(const std::vector<double>& x, const std::vector<doub
     if (m == QuadraticPlateau) { scale[1] = ymax / range; scale[2] = ymax / (range * range); }
     if (m != LinearPlateau) levenberg_marquardt(m, p, x, y, scale);   // linear-plateau: the profile is already exact
     if (m == QuadraticPlateau && !(p[2] < 0.0)) {
-        res.error_message = "Quadratico-plato: a curva ajustada nao tem maximo (c >= 0); os dados nao mostram plato.";
+        res.error_message = tr("rep.quadratico_plato_a_curva_ajustada_nao_tem");
         return res;
     }
     if (m == LinearPlateau || m == QuadraticPlateau) {
@@ -279,8 +280,8 @@ inline RegressionResult fit(const std::vector<double>& x, const std::vector<doub
         int beyond = 0;
         for (double v : x) if (v > x0 + 1e-9 * range) ++beyond;
         if (!(x0 > res.x_min + 1e-9 * range) || beyond < 1) {
-            res.error_message = std::string(model_name(m)) + ": o plato nao comeca dentro da faixa de X estudada (" + fmt(res.x_min) + " a " +
-                                fmt(res.x_max) + "); os dados nao mostram estabilizacao. Use um modelo polinomial ou o Mitscherlich.";
+            res.error_message = std::string(model_name(m)) + tr("rep.o_plato_nao_comeca_dentro_da_faixa_de_x") + fmt(res.x_min) + " a " +
+                                fmt(res.x_max) + tr("rep.os_dados_nao_mostram_estabilizacao_use_um");
             return res;
         }
     }
@@ -307,9 +308,9 @@ inline RegressionResult fit(const std::vector<double>& x, const std::vector<doub
     res.aic = n * (std::log(2 * 3.14159265358979323846) + 1.0 + std::log(sse / n)) + 2.0 * (k + 1);
     res.bic = n * (std::log(2 * 3.14159265358979323846) + 1.0 + std::log(sse / n)) + std::log((double)n) * (k + 1);
 
-    const char* names[6][3] = { {}, { "A (assintota)", "b (deslocamento)", "c (taxa)" }, { "A (assintota)", "k (taxa)", "x0 (ponto de inflexao)" },
-                                { "A (assintota)", "k (taxa)", "x0 (ponto de inflexao)" }, { "a (intercepto)", "b (inclinacao)", "x0 (inicio do plato)" },
-                                { "a (intercepto)", "b (linear)", "c (quadratico)" } };
+    const std::string names[6][3] = { {}, { tr("rep.a_assintota"), tr("rep.b_deslocamento"), tr("rep.c_taxa") }, { tr("rep.a_assintota"), tr("rep.k_taxa"), tr("rep.x0_ponto_de_inflexao") },
+                                { tr("rep.a_assintota"), tr("rep.k_taxa"), tr("rep.x0_ponto_de_inflexao") }, { tr("rep.a_intercepto"), tr("rep.b_inclinacao"), tr("rep.x0_inicio_do_plato") },
+                                { tr("rep.a_intercepto"), tr("rep.b_linear"), tr("rep.c_quadratico") } };
     for (int j = 0; j < k; ++j) {
         RegressionCoefficient c;
         c.degree = j;
@@ -322,7 +323,7 @@ inline RegressionResult fit(const std::vector<double>& x, const std::vector<doub
         res.coefficients.push_back(c);
     }
 
-    std::ostringstream eq;
+    i18n::Out eq;
     switch (m) {
         case Mitscherlich: eq << "Y = " << fmt(p[0]) << " * [1 - exp(-" << fmt(p[2]) << " * (X + " << fmt(p[1]) << "))]"; break;
         case Logistic: eq << "Y = " << fmt(p[0]) << " / [1 + exp(-" << fmt(p[1]) << " * (X - " << fmt(p[2]) << "))]"; break;
@@ -339,13 +340,13 @@ inline RegressionResult fit(const std::vector<double>& x, const std::vector<doub
     for (size_t pos; (pos = e.find("- -")) != std::string::npos; ) e.replace(pos, 3, "+ ");
     res.equation_str = e;
 
-    std::ostringstream o;
+    i18n::Out o;
     std::string bar(89, '-');
-    o << bar << "\n" << std::string(26, ' ') << "REGRESSAO NAO LINEAR: MODELO " << model_name(m) << "\n" << bar << "\n";
-    o << "Observacoes: " << n << "   X de " << fmt(res.x_min) << " a " << fmt(res.x_max) << "\n";
-    o << "Equacao: " << res.equation_str << "\n\n";
-    o << std::left << std::setw(28) << "Parametro" << std::right << std::setw(14) << "Estimativa" << std::setw(14) << "Erro padrao"
-      << std::setw(10) << "t" << std::setw(11) << "p-valor" << "  Signif\n" << bar << "\n";
+    o << bar << "\n" << std::string(26, ' ') << tr("rep.regressao_nao_linear_modelo") << model_name(m) << "\n" << bar << "\n";
+    o << tr("rep.observacoes_3") << n << tr("rep.x_de") << fmt(res.x_min) << " a " << fmt(res.x_max) << "\n";
+    o << tr("rep.equacao") << res.equation_str << "\n\n";
+    o << std::left << std::setw(28) << tr("rep.parametro") << std::right << std::setw(14) << tr("rep.estimativa_2") << std::setw(14) << tr("rep.erro_padrao_3")
+      << std::setw(10) << "t" << std::setw(11) << tr("rep.p_valor") << tr("rep.signif_2") << bar << "\n";
     for (const auto& c : res.coefficients) {
         std::ostringstream pv;
         if (c.p_value < 0.0001) pv << "<0.0001"; else pv << std::fixed << std::setprecision(4) << c.p_value;
@@ -353,34 +354,34 @@ inline RegressionResult fit(const std::vector<double>& x, const std::vector<doub
           << std::setw(10) << std::fixed << std::setprecision(3) << c.t_calc << std::setw(11) << pv.str() << "  " << c.significance << "\n";
     }
     o << bar << "\n";
-    o << "SQ do residuo = " << fmt(sse) << "   GL = " << df << "   QM do residuo = " << fmt(s2) << "   Erro padrao da estimativa = " << fmt(std::sqrt(s2)) << "\n";
-    o << "R2 = " << std::fixed << std::setprecision(4) << res.r_squared << "   R2 ajustado = " << res.r_squared_adj
+    o << tr("rep.sq_do_residuo") << fmt(sse) << tr("rep.gl_3") << df << tr("rep.qm_do_residuo") << fmt(s2) << tr("rep.erro_padrao_da_estimativa_2") << fmt(std::sqrt(s2)) << "\n";
+    o << "R2 = " << std::fixed << std::setprecision(4) << res.r_squared << tr("rep.r2_ajustado_2") << res.r_squared_adj
       << "   AIC = " << std::setprecision(2) << res.aic << "   BIC = " << res.bic << "\n";
-    o << "(Em modelos nao lineares o R2 e so descritivo; para escolher entre modelos use o AIC: menor e melhor.)\n\n";
-    o << "Interpretacao:\n";
+    o << tr("rep.em_modelos_nao_lineares_o_r2_e_so");
+    o << tr("rep.interpretacao");
     switch (m) {
         case Mitscherlich: {
             double x95 = -p[1] + std::log(20.0) / p[2];
-            o << "  Producao maxima (assintota) = " << fmt(p[0]) << "\n";
-            o << "  X para 95% da producao maxima = " << fmt(x95) << (x95 > res.x_max ? "  (fora da faixa estudada: extrapolacao)" : "") << "\n";
+            o << tr("rep.producao_maxima_assintota") << fmt(p[0]) << "\n";
+            o << tr("rep.x_para_95_da_producao_maxima") << fmt(x95) << (x95 > res.x_max ? tr("rep.fora_da_faixa_estudada_extrapolacao") : "") << "\n";
             break;
         }
         case Logistic:
-            o << "  Assintota = " << fmt(p[0]) << ";  ponto de inflexao em X = " << fmt(p[2]) << " (Y = " << fmt(p[0] / 2) << ")\n";
-            o << "  Taxa maxima de crescimento = A k / 4 = " << fmt(p[0] * p[1] / 4) << " por unidade de X\n";
+            o << tr("rep.assintota") << fmt(p[0]) << tr("rep.ponto_de_inflexao_em_x") << fmt(p[2]) << " (Y = " << fmt(p[0] / 2) << ")\n";
+            o << tr("rep.taxa_maxima_de_crescimento_a_k_4") << fmt(p[0] * p[1] / 4) << tr("rep.por_unidade_de_x");
             break;
         case Gompertz:
-            o << "  Assintota = " << fmt(p[0]) << ";  ponto de inflexao em X = " << fmt(p[2]) << " (Y = A/e = " << fmt(p[0] / std::exp(1.0)) << ")\n";
-            o << "  Taxa maxima de crescimento = A k / e = " << fmt(p[0] * p[1] / std::exp(1.0)) << " por unidade de X\n";
+            o << tr("rep.assintota") << fmt(p[0]) << tr("rep.ponto_de_inflexao_em_x") << fmt(p[2]) << " (Y = A/e = " << fmt(p[0] / std::exp(1.0)) << ")\n";
+            o << tr("rep.taxa_maxima_de_crescimento_a_k_e") << fmt(p[0] * p[1] / std::exp(1.0)) << tr("rep.por_unidade_de_x");
             break;
         case LinearPlateau:
-            o << "  Plato a partir de X = " << fmt(p[2]) << " com Y = " << fmt(p[0] + p[1] * p[2]) << "\n";
-            o << "  (dose de maxima eficiencia tecnica pelo modelo linear-plato)\n";
+            o << tr("rep.plato_a_partir_de_x") << fmt(p[2]) << tr("rep.com_y") << fmt(p[0] + p[1] * p[2]) << "\n";
+            o << tr("rep.dose_de_maxima_eficiencia_tecnica_pelo");
             break;
         case QuadraticPlateau: {
             double x0 = -p[1] / (2 * p[2]);
-            o << "  Plato a partir de X = " << fmt(x0) << " com Y = " << fmt(eval(m, p, x0)) << "\n";
-            o << "  (a parabola encontra o plato no seu ponto de maximo: x0 = -b / (2c))\n";
+            o << tr("rep.plato_a_partir_de_x") << fmt(x0) << tr("rep.com_y") << fmt(eval(m, p, x0)) << "\n";
+            o << tr("rep.a_parabola_encontra_o_plato_no_seu_ponto");
             break;
         }
     }
@@ -407,17 +408,17 @@ inline Comparison compare_all(const std::vector<double>& x, const std::vector<do
     double best_aic = std::numeric_limits<double>::infinity();
     for (size_t i = 0; i < c.fits.size(); ++i)
         if (c.fits[i].error_message.empty() && c.fits[i].aic < best_aic) { best_aic = c.fits[i].aic; c.best = (int)i; }
-    std::ostringstream o;
+    i18n::Out o;
     std::string bar(89, '-');
-    o << bar << "\n" << std::string(22, ' ') << "COMPARACAO DE MODELOS DE REGRESSAO (AIC)\n" << bar << "\n";
-    o << std::left << std::setw(22) << "Modelo" << std::right << std::setw(8) << "Param." << std::setw(16) << "SQ residuo" << std::setw(10) << "R2"
+    o << bar << "\n" << std::string(22, ' ') << tr("rep.comparacao_de_modelos_de_regressao_aic") << bar << "\n";
+    o << std::left << std::setw(22) << tr("rep.modelo_2") << std::right << std::setw(8) << tr("rep.param") << std::setw(16) << tr("rep.sq_residuo") << std::setw(10) << "R2"
       << std::setw(12) << "AIC" << std::setw(12) << "BIC" << std::setw(10) << "dAIC" << "\n" << bar << "\n";
     for (size_t i = 0; i < c.fits.size(); ++i) {
         const auto& r = c.fits[i];
-        std::string name = i == 0 ? "Linear" : i == 1 ? "Quadratico" : r.model_name;
+        std::string name = i == 0 ? tr("rep.linear_2") : i == 1 ? tr("rep.quadratico_2") : r.model_name;
         int k = i == 0 ? 2 : i == 1 ? 3 : 3;
         if (!r.error_message.empty()) {
-            o << std::left << std::setw(22) << name << std::right << std::setw(8) << k << "   nao ajustado\n";
+            o << std::left << std::setw(22) << name << std::right << std::setw(8) << k << tr("rep.nao_ajustado");
             continue;
         }
         o << std::left << std::setw(22) << (name + ((int)i == c.best ? " *" : "")) << std::right << std::setw(8) << k << std::setw(16) << fmt(r.ss_residual)
@@ -425,8 +426,7 @@ inline Comparison compare_all(const std::vector<double>& x, const std::vector<do
           << std::setw(12) << r.bic << std::setw(10) << r.aic - best_aic << "\n";
     }
     o << bar << "\n";
-    o << "* menor AIC. Diferencas de AIC menores que 2 indicam modelos praticamente equivalentes;\n"
-         "  nesse caso prefira o mais simples ou o que tem interpretacao biologica para o seu experimento.\n";
+    o << tr("rep.menor_aic_diferencas_de_aic_menores_que_2");
     for (size_t i = 2; i < c.fits.size(); ++i)
         if (!c.fits[i].error_message.empty()) o << c.fits[i].model_name << ": " << c.fits[i].error_message << "\n";
     c.report = o.str();

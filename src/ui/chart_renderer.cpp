@@ -159,18 +159,18 @@ ScatterSpec ChartRenderer::diagnostic_spec(ChartType type) {
     for (double e : diag_residuals) z.push_back(e / sd);
     int n_out = 0;
     for (double v : z) if (std::abs(v) > 3.0) ++n_out;
-    s.note = n_out == 0 ? "Nenhum residuo padronizado fora de -3 a +3."
-                        : std::to_string(n_out) + (n_out == 1 ? " ponto fora de -3 a +3 (em vermelho)." : " pontos fora de -3 a +3 (em vermelho).");
+    s.note = n_out == 0 ? tr("cht.nenhum_residuo_padronizado_fora_de_3_a_3")
+                        : std::to_string(n_out) + (n_out == 1 ? tr("cht.ponto_fora_de_3_a_3_em_vermelho") : tr("cht.pontos_fora_de_3_a_3_em_vermelho"));
     if (type == ChartType::ResidualsVsFitted) {
-        s.title = "Residuos padronizados x Valores ajustados";
-        s.x_label = "Valor ajustado pelo modelo";
-        s.y_label = "Residuo padronizado";
+        s.title = tr("cht.residuos_padronizados_x_valores_ajustados");
+        s.x_label = tr("cht.valor_ajustado_pelo_modelo");
+        s.y_label = tr("cht.residuo_padronizado");
         s.x = diag_fitted;
         s.y = z;
         s.hlines = { -3.0, 3.0 };
         s.y_min_hint = -3.2; s.y_max_hint = 3.2;
         s.ref_a = 0.0; s.ref_b = 0.0;
-        s.note += "  Esperado: pontos espalhados ao acaso em torno de zero, sem funil nem curva.";
+        s.note += tr("cht.esperado_pontos_espalhados_ao_acaso_em");
     } else {
         std::vector<double> sorted = z;
         std::sort(sorted.begin(), sorted.end());
@@ -187,10 +187,10 @@ ScatterSpec ChartRenderer::diagnostic_spec(ChartType type) {
         double x1 = math::normal_inv_cdf(0.25), x3 = math::normal_inv_cdf(0.75);
         s.ref_b = (q(0.75) - q(0.25)) / (x3 - x1);
         s.ref_a = q(0.25) - s.ref_b * x1;
-        s.title = "QQ-plot normal dos residuos padronizados";
-        s.x_label = "Quantil teorico da distribuicao normal";
-        s.y_label = "Residuo padronizado (ordenado)";
-        s.note += "  Esperado: pontos proximos da reta (linha pelos quartis).";
+        s.title = tr("cht.qq_plot_normal_dos_residuos_padronizados");
+        s.x_label = tr("cht.quantil_teorico_da_distribuicao_normal");
+        s.y_label = tr("cht.residuo_padronizado_ordenado");
+        s.note += tr("cht.esperado_pontos_proximos_da_reta_linha");
     }
     for (double v : s.y) s.flag.push_back(type == ChartType::ResidualsVsFitted ? std::abs(v) > 3.0 : std::abs(v) > 3.0);
     return s;
@@ -410,7 +410,7 @@ BarGeometry ChartRenderer::bar_geometry(const std::vector<core::TreatmentMean>& 
         std::ostringstream s;
         s << std::fixed << std::setprecision(dec) << (std::abs(v) < step * 1e-9 ? 0.0 : v);
         std::string t = s.str();
-        for (auto& c : t) if (c == '.') c = ',';
+        if (i18n::decimal_comma()) for (auto& c : t) if (c == '.') c = ',';
         tick_txt.push_back(t);
         tick_chars = std::max(tick_chars, t.size());
     }
@@ -425,15 +425,15 @@ BarGeometry ChartRenderer::bar_geometry(const std::vector<core::TreatmentMean>& 
 
     // Footnote: what the bars and the letters mean
     std::string note;
-    if (o.error_kind == 0 && o.adjusted) note = "Barras: erro padr\xC3\xA3o da m\xC3\xA9" "dia ajustada (ANCOVA).";
-    else if (o.error_kind == 0) note = "Barras: erro padr\xC3\xA3o da m\xC3\xA9" "dia (raiz do QM do res\xC3\xAD" "duo / repeti\xC3\xA7\xC3\xB5" "es).";
-    else if (o.error_kind == 1) note = "Barras: desvio padr\xC3\xA3o das repeti\xC3\xA7\xC3\xB5" "es.";
-    else if (o.error_kind == 2) note = o.df_error > 0 ? "Barras: intervalo de 95% da m\xC3\xA9" "dia (t com " + std::to_string(o.df_error) + " GL do res\xC3\xAD" "duo)."
-                                                    : std::string("Barras: intervalo de 95% da m\xC3\xA9" "dia.");
+    if (o.error_kind == 0 && o.adjusted) note = tr("cht.barras_erro_padrao_da_media_ajustada");
+    else if (o.error_kind == 0) note = tr("cht.barras_erro_padrao_da_media_raiz_do_qm_do");
+    else if (o.error_kind == 1) note = tr("cht.barras_desvio_padrao_das_repeticoes");
+    else if (o.error_kind == 2) note = o.df_error > 0 ? tr("cht.barras_intervalo_de_95_da_media_t_com") + std::to_string(o.df_error) + tr("cht.gl_do_residuo")
+                                                    : std::string(tr("cht.barras_intervalo_de_95_da_media"));
     if (letters) {
         bool five = false;
         for (const auto& m : means) if (!m.group_5.empty()) five = true;
-        note += std::string(note.empty() ? "" : "  ") + "M\xC3\xA9" "dias com a mesma letra n\xC3\xA3o diferem entre si a " + (five ? "5" : "1") + "%.";
+        note += std::string(note.empty() ? "" : "  ") + tr("cht.medias_com_a_mesma_letra_nao_diferem") + (five ? "5" : "1") + "%.";
     }
     G.note = note;
     G.bottom = height - (G.label_font * 2.6 + 12 * k + (note.empty() ? 0.0 : G.note_font * 2.0));
@@ -470,7 +470,7 @@ BarGeometry ChartRenderer::bar_geometry(const std::vector<core::TreatmentMean>& 
             std::ostringstream s;
             s << std::fixed << std::setprecision(vdec) << m.mean;
             ann = s.str();
-            for (auto& c : ann) if (c == '.') c = ',';
+            if (i18n::decimal_comma()) for (auto& c : ann) if (c == '.') c = ',';
         }
         if (o.show_letters) {
             std::string let = !m.group_5.empty() ? m.group_5 : m.group_1;
@@ -591,7 +591,7 @@ void ChartRenderer::render_regression_chart(Graphics& g, int width, int height,
     Font eq_font(&font_family, 12, FontStyleBold, UnitPixel);
     SolidBrush text_brush(Color(255, 30, 41, 59));
 
-    std::wstring wtitle = L"Ajuste de Regressao: " + string_utils::utf8_to_wide(reg.model_name);
+    std::wstring wtitle = trw("cht.ajuste_de_regressao") + string_utils::utf8_to_wide(reg.model_name);
     RectF title_rect(0, 15, (REAL)width, 30);
     StringFormat center_fmt;
     center_fmt.SetAlignment(StringAlignmentCenter);
@@ -718,7 +718,7 @@ void ChartRenderer::render_scree_plot(Graphics& g, int width, int height,
     RectF title_rect(0, 15, (REAL)width, 30);
     StringFormat center_fmt;
     center_fmt.SetAlignment(StringAlignmentCenter);
-    g.DrawString(L"Grafico de Sedimentacao (Scree Plot dos Autovalores)", -1, &title_font, title_rect, &center_fmt, &text_brush);
+    g.DrawString(trw("cht.grafico_de_sedimentacao_scree_plot_dos").c_str(), -1, &title_font, title_rect, &center_fmt, &text_brush);
 
     double max_ev = pca.eigenvalues.empty() ? 1.0 : pca.eigenvalues[0];
     if (max_ev <= 0.0) max_ev = 1.0;
@@ -758,7 +758,7 @@ void ChartRenderer::render_scree_plot(Graphics& g, int width, int height,
         g.FillEllipse(&pt_brush, px - 5.0f, py - 5.0f, 10.0f, 10.0f);
         prev_pt = cur_pt;
 
-        std::wstring wlbl = L"CP" + std::to_wstring(i + 1);
+        std::wstring wlbl = trw("cht.cp") + std::to_wstring(i + 1);
         RectF lbl_rect(px - slot_w * 0.5f, (REAL)bottom + 6, slot_w, 20);
         g.DrawString(wlbl.c_str(), -1, &label_font, lbl_rect, &center_fmt, &text_brush);
     }
@@ -816,7 +816,7 @@ HeatGeometry ChartRenderer::heat_geometry(int width, int height) {
                 std::ostringstream o;
                 o << std::fixed << std::setprecision(2) << r;
                 std::string t = o.str();
-                for (auto& ch : t) if (ch == '.') ch = ',';
+                if (i18n::decimal_comma()) for (auto& ch : t) if (ch == '.') ch = ',';
                 double pv = (i < (int)d.p.size() && j < (int)d.p[i].size()) ? d.p[i][j] : 1.0;
                 if (pv < 0.01) t += "**"; else if (pv < 0.05) t += "*";
                 c.text = t;
@@ -917,7 +917,7 @@ void ChartRenderer::render_placeholder(Graphics& g, int width, int height,
     SolidBrush text_brush(Color(255, 100, 116, 139));
 
     std::wstring main_msg = message.empty() ?
-        L"Nenhum Grafico Disponivel no Momento" :
+        trw("cht.nenhum_grafico_disponivel_no_momento") :
         string_utils::utf8_to_wide(message);
 
     RectF r1(0, (REAL)height * 0.40f, (REAL)width, 30);
@@ -926,7 +926,7 @@ void ChartRenderer::render_placeholder(Graphics& g, int width, int height,
     g.DrawString(main_msg.c_str(), -1, &title_font, r1, &center_fmt, &text_brush);
 
     RectF r2(0, (REAL)height * 0.40f + 32, (REAL)width, 50);
-    g.DrawString(L"Execute uma Analise (ANOVA, Regressao ou PCA) para visualizar e exportar graficos.\nFormatos de exportacao disponiveis: PNG, SVG, PDF e JPEG.",
+    g.DrawString(trw("cht.execute_uma_analise_anova_regressao_ou").c_str(),
                  -1, &sub_font, r2, &center_fmt, &text_brush);
 }
 
@@ -963,7 +963,7 @@ bool ChartRenderer::export_png(const std::string& filepath, ChartType type,
 
         std::string chart_title = title;
         if (type == ChartType::MeansBarChart) {
-            if (chart_title.empty()) chart_title = "Medias dos Tratamentos com Letras Estatisticas";
+            if (chart_title.empty()) chart_title = tr("cht.medias_dos_tratamentos_com_letras");
             render_means_bar_chart(g, width, height, means, chart_title, true);
         } else if (type == ChartType::RegressionCurve) {
             render_regression_chart(g, width, height, x, y, reg);
@@ -1009,7 +1009,7 @@ bool ChartRenderer::export_jpeg(const std::string& filepath, ChartType type,
 
         std::string chart_title = title;
         if (type == ChartType::MeansBarChart) {
-            if (chart_title.empty()) chart_title = "Medias dos Tratamentos com Letras Estatisticas";
+            if (chart_title.empty()) chart_title = tr("cht.medias_dos_tratamentos_com_letras");
             render_means_bar_chart(g, width, height, means, chart_title, true);
         } else if (type == ChartType::RegressionCurve) {
             render_regression_chart(g, width, height, x, y, reg);
@@ -1064,7 +1064,7 @@ bool ChartRenderer::copy_chart_to_clipboard(HWND hwndOwner, ChartType type,
 
         std::string chart_title = title;
         if (type == ChartType::MeansBarChart) {
-            if (chart_title.empty()) chart_title = "Medias dos Tratamentos com Letras Estatisticas";
+            if (chart_title.empty()) chart_title = tr("cht.medias_dos_tratamentos_com_letras");
             render_means_bar_chart(g, width, height, means, chart_title, true);
         } else if (type == ChartType::RegressionCurve) {
             render_regression_chart(g, width, height, x, y, reg);
@@ -1195,7 +1195,7 @@ bool ChartRenderer::export_svg(const std::string& filepath, ChartType type,
         int chart_w = right - left;
         int chart_h = bottom - top;
 
-        std::string reg_title = "Ajuste de Regressao: " + reg.model_name;
+        std::string reg_title = tr("cht.ajuste_de_regressao") + reg.model_name;
         svg << "<text class=\"chart-title\" x=\"" << (width / 2) << "\" y=\"35\">"
             << escape_xml(reg_title) << "</text>\n";
 
@@ -1386,7 +1386,7 @@ bool ChartRenderer::export_svg(const std::string& filepath, ChartType type,
         int chart_h = bottom - top;
 
         svg << "<text class=\"chart-title\" x=\"" << (width / 2) << "\" y=\"35\">"
-            << "Grafico de Sedimentacao (Scree Plot dos Autovalores)</text>\n";
+            << tr("cht.grafico_de_sedimentacao_scree_plot_dos_2");
 
         double max_ev = pca.eigenvalues[0];
         if (max_ev <= 0.0) max_ev = 1.0;
@@ -1423,7 +1423,7 @@ bool ChartRenderer::export_svg(const std::string& filepath, ChartType type,
             double py = bottom - (chart_h * (pca.eigenvalues[i] / max_ev));
             svg << "<circle class=\"scree-circle\" cx=\"" << px << "\" cy=\"" << py << "\" r=\"5\" />\n";
             svg << "<text class=\"tick-text\" text-anchor=\"middle\" x=\"" << px
-                << "\" y=\"" << (bottom + 18) << "\">CP" << (i + 1) << "</text>\n";
+                << "\" y=\"" << (bottom + 18) << tr("cht.cp_2") << (i + 1) << "</text>\n";
         }
     }
 
@@ -1663,7 +1663,7 @@ bool ChartRenderer::export_pdf(const std::string& filepath, ChartType type,
         int chart_w = right - left;
         int chart_h = bottom - top;
 
-        std::string reg_title = "Ajuste de Regressao: " + reg.model_name;
+        std::string reg_title = tr("cht.ajuste_de_regressao") + reg.model_name;
         pdf.set_fill_color(30, 41, 59);
         pdf.draw_text(reg_title, width / 2.0, 35, 14, true, 0);
 
@@ -1876,7 +1876,7 @@ bool ChartRenderer::export_pdf(const std::string& filepath, ChartType type,
         int chart_h = bottom - top;
 
         pdf.set_fill_color(30, 41, 59);
-        pdf.draw_text("Grafico de Sedimentacao (Scree Plot dos Autovalores)", width / 2.0, 35, 14, true, 0);
+        pdf.draw_text(tr("cht.grafico_de_sedimentacao_scree_plot_dos"), width / 2.0, 35, 14, true, 0);
 
         double max_ev = pca.eigenvalues[0];
         if (max_ev <= 0.0) max_ev = 1.0;
@@ -1919,7 +1919,7 @@ bool ChartRenderer::export_pdf(const std::string& filepath, ChartType type,
         for (int i = 0; i < n_comp; ++i) {
             pdf.draw_circle(pts[i].first, pts[i].second, 5.0, true, true);
             pdf.set_fill_color(30, 41, 59);
-            pdf.draw_text("CP" + std::to_string(i + 1), pts[i].first, bottom + 18, 11, false, 0);
+            pdf.draw_text(tr("cht.cp") + std::to_string(i + 1), pts[i].first, bottom + 18, 11, false, 0);
             pdf.set_fill_color(79, 70, 229);
         }
     }

@@ -8,6 +8,7 @@
 //          L <- outer(0:(t-1), 0:(t-1), "+") %% t; L <- lab[L[rr, cc] + 1]
 //   Split: set.seed(S); for (k in 1:r) { pa <- sample(a); for (i in 1:a) sb <- sample(b) }
 
+#include "i18n.h"
 #include <cstdint>
 #include <cmath>
 #include <string>
@@ -149,9 +150,9 @@ inline FieldLayout generate(Design d, const Factor& fa, const Factor& fb, int r,
     int a = (int)fa.levels.size(), b = two ? (int)fb.levels.size() : 1;
     if (!two) L.fb.levels.clear();
     int t = a * b;
-    if (a < 2 || (two && b < 2)) { L.error = two ? "Informe pelo menos 2 niveis em cada fator." : "Informe pelo menos 2 tratamentos."; return L; }
-    if (d != Design::DQL && r < 2) { L.error = "Informe pelo menos 2 repeticoes (ou blocos)."; return L; }
-    if (t > 400 || (long)t * std::max(r, 1) > 5000) { L.error = "Experimento grande demais para o croqui (maximo 5000 parcelas)."; return L; }
+    if (a < 2 || (two && b < 2)) { L.error = two ? tr("rep.informe_pelo_menos_2_niveis_em_cada_fator") : tr("rep.informe_pelo_menos_2_tratamentos"); return L; }
+    if (d != Design::DQL && r < 2) { L.error = tr("rep.informe_pelo_menos_2_repeticoes_ou_blocos"); return L; }
+    if (t > 400 || (long)t * std::max(r, 1) > 5000) { L.error = tr("rep.experimento_grande_demais_para_o_croqui"); return L; }
     RRandom rng(seed);
     auto combo = [&](int k, Plot& p) { p.a = two ? k / b : k; p.b = two ? k % b : -1; };
 
@@ -183,7 +184,7 @@ inline FieldLayout generate(Design d, const Factor& fa, const Factor& fb, int r,
             }
         }
     } else if (d == Design::DQL) {
-        if (t > 20) { L.error = "O quadrado latino aceita no maximo 20 tratamentos."; return L; }
+        if (t > 20) { L.error = tr("rep.o_quadrado_latino_aceita_no_maximo_20"); return L; }
         L.reps = t; L.rows = t; L.cols = t;
         std::vector<int> rr = rng.sample(t), cc = rng.sample(t), lab = rng.sample(t);
         for (int i = 0; i < t; ++i)

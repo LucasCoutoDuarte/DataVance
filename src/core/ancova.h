@@ -9,6 +9,7 @@
 //   Slope homogeneity: F for trat:x;  covariate vs treatments: ANOVA of x (the treatments should not affect x).
 //   Relative efficiency (Steel & Torrie): QMr(ANOVA) / [QMr(ANCOVA) (1 + QMtrat(x) / SQres(x))]
 
+#include "i18n.h"
 #include "anova.h"
 #include "distributions.h"
 #include "mean_tests.h"
@@ -91,7 +92,7 @@ struct Result {
     std::string report;
 };
 
-inline std::string f4(double v) { std::ostringstream o; o << std::fixed << std::setprecision(4) << v; return o.str(); }
+inline std::string f4(double v) { i18n::Out o; o << std::fixed << std::setprecision(4) << v; return o.str(); }
 inline std::string pstr(double p) { return p < 0.0001 ? std::string("<0.0001") : f4(p); }
 
 inline AnovaRow row(RowKind kind, const std::string& s, int df, double ss, double ms_den, int df_den, bool has_f) {
@@ -126,10 +127,10 @@ inline Result run(const std::vector<int>& trt_in, const std::vector<int>& blk_in
     std::vector<int> nt(t, 0);
     for (int v : trt) nt[v]++;
     for (int i = 0; i < t; ++i)
-        if (nt[i] < 1) { R.error = "O tratamento '" + trt_names[i] + "' nao tem nenhuma observacao completa (covariavel e resposta)."; return R; }
-    if (t < 2) { R.error = "A ANCOVA precisa de pelo menos 2 tratamentos."; return R; }
+        if (nt[i] < 1) { R.error = tr("rep.o_tratamento") + trt_names[i] + tr("rep.nao_tem_nenhuma_observacao_completa"); return R; }
+    if (t < 2) { R.error = tr("rep.a_ancova_precisa_de_pelo_menos_2"); return R; }
     int df_e = n - 1 - (blocks ? b - 1 : 0) - (t - 1) - 1;
-    if (df_e < 1) { R.error = "Observacoes insuficientes para a ANCOVA: o residuo ficaria sem graus de liberdade."; return R; }
+    if (df_e < 1) { R.error = tr("rep.observacoes_insuficientes_para_a_ancova_o"); return R; }
 
     // design matrices for the nested models
     auto build = [&](bool use_blk, bool use_trt, bool use_x, bool use_int) {
@@ -146,7 +147,7 @@ inline Result run(const std::vector<int>& trt_in, const std::vector<int>& blk_in
     };
     auto Xfull = build(true, true, true, false);
     Fit full = ols(Xfull, y);
-    if (!full.ok) { R.error = "Os dados nao permitem ajustar o modelo (covariavel constante ou combinacoes de tratamentos e blocos ausentes)."; return R; }
+    if (!full.ok) { R.error = tr("rep.os_dados_nao_permitem_ajustar_o_modelo"); return R; }
     for (int i = 0; i < n; ++i) {
         double fv = 0.0;
         for (int a = 0; a < full.p; ++a) fv += Xfull[i][a] * full.beta[a];
@@ -167,11 +168,11 @@ inline Result run(const std::vector<int>& trt_in, const std::vector<int>& blk_in
     AnovaResult& A = R.anova;
     A.design = DesignKind::Ancova;
     A.blocks = blocks;
-    A.design_name = blocks ? "Analise de Covariancia (ANCOVA) em Blocos ao Acaso" : "Analise de Covariancia (ANCOVA) Inteiramente Casualizada";
-    if (blocks) A.table.push_back(row(RowKind::Block, "Blocos", b - 1, no_blk.sse - full.sse, mse, df_e, true));
-    A.table.push_back(row(RowKind::Factor, "Covariavel (" + x_name + ")", 1, no_x.sse - full.sse, mse, df_e, true));
-    A.table.push_back(row(RowKind::Factor, "Tratamentos (ajustados)", t - 1, no_trt.sse - full.sse, mse, df_e, true));
-    A.table.push_back(row(RowKind::Error, "Residuo", df_e, full.sse, 0, 0, false));
+    A.design_name = blocks ? tr("rep.analise_de_covariancia_ancova_em_blocos") : tr("rep.analise_de_covariancia_ancova");
+    if (blocks) A.table.push_back(row(RowKind::Block, tr("rep.blocos"), b - 1, no_blk.sse - full.sse, mse, df_e, true));
+    A.table.push_back(row(RowKind::Factor, tr("rep.covariavel") + x_name + ")", 1, no_x.sse - full.sse, mse, df_e, true));
+    A.table.push_back(row(RowKind::Factor, tr("rep.tratamentos_ajustados"), t - 1, no_trt.sse - full.sse, mse, df_e, true));
+    A.table.push_back(row(RowKind::Error, tr("rep.residuo"), df_e, full.sse, 0, 0, false));
     A.table.push_back(row(RowKind::Total, "Total", n - 1, sst, 0, 0, false));
     A.ms_error = mse;
     A.df_error = df_e;
@@ -286,13 +287,13 @@ inline Result run(const std::vector<int>& trt_in, const std::vector<int>& blk_in
     R.ok = true;
 
     // ------------------------------------------------------------------ report
-    std::ostringstream o;
+    i18n::Out o;
     std::string bar(89, '-'), dbar(89, '=');
-    o << dbar << "\n" << std::string(24, ' ') << "ANALISE DE COVARIANCIA (ANCOVA)\n" << dbar << "\n";
-    o << "Delineamento: " << (blocks ? "blocos ao acaso (DBC)" : "inteiramente casualizado (DIC)") << "   Resposta: " << y_name << "   Covariavel: " << x_name
-      << "\nObservacoes completas: " << n << "   Tratamentos: " << t << (blocks ? "   Blocos: " + std::to_string(b) : std::string()) << "\n\n";
-    o << std::left << std::setw(30) << "Fonte de Variacao" << std::right << std::setw(5) << "GL" << std::setw(15) << "SQ" << std::setw(15) << "QM"
-      << std::setw(11) << "F calc" << std::setw(10) << "p-valor" << "  Signif\n" << bar << "\n";
+    o << dbar << "\n" << std::string(24, ' ') << tr("rep.analise_de_covariancia_ancova_2") << dbar << "\n";
+    o << tr("rep.delineamento_2") << (blocks ? tr("rep.blocos_ao_acaso_dbc") : tr("rep.inteiramente_casualizado_dic")) << tr("rep.resposta") << y_name << tr("rep.covariavel_2") << x_name
+      << tr("rep.observacoes_completas") << n << tr("rep.tratamentos_3") << t << (blocks ? tr("rep.blocos_4") + std::to_string(b) : std::string()) << "\n\n";
+    o << std::left << std::setw(30) << tr("rep.fonte_de_variacao") << std::right << std::setw(5) << tr("rep.gl_2") << std::setw(15) << tr("rep.sq_2") << std::setw(15) << tr("rep.qm")
+      << std::setw(11) << tr("rep.f_calc") << std::setw(10) << tr("rep.p_valor") << tr("rep.signif_2") << bar << "\n";
     for (const auto& r : A.table) {
         o << std::left << std::setw(30) << r.source << std::right << std::setw(5) << r.df << std::setw(15) << f4(r.ss);
         if (r.kind == RowKind::Total) { o << "\n"; continue; }
@@ -301,43 +302,39 @@ inline Result run(const std::vector<int>& trt_in, const std::vector<int>& blk_in
         o << "\n";
     }
     o << bar << "\n";
-    o << "SQ ajustadas (cada termo ajustado para os demais, como car::Anova tipo II). Media geral = " << f4(ybar)
-      << "   CV ajustado = " << std::fixed << std::setprecision(2) << A.cv_percent << "%\n\n";
-    o << "Coeficiente de regressao comum (b) = " << f4(R.slope) << "   EP = " << f4(R.slope_se) << "   t = " << f4(R.slope_t) << "   p = " << pstr(R.slope_p) << "\n";
-    o << (R.slope_p < alpha ? "  A covariavel tem efeito significativo sobre a resposta: o ajuste e justificado.\n"
-                            : "  A covariavel nao tem efeito significativo: a ANOVA sem covariavel tambem e adequada.\n");
+    o << tr("rep.sq_ajustadas_cada_termo_ajustado_para_os") << f4(ybar)
+      << tr("rep.cv_ajustado") << std::fixed << std::setprecision(2) << A.cv_percent << "%\n\n";
+    o << tr("rep.coeficiente_de_regressao_comum_b") << f4(R.slope) << tr("rep.ep") << f4(R.slope_se) << "   t = " << f4(R.slope_t) << "   p = " << pstr(R.slope_p) << "\n";
+    o << (R.slope_p < alpha ? tr("rep.a_covariavel_tem_efeito_significativo")
+                            : tr("rep.a_covariavel_nao_tem_efeito_significativo"));
     if (R.homog_ok)
-        o << "Homogeneidade das inclinacoes (Tratamentos x Covariavel): F = " << f4(R.homog_f) << " (" << R.homog_df1 << " e " << R.homog_df2
-          << " GL)   p = " << pstr(R.homog_p) << "\n"
-          << (R.homog_p < 0.05 ? "  ATENCAO: as retas nao sao paralelas (p < 0,05); a ANCOVA com inclinacao comum nao e adequada.\n"
-                                 "  Compare os tratamentos em valores especificos da covariavel ou analise cada tratamento.\n"
-                               : "  As inclinacoes podem ser consideradas iguais (pressuposto atendido).\n");
-    o << "Covariavel x Tratamentos (ANOVA da covariavel): F = " << f4(R.xtrt_f) << "   p = " << pstr(R.xtrt_p) << "\n"
-      << (R.xtrt_p < 0.05 ? "  ATENCAO: os tratamentos afetaram a covariavel; o ajuste pode remover parte do efeito dos tratamentos.\n"
-                            "  Use como covariavel algo medido antes dos tratamentos agirem (ex.: estande inicial, peso inicial).\n"
-                          : "  A covariavel nao difere entre tratamentos (pressuposto atendido).\n");
+        o << tr("rep.homogeneidade_das_inclinacoes_tratamentos") << f4(R.homog_f) << " (" << R.homog_df1 << tr("rep.e") << R.homog_df2
+          << tr("rep.gl_p") << pstr(R.homog_p) << "\n"
+          << (R.homog_p < 0.05 ? tr("rep.atencao_as_retas_nao_sao_paralelas_p_0_05")
+                               : tr("rep.as_inclinacoes_podem_ser_consideradas"));
+    o << tr("rep.covariavel_x_tratamentos_anova_da") << f4(R.xtrt_f) << "   p = " << pstr(R.xtrt_p) << "\n"
+      << (R.xtrt_p < 0.05 ? tr("rep.atencao_os_tratamentos_afetaram_a")
+                          : tr("rep.a_covariavel_nao_difere_entre_tratamentos"));
     if (R.rel_eff > 0)
-        o << "Eficiencia relativa da ANCOVA em relacao a ANOVA sem covariavel = " << std::fixed << std::setprecision(1) << R.rel_eff
-          << "%  (" << (R.rel_eff > 100 ? "a covariavel reduziu o erro" : "sem ganho de precisao") << ")\n";
-    o << "\n" << bar << "\n" << std::string(22, ' ') << "MEDIAS AJUSTADAS PARA " << x_name << " = " << f4(xbar) << " (teste de Tukey)\n" << bar << "\n";
-    o << std::left << std::setw(20) << "Tratamento" << std::right << std::setw(5) << "n" << std::setw(13) << "Media X" << std::setw(15) << "Media obs."
-      << std::setw(15) << "Media ajust." << std::setw(10) << "EP" << "  Grupos\n" << bar << "\n";
+        o << tr("rep.eficiencia_relativa_da_ancova_em_relacao") << std::fixed << std::setprecision(1) << R.rel_eff
+          << "%  (" << (R.rel_eff > 100 ? tr("rep.a_covariavel_reduziu_o_erro") : tr("rep.sem_ganho_de_precisao")) << ")\n";
+    o << "\n" << bar << "\n" << std::string(22, ' ') << tr("rep.medias_ajustadas_para") << x_name << " = " << f4(xbar) << tr("rep.teste_de_tukey_3") << bar << "\n";
+    o << std::left << std::setw(20) << tr("rep.tratamento_2") << std::right << std::setw(5) << "n" << std::setw(13) << tr("rep.media_x") << std::setw(15) << tr("rep.media_obs")
+      << std::setw(15) << tr("rep.media_ajust") << std::setw(10) << tr("rep.ep_2") << tr("rep.grupos") << bar << "\n";
     for (int k : ord) {
         const auto& m = A.treatment_means[k];
-        std::string name = m.label.size() > 19 ? m.label.substr(0, 19) : m.label;
+        std::string name = i18n::clip(m.label, 19);
         o << std::left << std::setw(20) << name << std::right << std::setw(5) << m.n << std::setw(13) << f4(R.mean_x[k]) << std::setw(15) << f4(R.raw_means[k].mean)
           << std::setw(15) << f4(m.mean) << std::setw(10) << f4(m.std_error) << "  " << m.group_5 << "\n";
     }
     o << bar << "\n";
-    o << "Medias ajustadas seguidas pela mesma letra nao diferem pelo teste de Tukey (alfa = " << std::setprecision(2) << alpha << ").\n"
-         "Media ajustada = media prevista para todos os tratamentos com a mesma covariavel (" << x_name << " = " << f4(xbar) << ").\n"
-         "Cada comparacao usa o erro padrao exato da diferenca, que depende de quanto as medias de X diferem (Tukey-Kramer).\n";
-    o << "\nComparacoes duas a duas (Tukey):\n";
-    o << std::left << std::setw(36) << "Contraste" << std::right << std::setw(13) << "Diferenca" << std::setw(11) << "EP" << std::setw(10) << "t"
-      << std::setw(11) << "p (Tukey)" << "\n";
+    o << tr("rep.medias_ajustadas_seguidas_pela_mesma") << std::setprecision(2) << alpha << tr("rep.media_ajustada_media_prevista_para_todos") << x_name << " = " << f4(xbar) << tr("rep.cada_comparacao_usa_o_erro_padrao_exato");
+    o << tr("rep.comparacoes_duas_a_duas_tukey");
+    o << std::left << std::setw(36) << tr("rep.contraste") << std::right << std::setw(13) << tr("rep.diferenca") << std::setw(11) << tr("rep.ep_2") << std::setw(10) << "t"
+      << std::setw(11) << tr("rep.p_tukey") << "\n";
     for (const auto& pr : R.pairs) {
         std::string c = trt_names[pr.i] + " - " + trt_names[pr.j];
-        if (c.size() > 35) c = c.substr(0, 35);
+        c = i18n::clip(c, 35);
         o << std::left << std::setw(36) << c << std::right << std::setw(13) << f4(pr.diff) << std::setw(11) << f4(pr.se) << std::setw(10) << f4(pr.t)
           << std::setw(11) << pstr(pr.p) << (pr.p < alpha ? "  *" : "") << "\n";
     }
