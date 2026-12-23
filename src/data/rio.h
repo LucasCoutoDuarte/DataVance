@@ -188,8 +188,11 @@ private:
     static bool export_arff(const RioDataset& ds, const std::string& filepath);
     static bool export_yaml(const RioDataset& ds, const std::string& filepath);
 
-    // Helpers
+public:
     static void compute_summaries(RioDataset& ds);
+
+private:
+    // Helpers
     static double parse_numeric(const std::string& str, bool* is_num = nullptr);
     static char detect_best_delimiter(const std::string& content);
 };

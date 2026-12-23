@@ -2612,6 +2612,8 @@ static data::rio::RioDataset editor_dataset(const InputTable& t) {
         for (int c = 0; c < ds.cols; ++c)
             if (t.numeric[c] && r < (int)ds.raw_cells.size() && c < (int)ds.raw_cells[r].size())
                 ds.raw_cells[r][c] = format_value(t.val(r, c));
+    data::rio::Rio::compute_summaries(ds);     // the report lists the summary of each column
+    for (int c = 0; c < t.cols(); ++c) ds.is_numeric_col[c] = t.numeric[c];   // mixed columns stay as typed
     return ds;
 }
 
