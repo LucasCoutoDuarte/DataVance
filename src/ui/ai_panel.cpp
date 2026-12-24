@@ -141,7 +141,7 @@ void MainWindow::create_ai(HWND p, HWND s) {
     btn_ai_back = add_button(s, "ai.back", ID_AI_BACK, 356, 322, 190, 32, false, L'V');
     lbl_ai_setup_status = message(s, 16, 366, 880, 96, 0);
     hint_labels.push_back(add_label(s, "ai.privacy", 16, 470, 880, 38, 3));
-    ai_update();
+    ai_refresh_texts();
 }
 
 void MainWindow::resize_ai(int w, int h) {
@@ -174,6 +174,7 @@ COLORREF MainWindow::ai_color(int kind) const {
 HBRUSH MainWindow::ai_paint(HWND h, HDC dc) const {
     if (h == edit_ai_answer) { SetBkMode(dc, OPAQUE); SetBkColor(dc, th.field); return brField; }
     if (h == edit_ai_notes) { SetBkMode(dc, OPAQUE); SetBkColor(dc, th.card); SetTextColor(dc, ai_color(ai_notes_kind)); return brCard; }
+    if (h == edit_ai_question) return brBg;             // only while it is disabled
     if (h == lbl_ai_badge) SetTextColor(dc, ai_color(ai_badge_kind));
     if (h == lbl_ai_status) SetTextColor(dc, ai_status_kind ? ai_color(ai_status_kind) : th.text2);
     if (h == lbl_ai_setup_status && ai_status_kind) SetTextColor(dc, ai_color(ai_status_kind));
