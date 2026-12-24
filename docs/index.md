@@ -19,7 +19,7 @@ A documentação está organizada de forma modular, didática e progressiva. Uti
 ### 1. Fundamentos e Primeiros Passos
 - [**Instalação e Compilação**](instalacao.md): Requisitos do sistema, execução direta de binários, scripts de instalação (`install.bat`), compilação pelo código-fonte (`build.bat`) e testes de validação matemática (`test_runner.exe`).
 - [**Guia de Primeiros Passos**](primeiros-passos.md): Tutorial passo a passo para o primeiro uso, carregamento de conjuntos de teste embutidos, execução de ANOVA e exportação do primeiro gráfico.
-- [**Manual da Interface Gráfica**](interface.md): Navegação pelas 10 seções, barra lateral, cartões de parâmetros, visualizador de relatórios, atalhos e tema escuro/claro.
+- [**Manual da Interface Gráfica**](interface.md): Navegação pelas 11 seções, barra lateral, cartões de parâmetros, visualizador de relatórios, atalhos e tema escuro/claro.
 
 ### 2. Dados e Preparação
 - [**Banco de Dados e Importação (Motor Rio)**](dados-e-importacao.md): Leitura de mais de 20 formatos de dados (`.csv`, `.xlsx`, `.dbf`, `.sav`, `.dta`, `.json`, `.arff`, `.html`, etc.), importação da Área de Transferência, download de URLs / Google Sheets, conversão de formatos e transformações matemáticas de variáveis.

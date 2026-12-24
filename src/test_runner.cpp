@@ -1672,7 +1672,7 @@ int main(int argc, char** argv) {
             ids.push_back(t.id);
             assert(body.find('\t') == std::string::npos);
             if (t.action == manual::Action::Design) assert(t.option >= 0 && t.option < 16);
-            if (t.action == manual::Action::Data || t.action == manual::Action::AfterAnova || t.action == manual::Action::Go) assert(t.tab >= 0 && t.tab < 9);
+            if (t.action == manual::Action::Data || t.action == manual::Action::AfterAnova || t.action == manual::Action::Go) assert((t.tab >= 0 && t.tab < 9) || t.tab == 10);
             std::string rtf = manual::to_rtf(t, { {0,0,0}, {0,0,0}, {0,0,0} });
             int depth = 0;
             for (size_t i = 0; i < rtf.size(); ++i) {
@@ -1684,6 +1684,7 @@ int main(int argc, char** argv) {
             assert(depth == 0 && (rtf.find("**") == std::string::npos || std::string(t.id) == "leranova"));
         }
         for (int tab = 0; tab < 9; ++tab) assert(manual::topic_for_screen(tab, -1) >= 0);
+        assert(std::string(T[manual::topic_for_screen(10, -1)].id) == "assistente");
         for (int d = 0; d < 16; ++d) assert(manual::topic_for_screen(0, d) >= 0);
         assert(std::string(T[manual::topic_for_screen(0, 15)].id) == "ancova" && std::string(T[manual::topic_for_screen(2, 7)].id) == "naolinear");
         std::cout << "  [31.1] " << T.size() << " topicos com texto, RTF valido e um topico para cada tela e delineamento (F1): OK\n";

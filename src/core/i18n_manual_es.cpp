@@ -825,6 +825,40 @@ Si escribe solo un número (5), salen T1 a T5.
 > Anote la **semilla** en su protocolo: la misma semilla genera siempre el mismo croquis.
 )M" },
 
+{ "assistente", "Asistente IA", "Asistente IA (opcional)", "ia inteligencia artificial chatgpt gemini lm studio ollama llm modelo clave api nube local interpretar redactar", Action::Go, 10, -1, "", R"M(El asistente es opcional. Lee el informe que está abierto y escribe un texto sobre él. Quien calcula es siempre DataVance: la IA no hace cuentas ni cambia ningún resultado.
+
+## Cómo usarlo
+1. Haga el análisis, por ejemplo el ANOVA.
+2. Abra **Asistente IA** o haga clic en **Analizar con IA**, encima del informe.
+3. Elija la acción. Si quiere, informe el contexto, como el cultivo y la unidad de la variable.
+4. Presione **F5**. La tecla **Esc** cancela.
+
+## Acciones
+- **Interpretar resultados:** explica el F, el valor-p, el CV% y las letras.
+- **Redactar para artículo científico:** escribe párrafos para Resultados y Discusión.
+- **Diagnóstico de supuestos:** comenta normalidad, varianzas y valores atípicos.
+- **Pregunta libre:** responde una pregunta sobre el informe.
+
+## IA en su computadora
+Nada sale de la computadora. Se necesita un programa de IA con un modelo descargado.
+1. Abra LM Studio, cargue un modelo y active el servidor local. En Ollama, basta con que el programa esté abierto.
+2. En DataVance, haga clic en **Configurar IA** y elija el proveedor.
+3. Haga clic en **Listar modelos**, elija uno y guarde.
+
+> Si aparece el aviso de que el modelo leyó solo parte del informe, aumente el tamaño del contexto (context length) en LM Studio u Ollama.
+
+## IA en la nube
+OpenAI, Google Gemini, Groq, DeepSeek y OpenRouter piden una clave de API, creada en el sitio del proveedor, y pueden cobrar por el uso. El texto del informe, el contexto y la pregunta se envían por internet. El programa pide su autorización la primera vez que usa cada servidor.
+
+- La clave es cifrada por Windows y solo su usuario puede leerla.
+- El **Modo Estrictamente Local** hace que el asistente rechace cualquier servidor fuera de la computadora.
+
+## Revise antes de usar
+DataVance compara los números del texto con los del informe y lista los que no encontró. Esto no garantiza que el número correcto esté en el lugar correcto, ni que la explicación sea correcta. Lea todo con el informe al lado.
+
+> Muchas revistas piden que se declare el uso de IA en la redacción. Consulte las normas de la revista.
+)M" },
+
 { "problemas", "Apoyo", "Problemas comunes", "error no funciona falta columna mensaje problema ayuda", Action::None, -1, -1, "", R"M(## "Falta la columna ..."
 El programa no encontró el factor. Verifique si la primera fila tiene los nombres y si están en la lista de "Cómo armar la tabla de datos".
 
@@ -865,12 +899,12 @@ El ejecutable no tiene firma digital paga. Si lo descargó del repositorio ofici
 
 Para esos casos, use R u otro programa.
 
-DataVance funciona en Windows 10 y 11 de 64 bits. Funciona sin internet, excepto para importar datos de una dirección web.
+DataVance funciona en Windows 10 y 11 de 64 bits. Funciona sin internet. La conexión solo se usa si usted importa datos de una dirección web o configura una IA en la nube.
 )M" },
 
 { "atalhos", "Apoyo", "Atajos del teclado", "atajo tecla f1 f5 ctrl", Action::None, -1, -1, "", R"M(- **F5:** ejecuta el análisis de la sección abierta.
 - **F1:** abre el manual en el tema de la pantalla actual.
-- **Esc:** limpia la búsqueda del manual.
+- **Esc:** limpia la búsqueda del manual o cancela la respuesta de la IA.
 - **Ctrl+A:** selecciona toda la tabla en el editor o todo el informe.
 - **Ctrl+C y Ctrl+V:** copian y pegan, también desde y hacia Excel.
 - **Botón derecho en el gráfico:** menú para copiar o guardar la imagen.

@@ -68,6 +68,7 @@ inline int topic_for_screen(int tab, int option) {
         case 6: return find_topic("dados");
         case 7: return find_topic("graficos");
         case 8: return find_topic("croqui");
+        case 10: return find_topic("assistente");
         default: return find_topic("inicio");
     }
 }

@@ -10,7 +10,12 @@ Reunimos aqui as dúvidas mais frequentes de pesquisadores, estudantes e profess
 ---
 
 ### 2. O programa necessita de conexão com a Internet para funcionar?
-**Não.** O DataVance opera **100% offline**. Todas as análises de variância, testes de comparação de médias, regressões, testes não paramétricos, estatística descritiva, multivariada e renderização gráfica são calculadas localmente na memória do seu computador. A conexão à internet só é utilizada caso você opte explicitamente por importar planilhas do Google Sheets ou baixar arquivos de endereços web através do botão `[Importar URL...]`.
+**Não.** O DataVance opera **100% offline**. Todas as análises de variância, testes de comparação de médias, regressões, testes não paramétricos, estatística descritiva, multivariada e renderização gráfica são calculadas localmente na memória do seu computador. A conexão à internet só é utilizada caso você opte explicitamente por importar planilhas do Google Sheets ou baixar arquivos de endereços web através do botão `[Importar URL...]` ou se configurar, no **Assistente IA** (opcional), um provedor na nuvem.
+
+---
+
+### 2.1. O Assistente IA envia meus dados para a internet?
+**Só se você escolher um provedor na nuvem e autorizar.** O assistente é opcional e vem desligado. Com uma IA local (LM Studio, Ollama, llama.cpp), nada sai do computador. Com uma IA na nuvem, são enviados o texto do relatório, o contexto e a pergunta; a tabela de dados não é enviada. O **Modo Estritamente Local** faz o assistente recusar qualquer servidor externo. A IA não calcula nada: todos os números vêm do DataVance, e os que aparecem no texto sem constar no relatório são listados para conferência.
 
 ---
 

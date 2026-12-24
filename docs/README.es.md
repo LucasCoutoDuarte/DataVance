@@ -27,7 +27,7 @@ El programa trae el manual completo en español: pulse **F1** o abra la sección
 | **Manual** | [**Manual de DataVance**](manual.md) | Cuándo usar cada análisis, cómo armar la tabla, cómo leer el resultado y errores comunes. Es el mismo texto del programa (tecla F1). |
 | **Comenzar** | [**Instalación y Compilación**](instalacao.md) | Requisitos, instalación por script, compilación con `build.bat` y pruebas. |
 | **Comenzar** | [**Guía de Primeros Pasos**](primeiros-passos.md) | Tutorial rápido paso a paso para ejecutar su primer ANOVA y generar gráficos. |
-| **Interfaz** | [**Manual de la Interfaz Gráfica**](interface.md) | Navegación lateral, 10 secciones, informes, atajos y Fluent Design. |
+| **Interfaz** | [**Manual de la Interfaz Gráfica**](interface.md) | Navegación lateral, 11 secciones, informes, atajos y Fluent Design. |
 | **Datos** | [**Datos y Motor Rio**](dados-e-importacao.md) | Importación de más de 20 formatos, planillas de la web, conversión y transformaciones. |
 | **Experimentación** | [**Diseños Experimentales**](delineamentos-experimentais.md) | Fundamentos de repetición, aleatorización, bloques y planificación de ensayos. |
 | **Experimentación** | [**Análisis de Varianza (ANOVA)**](anova.md) | Ecuaciones, cuadros de ANOVA y ejemplos para DCA, DBCA, DCL, factoriales y parcelas divididas. |
@@ -97,6 +97,7 @@ Todos los métodos listados abajo se inspeccionaron directamente en el código f
 | **Gráficos** | Renderizado científico (GDI+) | Resultados de ANOVA, regresión y PCA | Gráficos con barras de error ($\pm SE$), letras de Tukey y líneas de cuadrícula | **Implementada y verificada** |
 | **Exportación** | Exportación de imágenes científicas | Panel gráfico activo | **PNG a 300 DPI**, JPEG al 95%, **SVG vectorial**, **PDF 1.4 vectorial** | **Implementada y verificada** |
 | **Exportación** | Exportación de informes | Visor de texto activo | Documento de Word (`.docx`) con tablas, copia del texto, archivos TXT (UTF-8) y páginas HTML | **Implementada y verificada** |
+| **Asistente IA** | Interpretación y redacción opcionales con IA local o en la nube | Informe abierto y servidor compatible con la API de OpenAI (LM Studio, Ollama, OpenAI, Gemini y otros) | Texto en portugués, inglés o español, con verificación de los números contra el informe; la IA no hace cálculos | **Implementada y verificada** |
 
 ---
 

@@ -17,7 +17,7 @@ O DataVance foi projetado como uma aplicação nativa compilada diretamente para
 | **Memória RAM** | 128 MB de memória disponível | O consumo típico em execução é inferior a 25 MB |
 | **Armazenamento** | 50 MB de espaço livre em disco | Tamanho total do executável e recursos |
 | **Placa de Vídeo / Monitor** | Resolução mínima de $1280 \times 720$ | Renderização gráfica vetorial acelerada via GDI+ |
-| **Rede** | Conexão com a Internet (opcional) | Apenas necessária para a funcionalidade de importação de dados via URL e planilhas Google Sheets |
+| **Rede** | Conexão com a Internet (opcional) | Apenas necessária para a funcionalidade de importação de dados via URL e planilhas Google Sheets, e para o Assistente IA quando ele usa um provedor na nuvem |
 
 ### Dependências Adicionais (Opcionais)
 

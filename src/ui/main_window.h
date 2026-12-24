@@ -16,8 +16,11 @@
 #include "chart_renderer.h"
 #include "../core/field_layout.h"
 #include "../core/i18n.h"
+#include "../core/ai_client.h"
 #include <functional>
 #include <map>
+#include <memory>
+#include <thread>
 
 namespace datavance {
 namespace ui {
@@ -142,6 +145,41 @@ private:
     void on_copy_chart_to_clipboard();
     void update_chart_info();
     void sync_bar_options();
+
+    // AI assistant (ai_panel.cpp)
+    enum class AiTask { Chat, Models, Test };
+    struct AiJob;
+    struct AiLast { ai::AIResult result; ai::AIConfig cfg; std::vector<std::string> unknown; int omitted = 0; };
+    static const UINT WM_AI_TEXT = WM_APP + 1, WM_AI_DONE = WM_APP + 2;
+    void create_ai(HWND panel, HWND setup);
+    void resize_ai(int width, int height);
+    void ai_enter();                             // the user opened the section: reads the configuration once
+    void ai_update();
+    void ai_idle();
+    void ai_say(const std::wstring& text, int kind);          // 0 neutral, 1 good, 2 attention
+    void ai_refresh_texts();
+    void ai_show_setup(bool open);
+    void ai_fill(const ai::AIConfig& c);
+    bool ai_read_fields(ai::AIConfig& c, std::string& error) const;
+    void ai_save();
+    bool ai_has_report() const;
+    bool ai_allowed(const ai::AIConfig& c);
+    void ai_launch(std::shared_ptr<AiJob> job);
+    void ai_query_models(bool test);
+    void ai_run();
+    void ai_cancel();
+    void ai_flush();
+    void ai_tick();
+    void ai_finish();
+    void ai_shutdown();
+    std::string ai_notes() const;
+    void ai_show_notes();
+    void ai_copy();
+    std::string ai_export_text(bool markdown) const;
+    void ai_export();
+    bool ai_command(int id, int event);
+    COLORREF ai_color(int kind) const;
+    HBRUSH ai_paint(HWND control, HDC dc) const;              // NULL: painted as the other controls
 
     // Language
     void RefreshAllUITexts();                    // rewrites every visible text in the current language
@@ -309,7 +347,23 @@ private:
     HICON hLogoLarge = NULL;
     HICON hLogoNav = NULL;
 
+    // Controls and state for Tab 10: AI assistant
+    HWND lbl_ai_badge = NULL, btn_ai_setup = NULL, cb_ai_mode = NULL, edit_ai_context = NULL, edit_ai_question = NULL;
+    HWND btn_ai_run = NULL, btn_ai_cancel = NULL, btn_ai_copy = NULL, btn_ai_export = NULL, lbl_ai_status = NULL;
+    HWND edit_ai_answer = NULL, edit_ai_notes = NULL, lbl_ai_footer = NULL;
+    HWND cb_ai_provider = NULL, edit_ai_url = NULL, edit_ai_key = NULL, btn_ai_show = NULL, cb_ai_model = NULL, btn_ai_list = NULL;
+    HWND edit_ai_temp = NULL, edit_ai_tokens = NULL, edit_ai_timeout = NULL, edit_ai_chars = NULL, chk_ai_stream = NULL, chk_ai_strict = NULL;
+    HWND btn_ai_save = NULL, btn_ai_test = NULL, btn_ai_back = NULL, lbl_ai_setup_status = NULL, lbl_ai_strict_hint = NULL;
+    wchar_t ai_mask = L'*';
+    int ai_badge_kind = 0, ai_status_kind = 0, ai_notes_kind = 0;
+    bool ai_loaded = false, ai_ready = false, ai_setup_open = false;
+    ai::AIConfig ai_cfg;
+    AiLast ai_last;
+    std::shared_ptr<AiJob> ai_job;               // the request that is running
+    std::thread ai_thread;
+
     // Report toolbar buttons
+    HWND btn_ai_report = NULL;
     HWND btn_copy_report = NULL;
     HWND btn_save_report_txt = NULL;
     HWND btn_export_report_html = NULL;

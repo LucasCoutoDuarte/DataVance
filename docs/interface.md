@@ -21,12 +21,13 @@ A janela principal do DataVance é dividida em três regiões funcionais:
 |  [M] Testes Médias|  | [Seletores, Campos Numéricos, Botão de Ação Primária]   |  |
 |  [R] Regressão    |  +---------------------------------------------------------+  |
 |  [N] Não-Paramétr.|                                                               |
-|  [D] Descritiva   |  Relatório       [Copiar] [TXT] [Word] [HTML] [Limpar]        |
+|  [D] Descritiva   |  Relatório  [IA] [Copiar] [TXT] [Word] [HTML] [Limpar]        |
 |  [P] Multivariada |  +---------------------------------------------------------+  |
 |  [T] Dados        |  | ÁREA DE SAÍDA (Inferior)                                |  |
 |  [G] Gráficos     |  | Visualizador de Relatório (Consolas)                    |  |
 |  [C] Croqui       |  | OU Painel de Renderização Gráfica (GDI+)                |  |
-|  [?] Manual       |  +---------------------------------------------------------+  |
+|  [I] Assistente IA|  +---------------------------------------------------------+  |
+|  [?] Manual       |                                                               |
 +-------------------+---------------------------------------------------------------+
 | Pronto | Modo de Alta Precisão 64-bit | Base: DEMODIC (4T x 5R)                   |
 +-----------------------------------------------------------------------------------+
@@ -44,7 +45,7 @@ A janela principal do DataVance é dividida em três regiões funcionais:
 Localizada à esquerda da janela com largura fixa escalável de 240 pixels. Contém:
 1. **Cabeçalho**: Logotipo circular oficial com o símbolo grego Alfa ($\alpha$), o título **DataVance** e o subtítulo institucional.
 2. **Indicador de Seleção Ativa**: Pílula vertical azul-marinho de 3px adjacente ao item em uso.
-3. **10 Seções**:
+3. **11 Seções**:
 
 | Ícone | Nome da Seção | Finalidade Principal |
 | :---: | :--- | :--- |
@@ -57,6 +58,7 @@ Localizada à esquerda da janela com largura fixa escalável de 240 pixels. Cont
 | `[T]` | **Dados** | Digitar, colar, importar, transformar, converter e salvar a tabela. |
 | `[G]` | **Gráficos Visuais** | Sete tipos de gráfico, com exportação em PNG (300 DPI), JPEG, SVG e PDF. |
 | `[C]` | **Croqui e Sorteio** | Sorteio dos tratamentos, desenho da área e caderno de campo. |
+| `[I]` | **Assistente IA** | Opcional: interpreta ou redige os resultados do relatório com IA local ou na nuvem. |
 | `[?]` | **Manual e ajuda** | Manual completo, com índice, busca e exemplos. A tecla **F1** abre o tópico da tela atual. |
 
 ---
@@ -109,6 +111,13 @@ A tecla **F5** executa a análise da seção aberta. O uso de cada análise est�
 ### Croqui e Sorteio
 - **Delineamento**, **Tratamentos** (ou fatores A e B), **Repetições/Blocos**, **Semente** e **Colunas do croqui**.
 - **`[Sortear croqui (F5)]`**, **`[Novo sorteio]`** e **`[Enviar caderno para Dados]`**.
+
+### Assistente IA
+- **Ação**: interpretar resultados, redigir para artigo científico, diagnóstico de pressupostos ou pergunta livre.
+- **Contexto** (opcional) e **Pergunta** (só em Pergunta livre).
+- **`[Analisar com IA (F5)]`**, **`[Cancelar (Esc)]`**, **`[Copiar resposta]`** e **`[Exportar...]`** (`.txt` ou `.md`).
+- **`[Configurar IA]`**: provedor, URL base, chave de API, modelo, temperatura, máximo de tokens, tempo limite, limite do relatório, streaming e Modo Estritamente Local.
+- O indicador no alto mostra se a IA é local (verde) ou externa (âmbar).
 
 ### Manual e ajuda
 - **Busca**: filtra os tópicos, sem diferenciar acentos ou maiúsculas, e marca as palavras no texto. **Esc** limpa.

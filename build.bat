@@ -36,7 +36,7 @@ set MODULOS=^
   ui\chart_renderer
 
 rem Modulos so da interface
-set MODULOS_GUI=ui\main_window ui\main_shell main
+set MODULOS_GUI=ui\main_window ui\main_shell ui\ai_panel main
 
 if not exist bin mkdir bin
 

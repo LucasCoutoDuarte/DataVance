@@ -825,6 +825,40 @@ If you write only a number (5), you get T1 to T5.
 > Write down the **seed** in your protocol: the same seed always produces the same layout.
 )M" },
 
+{ "assistente", "AI Assistant", "AI Assistant (optional)", "ai artificial intelligence chatgpt gemini lm studio ollama llm model api key cloud local interpret write", Action::Go, 10, -1, "", R"M(The assistant is optional. It reads the report that is open and writes a text about it. DataVance always does the calculations: the AI does no math and changes no result.
+
+## How to use it
+1. Run the analysis, for example the ANOVA.
+2. Open **AI Assistant** or click **Analyze with AI**, above the report.
+3. Choose the action. If you like, give the context, such as the crop and the unit of the variable.
+4. Press **F5**. The **Esc** key cancels.
+
+## Actions
+- **Interpret results:** explains F, the p-value, the CV% and the letters.
+- **Write for a scientific paper:** writes paragraphs for Results and Discussion.
+- **Diagnosis of assumptions:** comments on normality, variances and outliers.
+- **Free question:** answers a question about the report.
+
+## AI on your computer
+Nothing leaves the computer. You need an AI program with a downloaded model.
+1. Open LM Studio, load a model and turn on the local server. With Ollama, the program only has to be open.
+2. In DataVance, click **Configure AI** and choose the provider.
+3. Click **List models**, choose one and save.
+
+> If a notice says that the model read only part of the report, increase the context length in LM Studio or Ollama.
+
+## Cloud AI
+OpenAI, Google Gemini, Groq, DeepSeek and OpenRouter require an API key, created on the website of the provider, and may charge for the use. The text of the report, the context and the question are sent over the internet. The program asks for your permission the first time it uses each server.
+
+- The key is encrypted by Windows and only your user can read it.
+- The **Strictly Local Mode** makes the assistant refuse any server outside the computer.
+
+## Check before using
+DataVance compares the numbers in the text with those in the report and lists the ones it did not find. This does not ensure that the right number is in the right place, nor that the explanation is correct. Read everything with the report at your side.
+
+> Many journals ask authors to declare the use of AI in the writing. See the rules of the journal.
+)M" },
+
 { "problemas", "Support", "Common problems", "error does not work missing column message problem help", Action::None, -1, -1, "", R"M(## "Missing column ..."
 The program did not find the factor. Check that the first row has the names and that they are in the list of "How to build the data table".
 
@@ -865,12 +899,12 @@ The executable has no paid digital signature. If you downloaded it from the offi
 
 For these cases, use R or another program.
 
-DataVance runs on 64-bit Windows 10 and 11. It works without the internet, except to import data from a web address.
+DataVance runs on 64-bit Windows 10 and 11. It works without the internet. The connection is used only if you import data from a web address or configure a cloud AI.
 )M" },
 
 { "atalhos", "Support", "Keyboard shortcuts", "shortcut key f1 f5 ctrl", Action::None, -1, -1, "", R"M(- **F5:** runs the analysis of the open section.
 - **F1:** opens the manual at the topic of the current screen.
-- **Esc:** clears the manual search.
+- **Esc:** clears the manual search or cancels the answer of the AI.
 - **Ctrl+A:** selects the whole table in the editor or the whole report.
 - **Ctrl+C and Ctrl+V:** copy and paste, also to and from Excel.
 - **Right click on the chart:** menu to copy or save the image.

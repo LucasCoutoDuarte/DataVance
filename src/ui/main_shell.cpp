@@ -255,7 +255,7 @@ struct NavItemInfo {
     const char* desc;
 };
 
-static const NavItemInfo g_nav_items[10] = {
+static const NavItemInfo g_nav_items[11] = {
     { "ui.delineamentos_e_anova",      L"[A]", "ui.analise_de_variancia_para_dic_dbc_dql" },
     { "ui.testes_de_medias",           L"[M]", "ui.tukey_scott_knott_duncan_dunnett_snk_e_t" },
     { "ui.regressao_e_curvas",         L"[R]", "ui.modelos_de_1_a_4_grau_anova_da_regressao" },
@@ -265,7 +265,8 @@ static const NavItemInfo g_nav_items[10] = {
     { "ui.dados",                      L"[T]", "ui.digite_cole_ctrl_v_ou_importe_a_tabela_a" },
     { "ui.graficos_visuais",           L"[G]", "ui.visualizacao_e_exportacao_direta_em_png" },
     { "ui.croqui_e_sorteio",           L"[C]", "ui.sorteio_dos_tratamentos_nas_parcelas" },
-    { "ui.manual_e_ajuda",           L"[?]", "ui.quando_usar_cada_analise_como_montar_a" }
+    { "ui.manual_e_ajuda",           L"[?]", "ui.quando_usar_cada_analise_como_montar_a" },
+    { "ai.nav",                        L"[I]", "ai.nav_desc" }
 };
 
 RECT MainWindow::nav_item_rect(int index) const {
@@ -277,14 +278,15 @@ RECT MainWindow::nav_item_rect(int index) const {
 
     rc.left = S(12);
     rc.right = sidebar_w - S(12);
-    rc.top = start_y + index * (item_h + item_gap);
+    int row = index == 9 ? 10 : index == 10 ? 9 : index;       // the manual stays last
+    rc.top = start_y + row * (item_h + item_gap);
     rc.bottom = rc.top + item_h;
     return rc;
 }
 
 int MainWindow::nav_hit_test(int x, int y) const {
     if (x < 0 || x > S(240)) return -1;
-    for (int i = 0; i < 10; ++i) {
+    for (int i = 0; i < 11; ++i) {
         RECT r = nav_item_rect(i);
         if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
             return i;
@@ -429,6 +431,10 @@ int MainWindow::run() {
             SetFocus(edit_manual_search);
             continue;
         }
+        if (msg.message == WM_KEYDOWN && msg.wParam == VK_ESCAPE && current_tab == 10 && ai_job) {
+            ai_cancel();
+            continue;
+        }
         // Ctrl+A selects all text in the focused edit box
         if (msg.message == WM_KEYDOWN && msg.wParam == 'A' && (GetKeyState(VK_CONTROL) & 0x8000)) {
             wchar_t cls[16] = {};
@@ -450,9 +456,9 @@ void MainWindow::create_controls() {
     icex.dwICC = ICC_BAR_CLASSES;
     InitCommonControlsEx(&icex);
 
-    // 9 Panels (one for each sidebar category)
-    tab_panels.resize(10);
-    for (int i = 0; i < 10; ++i) {
+    // One panel for each sidebar category; 11 is the configuration of the AI assistant (section 10)
+    tab_panels.resize(12);
+    for (int i = 0; i < 12; ++i) {
         tab_panels[i] = CreateWindowExW(0, L"DataVanceTabPanel", L"", WS_CHILD | (i == 0 ? WS_VISIBLE : 0) | WS_CLIPCHILDREN,
                                         0, 0, 100, 100, hwndMain, NULL, hInst, NULL);
     }
@@ -757,6 +763,11 @@ void MainWindow::create_controls() {
     create_manual(tab_panels[9]);
 
     // -------------------------------------------------------------
+    // Tab 10: Assistente IA
+    // -------------------------------------------------------------
+    create_ai(tab_panels[10], tab_panels[11]);
+
+    // -------------------------------------------------------------
     // Report Viewer Controls (Toolbar + Rich Monospace Edit)
     // -------------------------------------------------------------
     btn_copy_report        = add_button(hwndMain, "ui.copiar_relatorio", 2001, 0, 0, 140, 28, false, L'C');
@@ -764,6 +775,7 @@ void MainWindow::create_controls() {
     btn_export_report_html = add_button(hwndMain, "ui.exportar_html", 2003, 0, 0, 135, 28, false, L'H');
     btn_export_report_docx = add_button(hwndMain, "ui.exportar_word", 2005, 0, 0, 135, 28, false, L'W');
     btn_clear_report       = add_button(hwndMain, "ui.limpar",           2004, 0, 0, 80, 28, false, L'L');
+    btn_ai_report          = add_button(hwndMain, "ai.report_button",    2006, 0, 0, 130, 28, false, L'I');
 
     hwndReportEdit = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
         WS_CHILD | WS_VISIBLE | ES_LEFT | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | ES_AUTOHSCROLL | WS_VSCROLL | WS_HSCROLL,
@@ -797,7 +809,7 @@ int MainWindow::card1_height(int client_h) const {
         if (h < S(260)) h = S(260);
         return h;
     }
-    if (current_tab == 9) return std::max(S(300), client_h - S(74) - S(26) - S(12));   // help fills the window
+    if (current_tab == 9 || current_tab == 10) return std::max(S(300), client_h - S(74) - S(26) - S(12));   // help fills the window
     if (current_tab == 7) return S(196);
     if (current_tab == 1) return S(222);
     if (current_tab == 5) return S(206);
@@ -814,6 +826,7 @@ void MainWindow::run_current_tab() {
         case 5: on_run_multivariate(); break;
         case 6: on_sync_to_dashboard(); break;
         case 8: on_generate_layout(false); break;
+        case 10: ai_run(); break;
         default: break;
     }
 }
@@ -1128,7 +1141,7 @@ void MainWindow::resize_controls(int width, int height) {
     int card1_h = card1_height(height);
 
     // Position each tab panel inside the top parameter card
-    for (int i = 0; i < 10; ++i) {
+    for (size_t i = 0; i < tab_panels.size(); ++i) {
         if (tab_panels[i]) {
             SetWindowPos(tab_panels[i], NULL,
                          content_x + S(10), card1_y + S(10),
@@ -1157,6 +1170,8 @@ void MainWindow::resize_controls(int width, int height) {
         SetWindowPos(lbl_manual_action, NULL, S(528), S(16), panel_w - S(528) - S(14), S(20), SWP_NOZORDER);
     }
 
+    resize_ai(content_w - S(20), card1_h - S(16));
+
     // Language selector, at the right end of the page title
     SetWindowPos(cb_language, NULL, content_x + content_w - S(150), S(12), S(150), S(200), SWP_NOZORDER);
 
@@ -1177,6 +1192,7 @@ void MainWindow::resize_controls(int width, int height) {
     tb_x -= (w_html + gap); SetWindowPos(btn_export_report_docx, NULL, tb_x, card2_header_y, w_html, tb_btn_h, SWP_NOZORDER);
     tb_x -= (w_txt + gap);  SetWindowPos(btn_save_report_txt, NULL, tb_x, card2_header_y, w_txt, tb_btn_h, SWP_NOZORDER);
     tb_x -= (w_copy + gap); SetWindowPos(btn_copy_report, NULL, tb_x, card2_header_y, w_copy, tb_btn_h, SWP_NOZORDER);
+    tb_x -= (w_copy + gap); SetWindowPos(btn_ai_report, NULL, tb_x, card2_header_y, w_copy, tb_btn_h, SWP_NOZORDER);
 
     int card2_box_y = card2_header_y + S(34);
     int status_h = S(26);
@@ -1198,17 +1214,18 @@ void MainWindow::resize_controls(int width, int height) {
 }
 
 void MainWindow::switch_tab(int tab_index) {
-    if (tab_index < 0 || tab_index >= 10) return;
+    if (tab_index < 0 || tab_index >= 11) return;
     current_tab = tab_index;
 
-    for (int i = 0; i < 10; ++i) {
+    const int panel = tab_index == 10 && ai_setup_open ? 11 : tab_index;
+    for (int i = 0; i < (int)tab_panels.size(); ++i) {
         if (tab_panels[i]) {
-            ShowWindow(tab_panels[i], (i == tab_index) ? SW_SHOW : SW_HIDE);
+            ShowWindow(tab_panels[i], (i == panel) ? SW_SHOW : SW_HIDE);
         }
     }
 
     bool is_chart = (tab_index == 7);
-    bool is_about = (tab_index == 9);
+    bool is_about = (tab_index == 9 || tab_index == 10);     // fill the window, without the report
 
     ShowWindow(hwndChartPanel, is_chart ? SW_SHOW : SW_HIDE);
     ShowWindow(hwndReportEdit, (is_chart || is_about) ? SW_HIDE : SW_SHOW);
@@ -1219,6 +1236,7 @@ void MainWindow::switch_tab(int tab_index) {
     ShowWindow(btn_export_report_html, tb_show);
     ShowWindow(btn_export_report_docx, tb_show);
     ShowWindow(btn_clear_report, tb_show);
+    ShowWindow(btn_ai_report, tb_show);
 
     if (is_chart) {
         update_chart_info();
@@ -1230,6 +1248,7 @@ void MainWindow::switch_tab(int tab_index) {
     GetClientRect(hwndMain, &rc);
     resize_controls(rc.right - rc.left, rc.bottom - rc.top);
     if (tab_index == 6) update_data_summary();
+    if (tab_index == 10) ai_enter();
 
     InvalidateRect(hwndMain, NULL, FALSE);
 }
@@ -1318,8 +1337,8 @@ void MainWindow::paint_main(HDC hdc, const RECT& client) {
     MoveToEx(memDC, S(16), S(74), NULL);
     LineTo(memDC, sidebar_w - S(16), S(74));
 
-    // 9 Navigation Items
-    for (int i = 0; i < 10; ++i) {
+    // Navigation Items
+    for (int i = 0; i < 11; ++i) {
         RECT r = nav_item_rect(i);
         bool is_selected = (i == current_tab);
         bool is_hovered = (i == nav_hover);
@@ -1397,7 +1416,7 @@ void MainWindow::paint_main(HDC hdc, const RECT& client) {
     RoundRect(memDC, content_x, card1_y, content_x + content_w, card1_y + card1_h, S(10), S(10));
 
     // Section 2 Header: "Relatório de Resultados"
-    if (current_tab != 7 && current_tab != 9) {
+    if (current_tab != 7 && current_tab != 9 && current_tab != 10) {
         int card2_header_y = card1_y + card1_h + S(16);
         SelectObject(memDC, hFontUIStrong);
         SetTextColor(memDC, th.text);
@@ -1576,6 +1595,7 @@ void MainWindow::RefreshAllUITexts() {
     int topic = manual_topic;
     fill_manual_list(manual_query);
     show_manual_topic(topic);
+    ai_refresh_texts();
 
     RedrawWindow(hwndMain, NULL, NULL, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
     UpdateWindow(hwndMain);
@@ -1662,6 +1682,8 @@ LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM l
             SetBkMode(hdcStatic, TRANSPARENT);
             SetTextColor(hdcStatic, IsWindowEnabled(hwndStatic) ? th.text : th.text2);
 
+            if (HBRUSH br = ai_paint(hwndStatic, hdcStatic)) return (LRESULT)br;
+
             // If static or panel is inside tab panels or card area, match card surface
             for (HWND p : tab_panels) {
                 if (hwndStatic == p || GetParent(hwndStatic) == p) {
@@ -1716,7 +1738,7 @@ LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM l
                 // Primary action buttons: ANOVA (1007), Médias (1104), Regressão (1202), Não-Paramétrico (1302), Descritiva (1401), Shapiro (1402), PCA (1502), Adicionar Banco de Dados (1601), Paste (1603), Salvar Gráfico (1703)
                 int id = (int)pDIS->CtlID;
                 if (id == 1007 || id == 1104 || id == 1202 || id == 1302 ||
-                    id == 1401 || id == 1502 || id == 1601 || id == 1703 || id == 1804 || id == 1908) {
+                    id == 1401 || id == 1502 || id == 1601 || id == 1703 || id == 1804 || id == 1908 || id == 2104 || id == 2133) {
                     is_primary = true;
                 }
 
@@ -1726,6 +1748,7 @@ LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM l
 
                 COLORREF borderCol = is_primary ? bgCol : th.btn_border;
                 COLORREF textCol = is_primary ? th.on_accent : th.text;
+                if (pDIS->itemState & ODS_DISABLED) { bgCol = th.btn_fill; borderCol = th.btn_border; textCol = th.text2; }
 
                 HBRUSH bBr = CreateSolidBrush(bgCol);
                 HPEN bPen = CreatePen(PS_SOLID, 1, borderCol);
@@ -1755,6 +1778,7 @@ LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM l
             int wmId = LOWORD(wParam);
             int wmEvent = HIWORD(wParam);
 
+            if (ai_command(wmId, wmEvent)) return 0;
             if (wmEvent == CBN_SELCHANGE && wmId == 1001) { // Design changed: relabel the fields
                 update_design_labels();
                 return 0;
@@ -1859,6 +1883,7 @@ LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM l
                 case 2002: on_save_report_txt(); break;
                 case 2003: on_export_report_html(); break;
                 case 2005: on_export_report_docx(); break;
+                case 2006: switch_tab(10); ai_run(); break;
                 case 2004: report_steps.clear(); SetWindowTextW(hwndReportEdit, L""); break;
             }
             return 0;
@@ -1905,7 +1930,12 @@ LRESULT MainWindow::handle_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM l
             return 0;
         }
 
+        case WM_AI_TEXT: ai_flush(); return 0;
+        case WM_AI_DONE: ai_finish(); return 0;
+        case WM_TIMER: if (wParam == 71) ai_tick(); return 0;
+
         case WM_DESTROY: {
+            ai_shutdown();
             PostQuitMessage(0);
             return 0;
         }

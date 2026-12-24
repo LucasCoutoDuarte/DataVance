@@ -27,7 +27,7 @@ The program has a full manual in English: press **F1**, or open the **Manual and
 | **Manual** | [**DataVance Manual**](manual.md) | When to use each analysis, how to build the table, how to read the result and common mistakes. Same text as the program (F1 key). |
 | **Getting started** | [**Installation and Compilation**](instalacao.md) | Requirements, installation by script, compilation with `build.bat` and tests. |
 | **Getting started** | [**First Steps Guide**](primeiros-passos.md) | Quick step-by-step tutorial to run your first ANOVA and create charts. |
-| **Interface** | [**Graphical Interface Manual**](interface.md) | Side navigation, 10 sections, reports, shortcuts and Fluent Design. |
+| **Interface** | [**Graphical Interface Manual**](interface.md) | Side navigation, 11 sections, reports, shortcuts and Fluent Design. |
 | **Data** | [**Data and the Rio Engine**](dados-e-importacao.md) | Import of more than 20 formats, web spreadsheets, conversion and transformations. |
 | **Experimentation** | [**Experimental Designs**](delineamentos-experimentais.md) | Principles of replication, randomization, blocking and trial planning. |
 | **Experimentation** | [**Analysis of Variance (ANOVA)**](anova.md) | Equations, ANOVA tables and examples for CRD, RCBD, Latin square, factorials and split-plots. |
@@ -97,6 +97,7 @@ All the methods below were inspected directly in the C++ source code and passed 
 | **Charts** | Scientific rendering (GDI+) | ANOVA, regression and PCA results | Charts with error bars ($\pm SE$), Tukey letters and grid lines | **Implemented and verified** |
 | **Export** | Scientific image export | Active chart panel | **PNG at 300 DPI**, JPEG at 95%, **vector SVG**, **vector PDF 1.4** | **Implemented and verified** |
 | **Export** | Report export | Active text viewer | Word document (`.docx`) with tables, text copy, TXT files (UTF-8) and HTML pages | **Implemented and verified** |
+| **AI Assistant** | Optional interpretation and writing with local or cloud AI | Open report and a server compatible with the OpenAI API (LM Studio, Ollama, OpenAI, Gemini and others) | Text in Portuguese, English or Spanish, with its numbers checked against the report; the AI does no calculations | **Implemented and verified** |
 
 ---
 

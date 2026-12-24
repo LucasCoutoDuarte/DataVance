@@ -186,7 +186,7 @@ ErrorKind kind_of_status(int s) {
 std::string clean(std::string m, const std::string& key) {
     if (!key.empty()) for (size_t p = m.find(key); p != std::string::npos; p = m.find(key, p + 3)) m.replace(p, key.size(), "***");
     for (char& ch : m) if ((unsigned char)ch < ' ') ch = ' ';
-    return i18n::clip(m, 400, "...");
+    return i18n::clip(m, 300, "...");
 }
 
 // One exchange. Every byte of the body goes to on_data; returning false stops the reading

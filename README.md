@@ -27,7 +27,7 @@ A documentação completa, didática e categorizada está disponível no diretó
 | **Manual** | [**Manual do DataVance**](docs/manual.md) | Quando usar cada análise, como montar a tabela, como ler o resultado e erros comuns. É o mesmo texto do programa (tecla F1). |
 | **Começando** | [**Instalação e Compilação**](docs/instalacao.md) | Requisitos, instalação via script, compilação via `build.bat` e testes. |
 | **Começando** | [**Guia de Primeiros Passos**](docs/primeiros-passos.md) | Tutorial rápido passo a passo para executar sua primeira ANOVA e gerar gráficos. |
-| **Interface** | [**Manual da Interface Gráfica**](docs/interface.md) | Detalhamento da navegação lateral, 10 seções, relatórios, atalhos e Fluent Design. |
+| **Interface** | [**Manual da Interface Gráfica**](docs/interface.md) | Detalhamento da navegação lateral, 11 seções, relatórios, atalhos e Fluent Design. |
 | **Dados** | [**Banco de Dados e Motor Rio**](docs/dados-e-importacao.md) | Importação de mais de 20 formatos, planilhas da web, conversão e transformações. |
 | **Experimentação** | [**Delineamentos Experimentais**](docs/delineamentos-experimentais.md) | Fundamentos de repetibilidade, casualização, blocos e planejamento de ensaios. |
 | **Experimentação** | [**Análise de Variância (ANOVA)**](docs/anova.md) | Equações, tabelas de ANOVA e exemplos para DIC, DBC, DQL, Fatoriais e Parcelas. |
@@ -97,6 +97,7 @@ Todos os métodos listados abaixo foram inspecionados diretamente no código-fon
 | **Gráficos** | Renderização Científica (GDI+) | Resultados de ANOVA, Regressão, PCA | Gráficos com barras de erro ($\pm SE$), letras de Tukey e linhas de grade | **Implementada e verificada** |
 | **Exportação**| Exportação de Imagens Científicas | Painel gráfico ativo | **PNG em 300 DPI**, JPEG a 95%, **SVG vetorial**, **PDF 1.4 vetorial** | **Implementada e verificada** |
 | **Exportação**| Exportação de Relatórios | Visualizador de texto ativo | Documento do Word (`.docx`) com tabelas, cópia do texto, arquivos TXT (UTF-8) e páginas HTML | **Implementada e verificada** |
+| **Assistente IA** | Interpretação e redação opcionais com IA local ou na nuvem | Relatório aberto e servidor compatível com a API da OpenAI (LM Studio, Ollama, OpenAI, Gemini e outros) | Texto em português, inglês ou espanhol, com conferência dos números contra o relatório; a IA não faz cálculos | **Implementada e verificada** |
 
 ---
 
