@@ -271,12 +271,19 @@ bool save_config(const AIConfig& c, const std::wstring& dir) {
         && write(dir, s, "key", hex);
 }
 
-bool has_consent(const std::string& host, const std::wstring& dir) {
-    return !dir.empty() && !host.empty() && read(dir, "cloud_consent", host.c_str()) == "1";
+std::string consent_server(const UrlParts& u) { return (u.https ? "https://" : "http://") + u.host; }
+
+bool has_consent(const std::string& server, const std::wstring& dir) {
+    if (dir.empty() || server.empty()) return false;
+    const std::string host = server.compare(0, 8, "https://") == 0 ? server.substr(8) : server;
+    if (host.find("://") != std::string::npos) return read(dir, "cloud_consent", host.c_str()) == "1";       // http
+    return read(dir, "cloud_consent", ("https://" + host).c_str()) == "1" || read(dir, "cloud_consent", host.c_str()) == "1";
 }
 
-bool add_consent(const std::string& host, const std::wstring& dir) {
-    return !host.empty() && prepare(dir) && write(dir, "cloud_consent", host.c_str(), "1");
+bool add_consent(const std::string& server, const std::wstring& dir) {
+    if (server.empty() || !prepare(dir)) return false;
+    const std::string key = server.find("://") == std::string::npos ? "https://" + server : server;
+    return write(dir, "cloud_consent", key.c_str(), "1");
 }
 
 } // namespace ai

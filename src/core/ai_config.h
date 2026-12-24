@@ -56,9 +56,11 @@ AIConfig load_provider(const AIConfig& general, Provider p, const std::wstring& 
 bool save_config(const AIConfig& c, const std::wstring& dir = i18n::config_dir());
 bool is_configured(const std::wstring& dir = i18n::config_dir());
 
-// Cloud consent: asked once for each host
-bool has_consent(const std::string& host, const std::wstring& dir = i18n::config_dir());
-bool add_consent(const std::string& host, const std::wstring& dir = i18n::config_dir());
+// Cloud consent: asked once for each server, with its protocol ("https://host"): https does not cover http.
+// A host alone, as saved by the first version, means https
+std::string consent_server(const UrlParts& u);
+bool has_consent(const std::string& server, const std::wstring& dir = i18n::config_dir());
+bool add_consent(const std::string& server, const std::wstring& dir = i18n::config_dir());
 
 } // namespace ai
 } // namespace datavance

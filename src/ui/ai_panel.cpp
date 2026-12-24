@@ -30,7 +30,7 @@ struct MainWindow::AiJob {
     std::mutex lock;
     std::string pending;                 // text not shown yet
     ai::AIResult result;                 // read by the window only after done
-    std::atomic<bool> done{ false };
+    std::atomic<bool> done{ false }, thinking{ false };
     std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
     bool writing = false;
 };
@@ -275,6 +275,7 @@ void MainWindow::ai_show_setup(bool open) {
 
 void MainWindow::ai_fill(const ai::AIConfig& c) {
     SendMessageW(cb_ai_provider, CB_SETCURSEL, (WPARAM)c.provider, 0);
+    ai_key_host = ai::parse_url(ai::normalize_base_url(c.base_url)).host;
     SetWindowTextW(edit_ai_url, widen(c.base_url).c_str());
     SetWindowTextW(edit_ai_key, widen(c.api_key).c_str());
     SendMessageW(cb_ai_model, CB_RESETCONTENT, 0, 0);
@@ -337,7 +338,7 @@ void MainWindow::ai_save() {
 // Requests
 // -------------------------------------------------------------
 
-// Address rules and, for a server outside this computer, the consent asked once for each host
+// Address rules and, for a server outside this computer, the consent asked once for each server and protocol
 bool MainWindow::ai_allowed(const ai::AIConfig& c) {
     const ai::UrlParts u = ai::parse_url(ai::normalize_base_url(c.base_url));
     ai::AIResult r;
@@ -349,13 +350,13 @@ bool MainWindow::ai_allowed(const ai::AIConfig& c) {
         case ai::UrlCheck::Ok: break;
     }
     if (!r.ok()) { ai_say(widen(ai::describe(r, c)), 2); return false; }
-    if (ai::is_loopback_host(u.host) || ai::has_consent(u.host)) return true;
-    if (MessageBoxW(hwndMain, trfw("ai.consent", { u.host }).c_str(), trw("ai.consent_title").c_str(),
+    if (ai::is_loopback_host(u.host) || ai::has_consent(ai::consent_server(u))) return true;
+    if (MessageBoxW(hwndMain, trfw("ai.consent", { ai::consent_server(u) }).c_str(), trw("ai.consent_title").c_str(),
                     MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) != IDYES) {
         ai_say(trw("ai.not_sent"), 0);
         return false;
     }
-    ai::add_consent(u.host);
+    ai::add_consent(ai::consent_server(u));
     return true;
 }
 
@@ -368,6 +369,7 @@ void MainWindow::ai_launch(std::shared_ptr<AiJob> job) {
                 else {
                     auto last = std::chrono::steady_clock::now() - std::chrono::seconds(1);
                     job->result = ai::send_chat_completion(job->cfg, job->prompt.system, job->prompt.user, [&](const std::string& s) {
+                        if (s.empty()) { job->thinking = true; return; }
                         { std::lock_guard<std::mutex> g(job->lock); job->pending += s; }
                         auto now = std::chrono::steady_clock::now();
                         if (now - last < std::chrono::milliseconds(50)) return;      // the timer shows what stays behind
@@ -464,7 +466,7 @@ void MainWindow::ai_tick() {
     if (ai_job->cancel.cancelled()) return;
     const int s = (int)std::chrono::duration<double>(std::chrono::steady_clock::now() - ai_job->start).count();
     ai_say(ai_job->task != AiTask::Chat ? trfw("ai.connecting", { std::to_string(s) })
-         : trfw(ai_job->writing ? "ai.writing" : "ai.reading", { std::to_string(s), std::to_string(ai_job->prompt.report_chars) }), 0);
+         : trfw(ai_job->writing ? "ai.writing" : ai_job->thinking ? "ai.thinking" : "ai.reading", { std::to_string(s), std::to_string(ai_job->prompt.report_chars) }), 0);
 }
 
 void MainWindow::ai_finish() {
@@ -608,6 +610,15 @@ void MainWindow::ai_export() {
     ai_say(trw(ok ? "ai.exported" : "ai.export_failed"), ok ? 0 : 2);
 }
 
+void MainWindow::ai_url_changed() {
+    const std::string host = ai::parse_url(ai::normalize_base_url(narrow(window_text(edit_ai_url)))).host;
+    if (host == ai_key_host) return;
+    ai_key_host = host;
+    if (GetWindowTextLengthW(edit_ai_key) == 0) return;
+    SetWindowTextW(edit_ai_key, L"");
+    ai_say(trw("ai.key_cleared"), 2);
+}
+
 bool MainWindow::ai_command(int id, int event) {
     if (id < ID_AI_MODE || id > ID_AI_BACK) return false;
     if (id == ID_AI_MODE) {
@@ -623,6 +634,7 @@ bool MainWindow::ai_command(int id, int event) {
         ai_say(L"", 0);
         return true;
     }
+    if (id == ID_AI_URL && event == EN_CHANGE) ai_url_changed();
     if (event != BN_CLICKED) return true;
     switch (id) {
         case ID_AI_RUN: ai_run(); break;

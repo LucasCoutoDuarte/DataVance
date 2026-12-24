@@ -34,6 +34,7 @@ struct AIResult {
     double seconds = 0;
     bool ok() const { return error == ErrorKind::None; }
 };
+bool is_certificate_error(unsigned long wininet_code);
 std::string describe(const AIResult& r, const AIConfig& c);        // message for the user, in the current language
 
 // Cancelling closes the open handles, which wakes the thread that is waiting on them
@@ -52,7 +53,7 @@ private:
 // Joins the pieces of an answer: server-sent events or a single JSON, cut at any byte
 class AnswerReader {
 public:
-    using OnText = std::function<void(const std::string&)>;        // new visible text
+    using OnText = std::function<void(const std::string&)>;        // new visible text; empty: the model is reasoning
     explicit AnswerReader(OnText f = nullptr) : on_text(std::move(f)) {}
     void feed(const char* data, size_t n);
     void finish();

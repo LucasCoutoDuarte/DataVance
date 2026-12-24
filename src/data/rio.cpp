@@ -1,4 +1,5 @@
 #include "../core/i18n.h"
+#include "../core/ai_client.h"
 #include "rio.h"
 #include <limits>
 #include <cmath>
@@ -255,14 +256,16 @@ bool Rio::download_url_to_string(const std::string& url, std::string& out_conten
 
     DWORD flags = INTERNET_FLAG_RELOAD | INTERNET_FLAG_DONT_CACHE | INTERNET_FLAG_KEEP_CONNECTION;
     if (download_url.rfind("https://", 0) == 0) {
-        flags |= INTERNET_FLAG_SECURE | INTERNET_FLAG_IGNORE_CERT_CN_INVALID | INTERNET_FLAG_IGNORE_CERT_DATE_INVALID;
+        flags |= INTERNET_FLAG_SECURE;
     }
 
     HINTERNET hUrl = InternetOpenUrlA(hInternet, download_url.c_str(), NULL, 0, flags, 0);
     if (!hUrl) {
         DWORD err = GetLastError();
         InternetCloseHandle(hInternet);
-        error_msg = tr("dat.nao_foi_possivel_acessar_o_endereco_url") + std::to_string(err) + ").";
+        error_msg = ai::is_certificate_error(err)
+            ? tr("dat.certificado_https_invalido")
+            : tr("dat.nao_foi_possivel_acessar_o_endereco_url") + std::to_string(err) + ").";
         return false;
     }
 
@@ -1155,6 +1158,27 @@ static std::string get_current_timestamp_str() {
 // 0. R Environment & Rio Package Integration
 // -------------------------------------------------------------
 
+std::string Rio::find_in_path(const std::string& path_value, const std::string& exe_name) {
+    std::istringstream entries(path_value);
+    std::string dir;
+    while (std::getline(entries, dir, ';')) {
+        dir = trim(dir);                             // also removes the quotes some installers add
+        const bool drive = dir.size() >= 3 && std::isalpha((unsigned char)dir[0]) && dir[1] == ':' && (dir[2] == '\\' || dir[2] == '/');
+        const bool unc = dir.size() >= 3 && dir[0] == '\\' && dir[1] == '\\';
+        if (!drive && !unc) continue;
+        if (dir.back() != '\\' && dir.back() != '/') dir += '\\';
+        const std::string candidate = dir + exe_name;
+        const DWORD attrs = GetFileAttributesA(candidate.c_str());
+        if (attrs != INVALID_FILE_ATTRIBUTES && !(attrs & FILE_ATTRIBUTE_DIRECTORY)) return candidate;
+    }
+    return "";
+}
+
+bool Rio::may_run_code(const std::string& file_path) {
+    const std::string ext = get_ext(file_path);
+    return ext == "rds" || ext == "rda" || ext == "rdata";
+}
+
 std::string Rio::get_rscript_path() {
     static std::string cached_path;
     static bool checked = false;
@@ -1221,13 +1245,14 @@ std::string Rio::get_rscript_path() {
     }
 
     // 3. Check System PATH
-    char foundInPath[MAX_PATH] = { 0 };
-    if (SearchPathA(NULL, "Rscript.exe", NULL, MAX_PATH, foundInPath, NULL) > 0) {
-        cached_path = foundInPath;
-        return cached_path;
+    const DWORD path_size = GetEnvironmentVariableA("PATH", NULL, 0);
+    if (path_size > 0) {
+        std::vector<char> path_value(path_size);
+        const DWORD n = GetEnvironmentVariableA("PATH", path_value.data(), path_size);
+        if (n > 0 && n < path_size) cached_path = find_in_path(path_value.data(), "Rscript.exe");
     }
 
-    return "";
+    return cached_path;
 }
 
 bool Rio::has_r_environment() {
@@ -1306,9 +1331,8 @@ RioDataset Rio::import_via_r(const std::string& filepath, const RioImportOptions
         else escaped_out += c;
     }
 
-    // Safe execution of rio::import in R
-    // Security note: We use tryCatch without eval of arbitrary scripts.
-    // For .RData / .rds, rio loads the data object without executing expressions.
+    // Security note: loading .rds / .rda / .rdata can run code stored in the file.
+    // The window asks the user before getting here (see may_run_code).
     std::string r_code = 
         "tryCatch({"
         "  if (!requireNamespace('rio', quietly=TRUE)) {"

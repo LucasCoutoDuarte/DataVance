@@ -2664,6 +2664,15 @@ void MainWindow::update_rio_status_ui() {
     }
 }
 
+bool MainWindow::confirm_r_files(const std::vector<std::string>& files) {
+    std::string names;
+    for (const auto& path : files)
+        if (data::rio::Rio::may_run_code(path)) names += "\r\n" + path.substr(path.find_last_of("\\/") + 1);
+    if (names.empty()) return true;
+    return MessageBoxW(hwndMain, trfw("ui.confirmar_arquivo_r", { names }).c_str(), trw("ui.confirmar_arquivo_r_titulo").c_str(),
+                       MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) == IDYES;
+}
+
 void MainWindow::on_open_file() {
     // Dynamic buffer to support single or multiple file selections
     const int BUF_SIZE = 16384;
@@ -2727,6 +2736,8 @@ void MainWindow::on_open_file() {
         }
         CloseHandle(hFile);
     }
+
+    if (!confirm_r_files(selected_files)) return;
 
     // Execute import using existing Rio engine
     data::rio::RioDataset ds;
@@ -2891,6 +2902,7 @@ void MainWindow::on_import_url() {
         load_dataset_into_dashboard(ds);
     } else {
         std::wstring err = trw("ui.nao_foi_possivel_importar_os_dados_da_url") + url +
+                           (ds.error_message.empty() ? L"" : L"\r\n\r\n" + string_utils::utf8_to_wide(ds.error_message)) +
                            trw("ui.verifique_a_conexao_e_se_o_link_aponta");
         MessageBoxW(hwndMain, err.c_str(), trw("ui.rio_web_import").c_str(), MB_ICONWARNING);
         set_status(trw("ui.falha_na_importacao_via_url"));
@@ -2910,6 +2922,7 @@ void MainWindow::on_convert_file() {
     ofn_in.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
 
     if (!GetOpenFileNameW(&ofn_in)) return;
+    if (!confirm_r_files({ string_utils::wide_to_utf8(in_file) })) return;
 
     wchar_t out_file[MAX_PATH] = L"";
     lstrcpynW(out_file, trw("ui.convertido_csv").c_str(), MAX_PATH);

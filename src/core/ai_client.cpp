@@ -91,30 +91,34 @@ void AnswerReader::piece(const ChatPiece& c) {
     if (!c.valid) return;
     any_json = true;
     if (!c.error.empty()) error = c.error;
+    const bool knew = had_reasoning;
     if (!c.reasoning.empty()) had_reasoning = true;
     if (!c.finish_reason.empty()) finish_reason = c.finish_reason;
     if (c.prompt_tokens >= 0) prompt_tokens = c.prompt_tokens;
     if (!c.content.empty()) content(c.content);
+    if (had_reasoning && !knew && text.empty() && on_text) on_text("");
 }
 
-// Models that write "<think>...</think>" before the answer
+// Models that write "<think>...</think>" before the answer. A loop, not recursion: the server decides how many blocks come
 void AnswerReader::content(const std::string& s) {
     if (think == Think::Answer) { show(s); return; }
     pending += s;
-    if (think == Think::Start) {
-        size_t p = pending.find_first_not_of(" \t\r\n");
-        if (p == std::string::npos) return;
-        static const std::string mark = "<think>";
-        if (pending.compare(p, mark.size(), mark) == 0) { think = Think::Inside; had_reasoning = true; pending.erase(0, p + mark.size()); }
-        else if (pending.size() - p < mark.size() && mark.compare(0, pending.size() - p, pending, p, std::string::npos) == 0) return;
-        else { std::string t = pending.substr(p); pending.clear(); think = Think::Answer; show(t); return; }
+    static const std::string open = "<think>", close = "</think>";
+    size_t at = 0;                                   // start of what was not consumed yet
+    while (at < pending.size()) {
+        if (think == Think::Start) {
+            const size_t p = pending.find_first_not_of(" \t\r\n", at);      // skips the blanks before and between blocks
+            if (p == std::string::npos) break;
+            if (pending.compare(p, open.size(), open) == 0) { think = Think::Inside; had_reasoning = true; at = p + open.size(); }
+            else if (pending.size() - p < open.size() && open.compare(0, pending.size() - p, pending, p, std::string::npos) == 0) break;
+            else { const std::string t = pending.substr(p); pending.clear(); think = Think::Answer; show(t); return; }
+        }
+        const size_t end = pending.find(close, at);
+        if (end == std::string::npos) break;
+        at = end + close.size();
+        think = Think::Start;
     }
-    size_t end = pending.find("</think>");
-    if (end == std::string::npos) return;
-    std::string rest = pending.substr(end + 8);
-    pending.clear();
-    think = Think::Start;                            // skips the blanks that follow
-    if (!rest.empty()) content(rest);
+    pending.erase(0, at);
 }
 
 void AnswerReader::show(const std::string& s) {
@@ -148,14 +152,8 @@ bool adapt_format(const std::string& message, ChatFormat& f) {
     return false;
 }
 
-namespace {
-
-const size_t MAX_BODY = 16u << 20;
-
-ErrorKind kind_of(DWORD e) {
-    switch (e) {
-        case ERROR_INTERNET_TIMEOUT: return ErrorKind::Timeout;
-        case ERROR_INTERNET_OPERATION_CANCELLED: return ErrorKind::Cancelled;
+bool is_certificate_error(unsigned long wininet_code) {
+    switch (wininet_code) {
         case ERROR_INTERNET_SEC_CERT_DATE_INVALID:
         case ERROR_INTERNET_SEC_CERT_CN_INVALID:
         case ERROR_INTERNET_INVALID_CA:
@@ -165,9 +163,21 @@ ErrorKind kind_of(DWORD e) {
         case ERROR_INTERNET_SEC_CERT_REVOKED:
         case ERROR_INTERNET_SEC_INVALID_CERT:
         case ERROR_INTERNET_SECURITY_CHANNEL_ERROR:
-        case ERROR_INTERNET_CLIENT_AUTH_CERT_NEEDED: return ErrorKind::Certificate;
+        case ERROR_INTERNET_CLIENT_AUTH_CERT_NEEDED: return true;
+        default: return false;
+    }
+}
+
+namespace {
+
+const size_t MAX_BODY = 16u << 20;
+
+ErrorKind kind_of(DWORD e) {
+    switch (e) {
+        case ERROR_INTERNET_TIMEOUT: return ErrorKind::Timeout;
+        case ERROR_INTERNET_OPERATION_CANCELLED: return ErrorKind::Cancelled;
         case ERROR_HTTP_INVALID_SERVER_RESPONSE: return ErrorKind::BadAnswer;
-        default: return ErrorKind::Offline;
+        default: return is_certificate_error(e) ? ErrorKind::Certificate : ErrorKind::Offline;
     }
 }
 

@@ -107,6 +107,7 @@ private:
     void on_save_file();
     void on_paste_clipboard();
     void on_import_url();
+    bool confirm_r_files(const std::vector<std::string>& files);      // false: the user chose not to open them
     void on_convert_file();
     void on_show_file_info();
     void on_sync_to_dashboard();
@@ -177,6 +178,7 @@ private:
     void ai_copy();
     std::string ai_export_text(bool markdown) const;
     void ai_export();
+    void ai_url_changed();                       // another server: the key typed for the previous one is erased
     bool ai_command(int id, int event);
     COLORREF ai_color(int kind) const;
     HBRUSH ai_paint(HWND control, HDC dc) const;              // NULL: painted as the other controls
@@ -358,6 +360,7 @@ private:
     int ai_badge_kind = 0, ai_status_kind = 0, ai_notes_kind = 0;
     bool ai_loaded = false, ai_ready = false, ai_setup_open = false;
     ai::AIConfig ai_cfg;
+    std::string ai_key_host;                     // server the key in the field belongs to
     AiLast ai_last;
     std::shared_ptr<AiJob> ai_job;               // the request that is running
     std::thread ai_thread;

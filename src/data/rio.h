@@ -114,6 +114,10 @@ public:
     static bool has_r_environment();
     static bool has_r_package(const std::string& pkg_name);
     static std::string get_rscript_path();
+    // Folders of a PATH value, in order. Only absolute ones count: never the current folder
+    static std::string find_in_path(const std::string& path_value, const std::string& exe_name);
+    // R data files (.rds, .rda, .rdata) can run code when they are loaded: ask the user before importing one
+    static bool may_run_code(const std::string& file_path);
     static RioDataset import_via_r(const std::string& filepath, const RioImportOptions& opts = {});
 
     // -------------------------------------------------------------

@@ -570,6 +570,33 @@ int main(int argc, char** argv) {
         std::cout << "  [10.14] R nao instalado no ambiente de teste (executando em modo nativo C++) -> OK\n";
     }
 
+    // 10.14b Rscript.exe is searched only in absolute folders of the PATH, never in the current one
+    {
+        using data::rio::Rio;
+        char here[MAX_PATH];
+        GetCurrentDirectoryA(MAX_PATH, here);
+        CreateDirectoryA("bin\\test_path", NULL);
+        const std::string fake = "Rscript.exe", base = std::string(here) + "\\bin\\test_path", found = base + "\\" + fake;
+        { std::ofstream f("bin/test_path/" + fake); f << "x"; }
+        SetCurrentDirectoryA("bin\\test_path");       // a planted file in the current folder
+        const std::string rest = base.substr(2);
+        const std::string refused[] = { "", ";", ".", "..", ".\\", ";;.;..;", "bin", "..\\test_path", base.substr(0, 2), base.substr(0, 2) + ".", rest, "\"\"", " . " };
+        bool none = true;
+        for (const auto& p : refused) none = none && Rio::find_in_path(p, fake).empty();
+        const std::string a = Rio::find_in_path(base, fake), b = Rio::find_in_path(".;;bin;C:\\nao_existe_dv;" + base + "\\", fake), c = Rio::find_in_path("\"" + base + "\";.", fake);
+        const std::string unc = Rio::find_in_path("\\\\?\\" + base, fake);
+        SetCurrentDirectoryA(here);
+        std::remove(("bin/test_path/" + fake).c_str());
+        CreateDirectoryA(found.c_str(), NULL);         // a folder with the name of the program
+        const std::string folder = Rio::find_in_path(base, fake);
+        RemoveDirectoryA(found.c_str());
+        const std::string gone = Rio::find_in_path(base, fake);
+        RemoveDirectoryA("bin\\test_path");
+        assert(none && a == found && b == found && c == found && unc == "\\\\?\\" + found && folder.empty() && gone.empty());
+        assert(Rio::may_run_code("C:\\d\\Ensaio.RData") && Rio::may_run_code("a.rds") && Rio::may_run_code("a.RDA") && !Rio::may_run_code("a.csv") && !Rio::may_run_code("a.xlsx") && !Rio::may_run_code("rds"));
+        std::cout << "  [10.14b] Rscript.exe so em pastas absolutas do PATH; arquivos do R que podem executar codigo reconhecidos: OK\n";
+    }
+
     // 10.15 Test Excel (.xlsx) Import via Rio
     if (has_r && data::rio::Rio::has_r_package("rio")) {
         std::string test_xlsx = "bin/test_r_export.xlsx";
@@ -1970,6 +1997,14 @@ int main(int argc, char** argv) {
         for (char ch : raw) if (ch) flat += ch;
         assert(!flat.empty() && flat.find("sk-Teste") == std::string::npos && flat.find("abcdefghij") == std::string::npos);
         assert(!has_consent("api.openai.com", dir) && add_consent("api.openai.com", dir) && has_consent("api.openai.com", dir) && !has_consent("api.groq.com", dir));
+        // The consent is for the protocol too; a host saved alone by the first version counts as https
+        const std::string safe = consent_server(parse_url("https://API.exemplo.com/v1")), plain = consent_server(parse_url("http://api.exemplo.com:8080/v1"));
+        assert(safe == "https://api.exemplo.com" && plain == "http://api.exemplo.com");
+        assert(!has_consent(safe, dir) && !has_consent(plain, dir) && add_consent(safe, dir) && has_consent(safe, dir) && !has_consent(plain, dir));
+        assert(add_consent(plain, dir) && has_consent(plain, dir) && has_consent(safe, dir));
+        assert(add_consent("http://so-http.exemplo.com", dir) && !has_consent("https://so-http.exemplo.com", dir));
+        assert(WritePrivateProfileStringW(L"cloud_consent", L"antigo.exemplo.com", L"1", (dir + L"\\ai_config.ini").c_str()));
+        assert(has_consent("https://antigo.exemplo.com", dir) && !has_consent("http://antigo.exemplo.com", dir));
         std::remove(ini.c_str());
         RemoveDirectoryW(L"bin\\test_ai");
         std::cout << "  [33.4] Chave cifrada com DPAPI (nunca em texto puro) e guardada por provedor; preferencias gravadas e lidas: OK\n";
@@ -2046,10 +2081,11 @@ int main(int argc, char** argv) {
         for (size_t step : { 1, 3, 7, 1000 }) {
             const std::string t = ev(" <thi") + ev("nk>secreto 1") + ev(" 2</th") + ev("ink>\n\nResp") + ev("osta <b>") + "data: [DONE]";
             std::string shown;
-            AnswerReader a([&](const std::string& s) { shown += s; });
+            int notices = 0;
+            AnswerReader a([&](const std::string& s) { shown += s; notices += s.empty(); });
             for (size_t p = 0; p < t.size(); p += step) a.feed(t.data() + p, std::min(step, t.size() - p));
             a.finish();
-            assert(a.text == "Resposta <b>" && shown == a.text && a.had_reasoning && a.done());
+            assert(a.text == "Resposta <b>" && shown == a.text && a.had_reasoning && a.done() && notices == 1);
         }
         {
             AnswerReader a; std::string t = ev("raciocinio</think>\nFim") + ev("."); a.feed(t.data(), t.size()); a.finish(); assert(a.text == "Fim.");
@@ -2057,6 +2093,23 @@ int main(int argc, char** argv) {
             AnswerReader d; t = "data: {quebrado\n\n" + ev("ok") + "data: {\"error\":{\"message\":\"caiu\"}}\n"; d.feed(t.data(), t.size()); d.finish(); assert(d.text == "ok" && d.error == "caiu");
             AnswerReader e; t = "<html>erro</html>"; e.feed(t.data(), t.size()); e.finish(); assert(!e.any_json && e.text.empty());
             AnswerReader g; g.finish(); assert(g.text.empty());
+        }
+        {
+            // The server decides how many blocks come: they must not use the stack
+            auto read = [&](const std::string& s, size_t cut) {
+                AnswerReader a; std::string t;
+                for (size_t p = 0; p < s.size(); p += cut) t += ev(s.substr(p, cut));
+                a.feed(t.data(), t.size()); a.finish();
+                return a.text;
+            };
+            std::string many;
+            for (int i = 0; i < 200000; ++i) many += i % 2 ? "<think></think>" : "<think>x</think>\n";
+            assert(read(many + "Fim.", many.size() + 4) == "Fim." && read(many + "Fim.", 4096) == "Fim." && read(many, many.size()).empty());
+            for (size_t cut : { 1, 2, 5, 100 }) {
+                assert(read("<think>a</think> <think>b</think>\nR", cut) == "R");
+                assert(read("<think>a<think>b</think>R", cut) == "R");
+                assert(read("<think>sem fim", cut).empty() && read("<thi", cut) == "<thi" && read("sem marca <b>", cut) == "sem marca <b>");
+            }
         }
         std::cout << "  [33.7] Streaming SSE em fragmentos de 1 a 9 bytes, [DONE], resposta inteira e raciocinio separado: OK\n";
 
