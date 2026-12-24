@@ -23,9 +23,14 @@ set MODULOS=^
   core\i18n_text_reports ^
   core\i18n_text_data ^
   core\i18n_text_charts ^
+  core\i18n_text_ai ^
   core\i18n_manual_pt ^
   core\i18n_manual_en ^
   core\i18n_manual_es ^
+  core\ai_json ^
+  core\ai_config ^
+  core\ai_prompts ^
+  core\ai_client ^
   data\file_io ^
   data\rio ^
   ui\chart_renderer
@@ -54,12 +59,12 @@ for %%M in (%MODULOS_GUI%) do (
 
 echo [3/4] Vinculando executavel nativo DataVance...
 g++ -O2 -s -mwindows -static -static-libgcc -static-libstdc++ !OBJS_GUI! !OBJS! src\resources\resource.o ^
-  -lgdiplus -lgdi32 -lcomctl32 -lcomdlg32 -lwininet -luser32 -lkernel32 ^
+  -lgdiplus -lgdi32 -lcomctl32 -lcomdlg32 -lwininet -lcrypt32 -luser32 -lkernel32 ^
   -o bin\DataVance.exe || goto erro
 
 echo [4/4] Compilando suite de testes de validacao...
 g++ %CXXFLAGS% -s -static -static-libgcc -static-libstdc++ src\test_runner.cpp !OBJS! ^
-  -lgdiplus -lgdi32 -luser32 -lcomctl32 -lwininet ^
+  -lgdiplus -lgdi32 -luser32 -lcomctl32 -lwininet -lcrypt32 -lws2_32 ^
   -o bin\test_runner.exe || goto erro
 
 echo ========================================================

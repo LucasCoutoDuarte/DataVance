@@ -12,8 +12,9 @@ Table table_ui();
 Table table_reports();
 Table table_data();
 Table table_charts();
+Table table_ai();
 
-std::vector<Table> tables() { return { table_ui(), table_reports(), table_data(), table_charts() }; }
+std::vector<Table> tables() { return { table_ui(), table_reports(), table_data(), table_charts(), table_ai() }; }
 
 namespace {
 Language g_lang = Language::PT_BR;
